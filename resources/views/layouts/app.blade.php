@@ -35,7 +35,10 @@
     @php
         $activeCat = request('category', 'all');
         $navCategories = \App\Services\ToolCatalogService::categories();
-        $sidebarTools = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get()->groupBy('category');
+        $allActiveTools = \Illuminate\Support\Facades\Schema::hasTable('tools')
+            ? \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get()
+            : collect();
+        $sidebarTools = $allActiveTools->groupBy('category');
     @endphp
 
     <!-- Mobile Sidebar Backdrop -->
@@ -238,7 +241,7 @@
         <div @click.away="paletteOpen = false" class="w-full max-w-lg studio-card p-4 shadow-2xl">
             <input x-model="paletteQuery" type="text" placeholder="Type a tool name (e.g. SEO, Hindi, Compress, EMI, QR)..." class="studio-input mb-3" autofocus>
             <div class="max-h-72 overflow-y-auto divide-y divide-coco-100 dark:divide-obsidian-border text-sm">
-                @foreach(\App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get() as $t)
+                @foreach($allActiveTools as $t)
                     <a x-show="paletteQuery === '' || '{{ strtolower($t->name . ' ' . $t->category) }}'.includes(paletteQuery.toLowerCase())"
                        href="{{ $t->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $t->slug]) : route($t->route_name) }}"
                        class="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-coco-50 dark:hover:bg-obsidian-elevated transition">
