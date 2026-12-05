@@ -178,4 +178,23 @@ class ToolsWalletTest extends TestCase
         // Disabled tool blocks regular users
         $this->actingAs($user)->get(route('tools.utility.qr'))->assertStatus(403);
     }
+
+    public function test_admin_username_login_and_robots_ai_blocks(): void
+    {
+        $robots = $this->get(route('robots.txt'));
+        $robots->assertStatus(200);
+        $robots->assertSee('User-agent: GPTBot');
+        $robots->assertSee('User-agent: ClaudeBot');
+        $robots->assertSee('Disallow: /admin');
+
+        $response = $this->post(route('login.post'), [
+            'email' => 'admin',
+            'password' => 'admin123',
+        ]);
+        $response->assertRedirect(route('admin.dashboard'));
+
+        $adminPage = $this->get(route('admin.dashboard'));
+        $adminPage->assertStatus(200);
+        $adminPage->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
 }

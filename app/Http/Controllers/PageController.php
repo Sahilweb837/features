@@ -83,7 +83,43 @@ class PageController extends Controller
     public function robots(): Response
     {
         $sitemapUrl = route('sitemap.xml');
-        $content = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /dashboard\n\nSitemap: {$sitemapUrl}\n";
+        $content = <<<TXT
+# ToolsWallet Robots Policy
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ChatGPT-User
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /login
+Disallow: /register
+Disallow: /tools/image/download/
+
+Sitemap: {$sitemapUrl}
+
+TXT;
 
         return response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }

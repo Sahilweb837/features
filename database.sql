@@ -3,11 +3,13 @@
 -- Compatible with XAMPP / phpMyAdmin / MySQL 8.0+ / MariaDB 10.4+
 -- ============================================================================
 
-CREATE DATABASE IF NOT EXISTS `toolswallet`
+-- Target Database: cupdate_1_toolswallet
+-- (If importing into an existing cPanel/phpMyAdmin database, select cupdate_1_toolswallet first)
+CREATE DATABASE IF NOT EXISTS `cupdate_1_toolswallet`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE `toolswallet`;
+USE `cupdate_1_toolswallet`;
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

@@ -16,6 +16,9 @@ class EnsureUserIsAdmin
             abort(403, 'Administrator privileges required.');
         }
 
-        return $next($request);
+        $response = $next($request);
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+
+        return $response;
     }
 }

@@ -20,12 +20,22 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'string', 'email'],
+        $data = $request->validate([
+            'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        $throttleKey = 'login:' . strtolower($credentials['email']) . '|' . $request->ip();
+        $loginIdentifier = strtolower(trim($data['email']));
+        if ($loginIdentifier === 'admin') {
+            $loginIdentifier = 'admin@toolswallet.local';
+        }
+
+        $credentials = [
+            'email' => $loginIdentifier,
+            'password' => $data['password'],
+        ];
+
+        $throttleKey = 'login:' . $loginIdentifier . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);

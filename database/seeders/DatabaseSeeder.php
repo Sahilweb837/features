@@ -16,8 +16,8 @@ class DatabaseSeeder extends Seeder
         $admin = User::updateOrCreate(
             ['email' => 'admin@toolswallet.local'],
             [
-                'name' => 'ToolsWallet Admin',
-                'password' => Hash::make('Admin@ToolsWallet2026!'),
+                'name' => 'admin',
+                'password' => Hash::make('admin123'),
                 'email_verified_at' => now(),
             ]
         );
