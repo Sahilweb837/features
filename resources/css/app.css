@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    body {
+        @apply bg-alabaster text-obsidian antialiased selection:bg-coco-600 selection:text-alabaster-pure transition-colors duration-200;
+    }
+
+    html.dark body {
+        @apply bg-obsidian text-alabaster selection:bg-coco-300 selection:text-obsidian;
+    }
+}
+
+@layer components {
+    .studio-card {
+        @apply bg-alabaster-pure dark:bg-obsidian-soft border border-coco-200/80 dark:border-obsidian-border rounded-2xl transition-all duration-200;
+    }
+
+    .studio-input {
+        @apply w-full bg-alabaster dark:bg-obsidian border border-coco-200 dark:border-obsidian-border rounded-xl px-4 py-2.5 text-sm text-obsidian dark:text-alabaster placeholder:text-coco-400 focus:outline-none focus:ring-2 focus:ring-coco-600/40 dark:focus:ring-coco-300/40 focus:border-coco-600 dark:focus:border-coco-300 transition;
+    }
+
+    .studio-btn-primary {
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-obsidian text-alabaster-pure hover:bg-coco-800 dark:bg-coco-300 dark:text-obsidian dark:hover:bg-coco-200 transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .studio-btn-secondary {
+        @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-coco-200 dark:border-obsidian-border bg-alabaster-pure dark:bg-obsidian-elevated text-obsidian dark:text-alabaster hover:border-coco-400 dark:hover:border-coco-300/60 transition;
+    }
+
+    .studio-badge {
+        @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium tracking-wide;
+    }
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}

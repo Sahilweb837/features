@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" x-data x-init="$store.theme.init()">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'ToolsWallet — The Considered Utility Desk')</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen flex bg-[#FCFBF8] dark:bg-obsidian font-sans text-obsidian dark:text-alabaster overflow-x-hidden"
+      x-data="{
+          paletteOpen: false,
+          paletteQuery: '',
+          mobileNav: false,
+          sidebarOpen: localStorage.getItem('tw_sidebar') !== 'closed',
+          openCat: '{{ request('category', '') }}',
+          toggleSidebar() {
+              if (window.innerWidth < 1024) {
+                  this.mobileNav = !this.mobileNav;
+              } else {
+                  this.sidebarOpen = !this.sidebarOpen;
+                  localStorage.setItem('tw_sidebar', this.sidebarOpen ? 'open' : 'closed');
+              }
+          }
+      }"
+      @keydown.window.ctrl.k.prevent="paletteOpen = !paletteOpen"
+      @keydown.window.meta.k.prevent="paletteOpen = !paletteOpen"
+      @keydown.window.escape="paletteOpen = false; mobileNav = false">
+
+    @php
+        $activeCat = request('category', 'all');
+        $navCategories = \App\Services\ToolCatalogService::categories();
+        $sidebarTools = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get()->groupBy('category');
+    @endphp
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div x-show="mobileNav" @click="mobileNav = false" x-transition.opacity class="fixed inset-0 z-40 bg-obsidian/40 backdrop-blur-xs lg:hidden" style="display:none;"></div>
+
+    <!-- Left Workspace Sidebar (Collapsible + Category Dropdowns) -->
+    <aside :class="[
+                mobileNav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+                sidebarOpen ? 'lg:w-64' : 'lg:w-0 lg:overflow-hidden lg:border-r-0'
+           ]"
+           class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-[#FBF9F5] dark:bg-obsidian-soft border-r border-coco-200/70 dark:border-obsidian-border flex flex-col justify-between transition-all duration-200">
+        <div class="flex-1 min-h-0 flex flex-col">
+            <!-- Brand Header -->
+            <div class="h-14 px-5 flex items-center justify-between shrink-0 border-b border-coco-200/50 dark:border-obsidian-border">
+                <a href="{{ route('home') }}" class="flex items-center gap-3 group">
+                    <span class="w-8 h-8 rounded-lg bg-[#181512] dark:bg-coco-300 text-alabaster-pure dark:text-obsidian flex items-center justify-center shadow-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                            <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                        </svg>
+                    </span>
+                    <span class="font-serif text-xl font-semibold tracking-tight text-obsidian dark:text-alabaster">ToolsWallet</span>
+                </a>
+                <button @click="mobileNav = false" type="button" class="lg:hidden p-1 text-coco-500 hover:text-obsidian">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Scrollable Workspace Dropdown Navigation -->
+            <div class="px-3 pt-4 pb-4 overflow-y-auto flex-1">
+                <div class="px-3 mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-coco-400 dark:text-coco-300/60">Workspace</div>
+                <nav class="space-y-1">
+                    <a href="{{ route('home') }}"
+                       class="flex items-center justify-between px-3 py-1.5 rounded-lg text-[13px] transition {{ request()->routeIs('home') && $activeCat === 'all' ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
+                        <span class="flex items-center gap-2.5">
+                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('home') && $activeCat === 'all' ? 'bg-[#4A3525]' : 'bg-coco-300' }}"></span>
+                            <span>All tools</span>
+                        </span>
+                        <span class="font-mono text-[10px] text-coco-400">{{ $sidebarTools->flatten()->count() }}</span>
+                    </a>
+
+                    @foreach($navCategories as $catKey => $catLabel)
+                        @php
+                            $catTools = $sidebarTools->get($catKey, collect());
+                            $isCatActive = request()->routeIs('home') && $activeCat === $catKey;
+                        @endphp
+                        <div>
+                            <div class="flex items-center justify-between rounded-lg transition {{ $isCatActive ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
+                                <a href="{{ route('home', ['category' => $catKey]) }}" class="flex-1 flex items-center gap-2.5 px-3 py-1.5 text-[13px] min-w-0">
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isCatActive ? 'bg-[#4A3525]' : 'bg-coco-300' }}"></span>
+                                    <span class="truncate">{{ $catLabel }}</span>
+                                </a>
+                                <button type="button"
+                                        @click="openCat = (openCat === '{{ $catKey }}' ? '' : '{{ $catKey }}')"
+                                        aria-label="Toggle {{ $catLabel }} dropdown"
+                                        class="px-2 py-1.5 text-coco-400 hover:text-obsidian dark:hover:text-alabaster">
+                                    <svg class="w-3.5 h-3.5 transition-transform duration-150" :class="openCat === '{{ $catKey }}' ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path d="m6 9 6 6 6-6"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Dropdown Tool List -->
+                            <div x-show="openCat === '{{ $catKey }}'" x-transition class="mt-1 ml-4 pl-2.5 border-l border-coco-200/80 dark:border-obsidian-border space-y-0.5" style="display:none;">
+                                @foreach($catTools->take(8) as $st)
+                                    <a href="{{ $st->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $st->slug]) : route($st->route_name) }}"
+                                       class="block px-2 py-1 rounded-md text-xs text-coco-600 dark:text-coco-300 hover:text-obsidian dark:hover:text-alabaster hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/50 truncate">
+                                        {{ $st->name }}
+                                    </a>
+                                @endforeach
+                                @if($catTools->count() > 8)
+                                    <a href="{{ route('home', ['category' => $catKey]) }}" class="block px-2 py-1 font-mono text-[10px] text-coco-500 hover:underline">
+                                        +{{ $catTools->count() - 8 }} more &rarr;
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </nav>
+
+                @auth
+                    @if(auth()->user()->isAdmin())
+                        <div class="mt-6 pt-4 border-t border-coco-200/70 dark:border-obsidian-border">
+                            <div class="px-3 mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-coco-400">Control</div>
+                            <a href="{{ route('admin.dashboard') }}"
+                               class="flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition {{ request()->routeIs('admin.*') ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
+                                <span class="w-2 h-2 rounded-full bg-sage"></span>
+                                <span>Admin Console</span>
+                            </a>
+                        </div>
+                    @endif
+                @endauth
+            </div>
+        </div>
+
+        <!-- Sidebar Footer Workspace Card -->
+        <div class="p-4 border-t border-coco-200/70 dark:border-obsidian-border">
+            @auth
+                <div class="flex items-center justify-between gap-2">
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-full bg-[#4A3525] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold truncate">{{ auth()->user()->name }}</div>
+                            <div class="text-[11px] text-coco-500 truncate">{{ ucfirst(auth()->user()->role) }} workspace</div>
+                        </div>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" title="Sign out" class="text-[11px] font-mono text-coco-500 hover:text-terracotta transition">Exit</button>
+                    </form>
+                </div>
+            @else
+                <div class="flex items-center justify-between gap-2">
+                    <a href="{{ route('login') }}" class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-full bg-[#4A3525] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">T</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-semibold text-obsidian dark:text-alabaster">ToolsWallet</div>
+                            <div class="text-[11px] text-coco-500">Personal workspace</div>
+                        </div>
+                    </a>
+                    <a href="{{ route('login') }}" class="text-[11px] font-mono text-coco-600 dark:text-coco-300 hover:underline">Sign in</a>
+                </div>
+            @endauth
+        </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+        <!-- Top Breadcrumb Header -->
+        <header class="sticky top-0 z-30 h-14 border-b border-coco-200/70 dark:border-obsidian-border bg-[#FCFBF8]/90 dark:bg-obsidian/90 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 text-xs text-coco-500 dark:text-coco-300">
+                <button @click="toggleSidebar()" type="button" aria-label="Toggle sidebar" class="p-1.5 rounded-lg border border-coco-200/80 dark:border-obsidian-border text-obsidian dark:text-alabaster hover:bg-coco-50 dark:hover:bg-obsidian-soft transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+                </button>
+                <a href="{{ route('home') }}" class="hover:text-obsidian dark:hover:text-alabaster transition">Workspace</a>
+                <span class="text-coco-300">&rsaquo;</span>
+                <span class="text-obsidian dark:text-alabaster font-medium truncate">@yield('breadcrumb', 'All tools')</span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <button @click="paletteOpen = true" type="button" class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-coco-200/80 dark:border-obsidian-border bg-alabaster-pure dark:bg-obsidian-soft text-[11px] text-coco-500 dark:text-coco-300 hover:border-coco-400 transition">
+                    <span>Quick jump</span>
+                    <kbd class="px-1.5 py-0.5 rounded bg-coco-100 dark:bg-obsidian-elevated font-mono text-[10px]">Ctrl K</kbd>
+                </button>
+
+                @guest
+                    <a href="{{ route('register') }}" class="hidden sm:inline-flex text-xs font-medium text-coco-600 dark:text-coco-300 hover:text-obsidian dark:hover:text-alabaster px-2">Join</a>
+                @endguest
+
+                <button @click="$store.theme.toggle()" type="button" aria-label="Toggle dark/light theme"
+                        class="w-8 h-8 rounded-lg bg-[#181512] dark:bg-coco-300 text-alabaster-pure dark:text-obsidian flex items-center justify-center hover:bg-coco-800 dark:hover:bg-coco-200 transition">
+                    <svg x-show="!$store.theme.dark" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    <svg x-show="$store.theme.dark" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Page Content -->
+        <main class="flex-1">
+            @if(session('status'))
+                <div class="max-w-6xl mx-auto px-4 sm:px-8 pt-5">
+                    <div class="rounded-xl border border-sage/30 bg-sage/10 px-4 py-3 text-sm text-sage dark:text-emerald-300">
+                        {{ session('status') }}
+                    </div>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="max-w-6xl mx-auto px-4 sm:px-8 pt-5">
+                    <div class="rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-sm text-terracotta dark:text-red-300">
+                        {{ $errors->first() }}
+                    </div>
+                </div>
+            @endif
+
+            @yield('content')
+        </main>
+
+        <footer class="border-t border-coco-200/70 dark:border-obsidian-border px-4 sm:px-8 py-5 text-xs text-coco-500 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sage"></span>
+                <span>ToolsWallet &middot; 110+ Light-First Editorial Utilities</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+                <a href="{{ route('pages.about') }}" class="hover:text-obsidian dark:hover:text-alabaster">About</a>
+                <a href="{{ route('pages.privacy') }}" class="hover:text-obsidian dark:hover:text-alabaster">Privacy Policy</a>
+                <a href="{{ route('pages.terms') }}" class="hover:text-obsidian dark:hover:text-alabaster">Terms</a>
+                <a href="{{ route('pages.contact') }}" class="hover:text-obsidian dark:hover:text-alabaster">Contact</a>
+                <a href="{{ route('sitemap.xml') }}" class="hover:text-obsidian dark:hover:text-alabaster">Sitemap.xml</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Ctrl+K Command Palette -->
+    <div x-show="paletteOpen" x-transition.opacity class="fixed inset-0 z-50 bg-obsidian/60 backdrop-blur-sm flex items-start justify-center pt-24 px-4" style="display: none;">
+        <div @click.away="paletteOpen = false" class="w-full max-w-lg studio-card p-4 shadow-2xl">
+            <input x-model="paletteQuery" type="text" placeholder="Type a tool name (e.g. SEO, Hindi, Compress, EMI, QR)..." class="studio-input mb-3" autofocus>
+            <div class="max-h-72 overflow-y-auto divide-y divide-coco-100 dark:divide-obsidian-border text-sm">
+                @foreach(\App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get() as $t)
+                    <a x-show="paletteQuery === '' || '{{ strtolower($t->name . ' ' . $t->category) }}'.includes(paletteQuery.toLowerCase())"
+                       href="{{ $t->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $t->slug]) : route($t->route_name) }}"
+                       class="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-coco-50 dark:hover:bg-obsidian-elevated transition">
+                        <div>
+                            <div class="font-medium text-obsidian dark:text-alabaster">{{ $t->name }}</div>
+                            <div class="text-xs text-coco-500 dark:text-coco-300">{{ Str::limit($t->description, 60) }}</div>
+                        </div>
+                        <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-coco-100 dark:bg-obsidian-border text-coco-700 dark:text-coco-200">{{ $t->category }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </div>
+
+    @stack('scripts')
+</body>
+</html>

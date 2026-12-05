@@ -1,0 +1,141 @@
+@extends('layouts.app')
+
+@section('title', 'ToolsWallet — A Sharper Toolkit')
+@section('breadcrumb', request('category') ? ucfirst(request('category')) : 'All tools')
+
+@section('content')
+@php
+    $initialCategory = request('category', 'all');
+    $categoryMeta = \App\Services\ToolCatalogService::categories();
+    $grouped = $tools->groupBy('category');
+@endphp
+
+<div class="max-w-6xl mx-auto px-4 sm:px-8 py-10" x-data="{ category: '{{ $initialCategory }}', search: '' }">
+    <!-- Hero Header -->
+    <section class="pb-6 mb-8 border-b border-coco-200/70 dark:border-obsidian-border">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-coco-400 dark:text-coco-300/70 mb-2">
+                    THE CONSIDERED UTILITY DESK
+                </div>
+                <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-obsidian dark:text-alabaster">
+                    A sharper toolkit.
+                </h1>
+                <p class="mt-2 text-sm text-coco-500 dark:text-coco-300 max-w-xl">
+                    {{ $tagline }} Built for the details that make work feel finished.
+                </p>
+            </div>
+
+            <div class="w-full lg:w-72 relative">
+                <svg class="w-4 h-4 text-coco-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+                <input x-model="search" type="text" placeholder="Find a tool" class="studio-input !pl-10 !py-2 text-xs bg-alabaster-pure dark:bg-obsidian-soft">
+            </div>
+        </div>
+
+        <!-- Filter Pills + Count (Horizontal scroll on mobile, wrap on desktop) -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-7">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-2 sm:pb-0 sm:flex-wrap no-scrollbar">
+                <button @click="category = 'all'"
+                        :class="category === 'all' ? 'bg-[#4A3525] text-alabaster-pure dark:bg-coco-300 dark:text-obsidian' : 'text-coco-700 dark:text-coco-200 hover:bg-coco-100/70 dark:hover:bg-obsidian-soft'"
+                        class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap shrink-0">
+                    All tools
+                </button>
+                @foreach($categoryMeta as $key => $label)
+                    <button @click="category = '{{ $key }}'"
+                            :class="category === '{{ $key }}' ? 'bg-[#4A3525] text-alabaster-pure dark:bg-coco-300 dark:text-obsidian' : 'text-coco-700 dark:text-coco-200 hover:bg-coco-100/70 dark:hover:bg-obsidian-soft'"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-medium transition whitespace-nowrap shrink-0">
+                        {{ $label }}
+                    </button>
+                @endforeach
+            </div>
+
+            <span class="font-mono text-xs text-coco-400 tabular-nums shrink-0">{{ $tools->count() }} tools</span>
+        </div>
+    </section>
+
+    <!-- Popular Today Strip -->
+    @php $featuredTools = $tools->where('is_featured', true)->take(6); @endphp
+    @if($featuredTools->isNotEmpty())
+        <section x-show="category === 'all' && search === ''" class="mb-10">
+            <div class="flex items-baseline justify-between mb-4">
+                <h2 class="font-serif text-2xl font-semibold text-obsidian dark:text-alabaster">Popular today</h2>
+                <span class="font-mono text-[11px] uppercase tracking-wider text-coco-400">Most used</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                @foreach($featuredTools as $ft)
+                    <a href="{{ $ft->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $ft->slug]) : route($ft->route_name) }}"
+                       class="bg-alabaster-pure dark:bg-obsidian-soft border border-coco-200/80 dark:border-obsidian-border rounded-xl p-4 flex items-center justify-between gap-3 hover:border-coco-500 transition">
+                        <div class="min-w-0">
+                            <div class="font-mono text-[10px] uppercase tracking-wider text-coco-500">{{ $categoryMeta[$ft->category] ?? $ft->category }}</div>
+                            <div class="text-sm font-semibold text-obsidian dark:text-alabaster truncate mt-0.5">{{ $ft->name }}</div>
+                        </div>
+                        <span class="text-coco-400 text-sm shrink-0">&#8599;</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <!-- Grouped Category Sections (2-column clean horizontal cards) -->
+    <div class="space-y-10">
+        @foreach($categoryMeta as $catKey => $catLabel)
+            @php $items = $grouped->get($catKey, collect()); @endphp
+            @if($items->isNotEmpty())
+                <section x-show="category === 'all' || category === '{{ $catKey }}'">
+                    <div class="flex items-baseline justify-between mb-4">
+                        <h2 class="font-serif text-2xl font-semibold text-obsidian dark:text-alabaster">{{ $catLabel }}</h2>
+                        <span class="font-mono text-xs text-coco-400 tabular-nums">{{ str_pad((string) $items->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        @foreach($items as $tool)
+                            <a href="{{ $tool->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $tool->slug]) : route($tool->route_name) }}"
+                               x-show="search === '' || '{{ strtolower($tool->name . ' ' . $tool->description . ' ' . $tool->category) }}'.includes(search.toLowerCase())"
+                               class="bg-alabaster-pure dark:bg-obsidian-soft border border-coco-200/70 dark:border-obsidian-border rounded-xl p-5 flex items-start justify-between gap-4 group hover:border-coco-400 dark:hover:border-coco-300 transition">
+                                <div class="flex items-start gap-4 min-w-0">
+                                    <span class="w-10 h-10 rounded-lg bg-[#F5F1EA] dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border flex items-center justify-center shrink-0 text-coco-700 dark:text-coco-300">
+                                        @if($catKey === 'seo')
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                                        @elseif($catKey === 'typing')
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+                                        @elseif($catKey === 'image')
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                                        @elseif($catKey === 'calculator')
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
+                                        @else
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3"/></svg>
+                                        @endif
+                                    </span>
+                                    <div class="min-w-0">
+                                        <h3 class="text-sm font-semibold text-obsidian dark:text-alabaster group-hover:text-coco-700 dark:group-hover:text-coco-300 transition">
+                                            {{ $tool->name }}
+                                        </h3>
+                                        <p class="mt-1 text-xs text-coco-500 dark:text-coco-300/80 leading-relaxed line-clamp-2">
+                                            {{ $tool->description }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <span class="text-coco-400 group-hover:text-obsidian dark:group-hover:text-alabaster group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform text-sm shrink-0">
+                                    &#8599;
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+        @endforeach
+    </div>
+
+    <!-- Bottom Status Footer -->
+    <div class="mt-14 pt-6 border-t border-coco-200/70 dark:border-obsidian-border flex flex-wrap items-center justify-between gap-3 text-xs text-coco-500 dark:text-coco-300">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-sage"></span>
+            <span>A focused collection for everyday SEO, typing, image, and calculation work</span>
+        </div>
+        <span class="font-mono text-[11px] tabular-nums">{{ number_format($totalRuns) }} executions logged</span>
+    </div>
+</div>
+@endsection

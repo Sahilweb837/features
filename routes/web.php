@@ -1,0 +1,127 @@
+<?php
+
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\Tools\CalculatorController;
+use App\Http\Controllers\Tools\ImageToolController;
+use App\Http\Controllers\Tools\SeoToolController;
+use App\Http\Controllers\Tools\ToolStudioController;
+use App\Http\Controllers\Tools\TypingToolController;
+use App\Http\Controllers\Tools\UtilityToolController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Essential Content, Legal & Dynamic SEO Sitemap/Robots
+Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.privacy');
+Route::get('/terms-of-service', [PageController::class, 'terms'])->name('pages.terms');
+Route::get('/about', [PageController::class, 'about'])->name('pages.about');
+Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
+Route::post('/contact', [PageController::class, 'submitContact'])->name('pages.contact.submit');
+Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap.xml');
+Route::get('/robots.txt', [PageController::class, 'robots'])->name('robots.txt');
+
+// Authentication
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+});
+
+// SEO & Webmaster Tools
+Route::prefix('tools/seo')->group(function () {
+    Route::get('/audit', [SeoToolController::class, 'showAudit'])->middleware('tool.guard:seo-audit')->name('tools.seo.audit');
+    Route::post('/audit', [SeoToolController::class, 'runAudit'])->middleware('tool.guard:seo-audit')->name('tools.seo.audit.run');
+
+    Route::get('/sitemap', [SeoToolController::class, 'showSitemap'])->middleware('tool.guard:sitemap-generator')->name('tools.seo.sitemap');
+    Route::post('/sitemap', [SeoToolController::class, 'runSitemap'])->middleware('tool.guard:sitemap-generator')->name('tools.seo.sitemap.run');
+
+    Route::get('/robots-txt', [SeoToolController::class, 'showRobots'])->middleware('tool.guard:robots-txt')->name('tools.seo.robots');
+    Route::post('/robots-txt', [SeoToolController::class, 'runRobots'])->middleware('tool.guard:robots-txt')->name('tools.seo.robots.run');
+
+    Route::get('/meta-tags', [SeoToolController::class, 'showMetaTags'])->middleware('tool.guard:meta-tags')->name('tools.seo.meta');
+
+    Route::get('/http-inspector', [SeoToolController::class, 'showInspector'])->middleware('tool.guard:http-inspector')->name('tools.seo.inspector');
+    Route::post('/http-inspector', [SeoToolController::class, 'runInspector'])->middleware('tool.guard:http-inspector')->name('tools.seo.inspector.run');
+});
+
+// Typing Tests
+Route::prefix('tools/typing')->group(function () {
+    Route::get('/english', [TypingToolController::class, 'showEnglish'])->middleware('tool.guard:typing-english')->name('tools.typing.english');
+    Route::get('/hindi', [TypingToolController::class, 'showHindi'])->middleware('tool.guard:typing-hindi')->name('tools.typing.hindi');
+    Route::get('/game', [TypingToolController::class, 'showGame'])->middleware('tool.guard:typing-game')->name('tools.typing.game');
+    Route::post('/result', [TypingToolController::class, 'storeResult'])->name('tools.typing.store');
+});
+
+// Image & PDF Studio
+Route::prefix('tools/image')->group(function () {
+    Route::get('/batch-compress', [ImageToolController::class, 'showBatch'])->middleware('tool.guard:image-batch-compress')->name('tools.image.batch');
+    Route::get('/compress', [ImageToolController::class, 'showCompress'])->middleware('tool.guard:image-compress')->name('tools.image.compress');
+    Route::post('/compress', [ImageToolController::class, 'runCompress'])->middleware('tool.guard:image-compress')->name('tools.image.compress.run');
+
+    Route::get('/reduce-kb', [ImageToolController::class, 'showReduce'])->middleware('tool.guard:image-reduce-kb')->name('tools.image.reduce');
+    Route::post('/reduce-kb', [ImageToolController::class, 'runReduce'])->middleware('tool.guard:image-reduce-kb')->name('tools.image.reduce.run');
+
+    Route::get('/convert', [ImageToolController::class, 'showConvert'])->middleware('tool.guard:image-convert')->name('tools.image.convert');
+    Route::post('/convert', [ImageToolController::class, 'runConvert'])->middleware('tool.guard:image-convert')->name('tools.image.convert.run');
+
+    Route::get('/download/{filename}', [ImageToolController::class, 'download'])->name('tools.image.download');
+});
+
+Route::prefix('tools/pdf')->group(function () {
+    Route::get('/images-to-pdf', [ImageToolController::class, 'showPdfImages'])->middleware('tool.guard:images-to-pdf')->name('tools.pdf.images');
+    Route::get('/text-to-pdf', [ImageToolController::class, 'showPdfText'])->middleware('tool.guard:text-to-pdf')->name('tools.pdf.text');
+});
+
+Route::prefix('tools/data')->group(function () {
+    Route::get('/csv-viewer', [UtilityToolController::class, 'showCsvViewer'])->middleware('tool.guard:csv-viewer')->name('tools.data.csv');
+});
+
+// Calculators
+Route::prefix('tools/calculators')->group(function () {
+    Route::get('/age', [CalculatorController::class, 'showAge'])->middleware('tool.guard:calc-age')->name('tools.calc.age');
+    Route::get('/emi', [CalculatorController::class, 'showEmi'])->middleware('tool.guard:calc-emi')->name('tools.calc.emi');
+    Route::get('/gst', [CalculatorController::class, 'showGst'])->middleware('tool.guard:calc-gst')->name('tools.calc.gst');
+    Route::get('/sip', [CalculatorController::class, 'showSip'])->middleware('tool.guard:calc-sip')->name('tools.calc.sip');
+    Route::get('/bmi', [CalculatorController::class, 'showBmi'])->middleware('tool.guard:calc-bmi')->name('tools.calc.bmi');
+    Route::get('/percentage', [CalculatorController::class, 'showPercentage'])->middleware('tool.guard:calc-percentage')->name('tools.calc.percentage');
+    Route::get('/units', [CalculatorController::class, 'showUnits'])->middleware('tool.guard:calc-units')->name('tools.calc.units');
+    Route::get('/suite', [CalculatorController::class, 'showSuite'])->middleware('tool.guard:calc-suite')->name('tools.calc.suite');
+    Route::post('/log', [CalculatorController::class, 'logCalculation'])->name('tools.calc.log');
+});
+
+// Trending Utilities
+Route::prefix('tools/utility')->group(function () {
+    Route::get('/qr-code', [UtilityToolController::class, 'showQr'])->middleware('tool.guard:qr-generator')->name('tools.utility.qr');
+    Route::get('/json-formatter', [UtilityToolController::class, 'showJson'])->middleware('tool.guard:json-formatter')->name('tools.utility.json');
+    Route::get('/password-hash', [UtilityToolController::class, 'showPassword'])->middleware('tool.guard:password-hash')->name('tools.utility.password');
+    Route::post('/password-hash', [UtilityToolController::class, 'generateHashes'])->middleware('tool.guard:password-hash')->name('tools.utility.password.hash');
+    Route::get('/word-counter', [UtilityToolController::class, 'showWords'])->middleware('tool.guard:word-counter')->name('tools.utility.words');
+    Route::get('/base64', [UtilityToolController::class, 'showBase64'])->middleware('tool.guard:base64-codec')->name('tools.utility.base64');
+    Route::get('/lorem-ipsum', [UtilityToolController::class, 'showLorem'])->middleware('tool.guard:lorem-generator')->name('tools.utility.lorem');
+    Route::get('/case-converter', [UtilityToolController::class, 'showCaseConverter'])->middleware('tool.guard:case-converter')->name('tools.utility.case');
+    Route::get('/digital-alarm', [UtilityToolController::class, 'showAlarm'])->middleware('tool.guard:digital-alarm')->name('tools.utility.alarm');
+});
+
+// Universal Studio Route for 80+ Catalog Tools
+Route::get('/tool/{slug}', [ToolStudioController::class, 'show'])->name('tools.studio');
+Route::post('/tool/{slug}/log', [ToolStudioController::class, 'log'])->name('tools.studio.log');
+
+// Admin Control Panel
+Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/telemetry', [AdminDashboardController::class, 'liveTelemetry'])->name('telemetry');
+    Route::post('/tools/{tool}/toggle', [AdminDashboardController::class, 'toggleTool'])->name('tools.toggle');
+    Route::patch('/tools/{tool}', [AdminDashboardController::class, 'updateTool'])->name('tools.update');
+    Route::post('/users/{user}/toggle-status', [AdminDashboardController::class, 'toggleUserStatus'])->name('users.toggle');
+    Route::patch('/users/{user}/role', [AdminDashboardController::class, 'updateUserRole'])->name('users.role');
+    Route::post('/settings', [AdminDashboardController::class, 'updateSettings'])->name('settings.update');
+});
