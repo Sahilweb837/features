@@ -7,19 +7,21 @@ use App\Models\Tool;
 use App\Services\ToolCatalogService;
 use App\Services\ToolTelemetryService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ToolStudioController extends Controller
 {
-    public function show(string $slug): View
+    public function show(string $slug): View|RedirectResponse
     {
         $meta = ToolCatalogService::findBySlug($slug);
         abort_if(!$meta || !$meta['engine'], 404);
 
         $tool = Tool::where('slug', $slug)->first();
         if ($tool && !$tool->is_active) {
-            abort(503, 'This tool is temporarily disabled by the administrator.');
+            return redirect()->route('tools.category', ['category' => $meta['category']])
+                ->with('status', 'This tool is temporarily unavailable. Browse similar tools below.');
         }
 
         $related = collect(ToolCatalogService::all())

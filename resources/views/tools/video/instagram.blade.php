@@ -8,22 +8,82 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-8" x-data="instagramVideoStudio()">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian flex items-center justify-center shrink-0">
+    <!-- Clean Centered SaaS Hero + Large URL Bar -->
+    <section class="studio-card p-6 sm:p-10 text-center space-y-5">
+        <div class="flex items-center justify-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
             </div>
-            <div>
-                <span class="font-mono text-[11px] uppercase tracking-widest text-coco-500">Video &amp; Media Studio</span>
-                <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-0.5">Instagram Video Tool</h1>
-                <p class="text-sm text-coco-600 dark:text-coco-300 mt-1.5 max-w-2xl">
-                    Access your authorized Instagram Professional account media via Meta Graph API OAuth, preview Reel/Post metadata, and convert user-owned videos to MP4 or MP3.
-                </p>
-            </div>
+            <span class="font-mono text-xs uppercase tracking-widest text-coco-500">Video &amp; Media Studio</span>
         </div>
-        <a href="{{ route('tools.video.youtube') }}" class="studio-btn-secondary text-xs shrink-0">Switch to YouTube Tool &#8599;</a>
-    </div>
+
+        <div class="space-y-2 max-w-2xl mx-auto">
+            <h1 class="font-serif text-4xl sm:text-5xl font-bold text-obsidian dark:text-alabaster">Instagram Video &amp; Reel Tool</h1>
+            <p class="text-sm sm:text-base text-coco-600 dark:text-coco-300">
+                Access your authorized Instagram Professional Reel &amp; Post media via official Meta Graph API OAuth, or convert your own video files to MP4 &amp; MP3 online free.
+            </p>
+        </div>
+
+        <form @submit.prevent="fetchMedia(false)" class="max-w-3xl mx-auto flex flex-col sm:flex-row gap-3 pt-1">
+            <input type="url"
+                   x-model="url"
+                   required
+                   placeholder="Paste your Instagram Reel or Post URL (https://www.instagram.com/reel/...)"
+                   class="studio-input flex-1 text-sm sm:text-base py-4 px-5">
+            <button type="submit" :disabled="loadingMedia" class="studio-btn-primary px-8 py-4 text-sm shrink-0">
+                <span x-show="!loadingMedia">Inspect &amp; Options</span>
+                <span x-show="loadingMedia">Checking Graph API...</span>
+            </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-coco-500">
+            <span>Only download or convert content you own or have permission to use.</span>
+            <span>&middot;</span>
+            <a href="{{ route('tools.video.youtube') }}" class="underline font-medium hover:text-obsidian dark:hover:text-alabaster">YouTube Video Tool &#8599;</a>
+        </div>
+
+        <p x-show="mediaError" x-text="mediaError" class="text-xs font-mono text-terracotta"></p>
+
+        <template x-if="media">
+            <div class="text-left p-5 rounded-2xl bg-coco-50/70 dark:bg-obsidian border border-coco-200 dark:border-obsidian-border grid grid-cols-1 md:grid-cols-3 gap-5 items-center mt-4">
+                <div class="md:col-span-1">
+                    <template x-if="media.thumbnail_url">
+                        <img :src="media.thumbnail_url" alt="Instagram Media Preview" class="w-full rounded-xl object-cover aspect-square border border-coco-200/70 dark:border-obsidian-border">
+                    </template>
+                </div>
+                <div class="md:col-span-2 space-y-3">
+                    <div class="font-mono text-[11px] uppercase text-coco-500" x-text="(media.media_product_type || media.media_type) + (media.username ? ' · @' + media.username : '')"></div>
+                    <p class="text-sm text-obsidian dark:text-alabaster line-clamp-3" x-text="media.caption || 'No caption'"></p>
+                    <div class="flex flex-wrap gap-2.5 pt-1">
+                        <template x-if="media.authorized_download_available">
+                            <button type="button" @click="fetchMedia(true)" class="studio-btn-primary text-xs">
+                                Queue Authorized Download
+                            </button>
+                        </template>
+                        <template x-if="!media.authorized_download_available">
+                            <span class="text-xs font-mono text-coco-500">Download is only enabled when Meta Graph API explicitly returns an authorized media URL.</span>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </section>
+
+    <!-- 3-Column Feature Highlights -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="studio-card p-5 space-y-1.5">
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">Meta Graph OAuth</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Connect your Instagram Professional account securely to inspect and download authorized Reel &amp; Post media.</p>
+        </div>
+        <div class="studio-card p-5 space-y-1.5">
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">MP4 &amp; MP3 Formats</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Convert your own uploaded videos to 1080p/720p MP4, compressed MP4, or 192 kbps MP3 audio tracks.</p>
+        </div>
+        <div class="studio-card p-5 space-y-1.5">
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">Encrypted &amp; Private</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">OAuth tokens are encrypted at rest and temporary video files are automatically cleaned every hour.</p>
+        </div>
+    </section>
 
     <!-- Meta Graph API OAuth Card -->
     <div class="studio-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -61,48 +121,6 @@
                 </a>
             @endif
         </div>
-    </div>
-
-    <!-- Reel / Post URL Inspector -->
-    <div class="studio-card p-6 sm:p-8 space-y-5">
-        <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster">1. Inspect Authorized Reel or Post URL</h2>
-        <form @submit.prevent="fetchMedia(false)" class="flex flex-col sm:flex-row gap-3">
-            <input type="url"
-                   x-model="url"
-                   required
-                   placeholder="Paste Instagram Reel or Post URL (e.g. https://www.instagram.com/reel/...)"
-                   class="studio-input flex-1 text-sm py-3.5 px-4">
-            <button type="submit" :disabled="loadingMedia" class="studio-btn-primary px-6 py-3.5 shrink-0">
-                <span x-show="!loadingMedia">Inspect Media</span>
-                <span x-show="loadingMedia">Checking Graph API...</span>
-            </button>
-        </form>
-
-        <p x-show="mediaError" x-text="mediaError" class="text-xs font-mono text-terracotta"></p>
-
-        <template x-if="media">
-            <div class="p-5 rounded-2xl bg-coco-50/70 dark:bg-obsidian border border-coco-200 dark:border-obsidian-border grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
-                <div class="md:col-span-1">
-                    <template x-if="media.thumbnail_url">
-                        <img :src="media.thumbnail_url" alt="Instagram Media Preview" class="w-full rounded-xl object-cover aspect-square border border-coco-200/70 dark:border-obsidian-border">
-                    </template>
-                </div>
-                <div class="md:col-span-2 space-y-3">
-                    <div class="font-mono text-[11px] uppercase text-coco-500" x-text="(media.media_product_type || media.media_type) + (media.username ? ' · @' + media.username : '')"></div>
-                    <p class="text-sm text-obsidian dark:text-alabaster line-clamp-3" x-text="media.caption || 'No caption'"></p>
-                    <div class="flex flex-wrap gap-2.5 pt-1">
-                        <template x-if="media.authorized_download_available">
-                            <button type="button" @click="fetchMedia(true)" class="studio-btn-primary text-xs">
-                                Queue Authorized Download
-                            </button>
-                        </template>
-                        <template x-if="!media.authorized_download_available">
-                            <span class="text-xs font-mono text-coco-500">Download is only enabled when Meta Graph API explicitly returns an authorized media URL.</span>
-                        </template>
-                    </div>
-                </div>
-            </div>
-        </template>
     </div>
 
     <!-- User-Owned Video Upload & FFmpeg Conversion -->

@@ -8,52 +8,50 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-8 py-10 space-y-8" x-data="youtubeVideoStudio()">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div class="flex items-start gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian flex items-center justify-center shrink-0">
+    <!-- Clean Centered SaaS Hero + Large URL Bar -->
+    <section class="studio-card p-6 sm:p-10 text-center space-y-5">
+        <div class="flex items-center justify-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>
             </div>
-            <div>
-                <span class="font-mono text-[11px] uppercase tracking-widest text-coco-500">Video &amp; Media Studio</span>
-                <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-0.5">YouTube Video Tool</h1>
-                <p class="text-sm text-coco-600 dark:text-coco-300 mt-1.5 max-w-2xl">
-                    Inspect official YouTube Data API metadata, jump directly to YouTube Studio for your own uploaded videos, or convert authorized video files to MP4/MP3 with FFmpeg.
-                </p>
-            </div>
-        </div>
-        <a href="{{ route('tools.video.instagram') }}" class="studio-btn-secondary text-xs shrink-0">Switch to Instagram Tool &#8599;</a>
-    </div>
-
-    <!-- URL Inspector Card -->
-    <div class="studio-card p-6 sm:p-8 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster">1. Inspect YouTube URL Metadata</h2>
-            <span class="font-mono text-[11px] px-2.5 py-1 rounded-full border border-sage/40 text-sage bg-sage/5">
-                {{ $ytConfigured ? 'YouTube Data API Ready' : 'No-Key Mode Ready (oEmbed)' }}
-            </span>
+            <span class="font-mono text-xs uppercase tracking-widest text-coco-500">Video &amp; Media Studio</span>
         </div>
 
-        <form @submit.prevent="fetchMetadata" class="flex flex-col sm:flex-row gap-3">
+        <div class="space-y-2 max-w-2xl mx-auto">
+            <h1 class="font-serif text-4xl sm:text-5xl font-bold text-obsidian dark:text-alabaster">YouTube Video Tool &amp; Converter</h1>
+            <p class="text-sm sm:text-base text-coco-600 dark:text-coco-300">
+                Inspect YouTube video &amp; Shorts metadata, download HD thumbnails, jump to YouTube Studio for your own uploads, or convert authorized videos to MP4 &amp; MP3 online free.
+            </p>
+        </div>
+
+        <form @submit.prevent="fetchMetadata" class="max-w-3xl mx-auto flex flex-col sm:flex-row gap-3 pt-1">
             <input type="url"
                    x-model="url"
                    required
-                   placeholder="Paste YouTube URL (e.g. https://www.youtube.com/watch?v=...)"
-                   class="studio-input flex-1 text-sm py-3.5 px-4">
-            <button type="submit" :disabled="loadingMeta" class="studio-btn-primary px-6 py-3.5 shrink-0">
-                <span x-show="!loadingMeta">Fetch Metadata</span>
+                   placeholder="Paste your YouTube video or Shorts link here (https://www.youtube.com/watch?v=...)"
+                   class="studio-input flex-1 text-sm sm:text-base py-4 px-5">
+            <button type="submit" :disabled="loadingMeta" class="studio-btn-primary px-8 py-4 text-sm shrink-0">
+                <span x-show="!loadingMeta">Inspect &amp; Options</span>
                 <span x-show="loadingMeta" class="inline-flex items-center gap-2">
                     <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10" class="opacity-25"/><path d="M4 12a8 8 0 0 1 8-8"/></svg>
-                    Fetching...
+                    Loading...
                 </span>
             </button>
         </form>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 text-xs text-coco-500">
+            <span>Only download or convert content you own or have permission to use.</span>
+            <span>&middot;</span>
+            <span class="font-mono text-sage">{{ $ytConfigured ? 'Data API v3 Ready' : 'No-Key Mode Ready (oEmbed)' }}</span>
+            <span>&middot;</span>
+            <a href="{{ route('tools.video.instagram') }}" class="underline font-medium hover:text-obsidian dark:hover:text-alabaster">Instagram Video Tool &#8599;</a>
+        </div>
 
         <p x-show="metaError" x-text="metaError" class="text-xs font-mono text-terracotta"></p>
 
         <!-- Metadata Result Card -->
         <template x-if="metadata">
-            <div class="p-5 rounded-2xl bg-coco-50/70 dark:bg-obsidian border border-coco-200 dark:border-obsidian-border grid grid-cols-1 md:grid-cols-3 gap-5 items-center">
+            <div class="text-left p-5 rounded-2xl bg-coco-50/70 dark:bg-obsidian border border-coco-200 dark:border-obsidian-border grid grid-cols-1 md:grid-cols-3 gap-5 items-center mt-4">
                 <div class="md:col-span-1">
                     <img :src="metadata.thumbnail" :alt="metadata.title" class="w-full rounded-xl object-cover aspect-video border border-coco-200/70 dark:border-obsidian-border">
                 </div>
@@ -62,7 +60,7 @@
                         <div class="font-mono text-[11px] uppercase text-coco-500" x-text="metadata.channel"></div>
                         <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster mt-0.5" x-text="metadata.title"></h3>
                     </div>
-                    <div class="flex flex-wrap gap-3 font-mono text-xs text-coco-600 dark:text-coco-300">
+                    <div class="flex flex-wrap gap-2.5 font-mono text-xs text-coco-600 dark:text-coco-300">
                         <span class="px-2.5 py-1 rounded-lg bg-alabaster-pure dark:bg-obsidian-soft border border-coco-200/70 dark:border-obsidian-border">
                             Duration: <strong x-text="metadata.duration_formatted"></strong>
                         </span>
@@ -78,7 +76,7 @@
                     <p class="text-xs text-coco-500 leading-relaxed" x-text="metadata.api_notice"></p>
                     <div class="flex flex-wrap gap-2.5 pt-1">
                         <a :href="metadata.studio_download_url" target="_blank" rel="noopener noreferrer" class="studio-btn-primary text-xs">
-                            Open in YouTube Studio (Your Uploads) &#8599;
+                            Download Own Video (YouTube Studio) &#8599;
                         </a>
                         <a :href="'{{ route('tools.video.youtube.thumbnail') }}?id=' + metadata.video_id" class="studio-btn-secondary text-xs">
                             Download Thumbnail (JPG)
@@ -90,14 +88,30 @@
                 </div>
             </div>
         </template>
-    </div>
+    </section>
+
+    <!-- 3-Column Feature Highlights -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="studio-card p-5 space-y-1.5">
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">Multiple Formats</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Convert authorized videos into MP4 video, compressed MP4, or 192 kbps MP3 audio files in one click.</p>
+        </div>
+        <div class="studio-card p-5 space-y-1.5">
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">High-Quality Resolutions</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Choose from Original, 1080p Full HD, 720p HD, 480p SD, or 360p compact output for any device.</p>
+        </div>
+        <div class="studio-card p-5 space-y-1.5">
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">Private &amp; Auto-Cleaned</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">FFprobe inspection, auto-generated thumbnails, and hourly temporary file cleanup keep your media safe.</p>
+        </div>
+    </section>
 
     <!-- Authorized Video Upload & FFmpeg Processing -->
     <div class="studio-card p-6 sm:p-8 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster">2. Authorized Video Converter (MP4 / MP3)</h2>
-                <p class="text-xs text-coco-500 mt-0.5">Upload your own video file (up to {{ $maxMb }}MB) for background FFmpeg MP4 scaling or MP3 audio extraction.</p>
+                <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster">Authorized Video Converter (MP4 / MP3)</h2>
+                <p class="text-xs text-coco-500 mt-0.5">Upload your own video file (up to {{ $maxMb }}MB) for background FFmpeg MP4 scaling, compression, or MP3 audio extraction.</p>
             </div>
             <span class="font-mono text-[11px] px-2.5 py-1 rounded-full border {{ $ffmpegAvailable ? 'border-sage/40 text-sage bg-sage/5' : 'border-coco-300 text-coco-500' }}">
                 {{ $ffmpegAvailable ? 'FFmpeg Ready' : 'FFmpeg Not Detected' }}

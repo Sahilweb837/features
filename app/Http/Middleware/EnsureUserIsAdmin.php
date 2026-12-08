@@ -13,11 +13,12 @@ class EnsureUserIsAdmin
         $user = $request->user();
 
         if (! $user || ! $user->isAdmin() || ! $user->isActive()) {
-            abort(403, 'Administrator privileges required.');
+            abort(404);
         }
 
         $response = $next($request);
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
 
         return $response;
     }

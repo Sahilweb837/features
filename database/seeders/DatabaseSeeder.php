@@ -8,16 +8,20 @@ use App\Models\User;
 use App\Services\ToolCatalogService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $adminEmail = env('ADMIN_EMAIL', 'owner@toolswallet.online');
+        $adminPassword = env('ADMIN_PASSWORD') ?: Str::random(24);
+
         $admin = User::updateOrCreate(
-            ['email' => 'admin@toolswallet.local'],
+            ['email' => $adminEmail],
             [
-                'name' => 'admin',
-                'password' => Hash::make('admin123'),
+                'name' => 'ToolsWallet Owner',
+                'password' => Hash::make($adminPassword),
                 'email_verified_at' => now(),
             ]
         );

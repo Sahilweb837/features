@@ -3,13 +3,8 @@
 -- Compatible with XAMPP / phpMyAdmin / MySQL 8.0+ / MariaDB 10.4+
 -- ============================================================================
 
--- Target Database: cupdate_1_toolswallet
--- (If importing into an existing cPanel/phpMyAdmin database, select cupdate_1_toolswallet first)
-CREATE DATABASE IF NOT EXISTS `cupdate_1_toolswallet`
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE `cupdate_1_toolswallet`;
+-- Target Database: Select your existing cPanel/phpMyAdmin database first, then import this file.
+-- (CREATE DATABASE / USE omitted so shared-hosting phpMyAdmin does not throw #1044 Access Denied)
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
@@ -220,7 +215,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 7. Seeded Users & Tools
 -- ----------------------------------------------------------------------------
 INSERT INTO `users` (`name`, `email`, `password`, `role`, `status`, `created_at`, `updated_at`) VALUES
-('ToolsWallet Admin', 'admin@toolswallet.local', '$2y$12$rmT2LTDSGAUvWQGbxFZRgOE88MfgpHsCxIlZd.CqAq/ssioa84vRa', 'admin', 'active', NOW(), NOW()),
+('ToolsWallet Admin', 'admin@toolswallet.local', '$2y$12$8VXcCF9TIIxyZvHoFqsWMOPmvEblCoorcFIwj.k11dqqtkWZBcJ9G', 'admin', 'active', NOW(), NOW()),
 ('Demo Member', 'user@toolswallet.local', '$2y$12$meXwDelitCz0ZIcieRwCmuSx9qmF2D4nybOw7e3FtQ8PbfbGlVrS6', 'user', 'active', NOW(), NOW());
 
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('seo-audit', 'Website SEO Audit', 'seo', 'Deep on-page SEO health check: meta tags, headings, alt tags, canonical, OG tags, speed & fixes.', 'tools.seo.audit', 1, 1, 15, 0, 1);
@@ -367,13 +362,41 @@ INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `i
 -- Video & Media Studio Tools
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('youtube-video-tool', 'YouTube Video Tool', 'video', 'Inspect YouTube Data API metadata, open YouTube Studio for your uploads, and convert authorized videos to MP4/MP3.', 'tools.video.youtube', 1, 1, 15, 0, 1);
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('instagram-video-tool', 'Instagram Video Tool', 'video', 'Connect Instagram Professional accounts via Meta Graph OAuth, inspect Reel/Post metadata, and convert authorized videos.', 'tools.video.instagram', 1, 1, 15, 0, 2);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('og-tag-generator', 'Open Graph Meta Tag Generator', 'seo', 'Generate Facebook, LinkedIn, and WhatsApp Open Graph meta tags with live preview.', 'tools.studio', 1, 1, 120, 0, 141);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('faq-schema-generator', 'FAQPage JSON-LD Schema Generator', 'seo', 'Build Google Rich Results FAQPage structured data JSON-LD from Q&A pairs.', 'tools.studio', 1, 1, 120, 0, 142);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('local-business-schema', 'LocalBusiness Schema Generator', 'seo', 'Create USA & India LocalBusiness JSON-LD structured data for Google Maps & local SEO.', 'tools.studio', 1, 0, 120, 0, 143);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('breadcrumb-schema', 'BreadcrumbList Schema Generator', 'seo', 'Generate BreadcrumbList JSON-LD structured data for cleaner Google SERP breadcrumbs.', 'tools.studio', 1, 0, 120, 0, 144);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('heading-analyzer', 'H1-H6 Heading Structure Analyzer', 'seo', 'Audit HTML heading hierarchy (H1-H6) to catch skipped levels and multiple H1 tags.', 'tools.studio', 1, 0, 120, 0, 145);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('readability-checker', 'Flesch-Kincaid Readability Checker', 'seo', 'Measure Flesch Reading Ease, grade level, and sentence length for US & global SEO.', 'tools.studio', 1, 1, 120, 0, 146);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('redirect-generator', '301 Redirect Generator (.htaccess & Nginx)', 'seo', 'Generate clean Apache .htaccess and Nginx 301 permanent redirect rules without loops.', 'tools.studio', 1, 0, 120, 0, 147);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('image-webp-converter', 'JPG / PNG to WebP Optimizer', 'image', 'Convert JPG and PNG images to lightweight WebP in-browser for faster Core Web Vitals.', 'tools.studio', 1, 1, 120, 0, 148);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('image-exif-stripper', 'EXIF & Metadata Privacy Stripper', 'image', 'Remove GPS location, camera model, and EXIF metadata from photos locally in your browser.', 'tools.studio', 1, 0, 120, 0, 149);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('image-watermark', 'Image Text Watermark Studio', 'image', 'Stamp custom text watermarks onto photos locally with adjustable opacity and position.', 'tools.studio', 1, 0, 120, 0, 150);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('image-rotate-flip', 'Image Rotate & Flip Studio', 'image', 'Rotate images 90, 180, or 270 degrees or flip horizontally/vertically in-browser.', 'tools.studio', 1, 0, 120, 0, 151);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('passport-photo-resizer', 'Passport & Visa Photo Resizer (IN/US)', 'image', 'Resize photos to India 35x45mm (413x531px) or US 2x2 inch (600x600px) passport specs.', 'tools.studio', 1, 1, 120, 0, 152);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('pdf-page-estimator', 'PDF & Print Page Size Estimator', 'image', 'Estimate A4, US Letter, and Legal PDF page counts and word density before exporting.', 'tools.studio', 1, 0, 120, 0, 153);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('ssy-calculator', 'Sukanya Samriddhi Yojana (SSY) Calculator', 'government', 'Project 21-year SSY maturity corpus and annual tax-free interest for girl child savings.', 'tools.studio', 1, 1, 120, 0, 154);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('epf-calculator', 'EPF (Employee Provident Fund) Calculator', 'government', 'Estimate EPF retirement corpus from basic salary, employee/employer share, and interest.', 'tools.studio', 1, 0, 120, 0, 155);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('nps-calculator', 'NPS Retirement & Pension Calculator', 'government', 'Calculate National Pension System corpus, 60% lump sum, and monthly annuity.', 'tools.studio', 1, 0, 120, 0, 156);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('indian-income-tax-calculator', 'India Income Tax Calculator (New vs Old)', 'india', 'Compare FY 2025-26 / AY 2026-27 New Tax Regime vs Old Regime with 87A rebate & cess.', 'tools.studio', 1, 1, 120, 0, 157);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('hra-exemption-calculator', 'HRA Tax Exemption Calculator (Sec 10(13A))', 'india', 'Calculate House Rent Allowance tax exemption for Metro and Non-Metro cities in India.', 'tools.studio', 1, 0, 120, 0, 158);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('gratuity-calculator', 'India Gratuity Calculator (15/26 Formula)', 'india', 'Estimate tax-exempt gratuity payout based on last drawn basic+DA and years of service.', 'tools.studio', 1, 0, 120, 0, 159);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('upi-qr-generator', 'UPI Payment Link & QR Code Generator', 'india', 'Create BHIM / GPay / PhonePe UPI deep links (upi://pay) with instant QR preview.', 'tools.studio', 1, 1, 120, 0, 160);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('pincode-state-decoder', 'India PIN Code Zone & State Decoder', 'india', 'Decode 6-digit Indian PIN codes into postal zone, circle, and state/UT region.', 'tools.studio', 1, 0, 120, 0, 161);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('us-sales-tax-calculator', 'US Sales Tax Calculator', 'usa', 'Calculate US state and local sales tax, pre-tax subtotal, and total checkout price.', 'tools.studio', 1, 1, 120, 0, 162);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('us-salary-hourly-converter', 'US Salary to Hourly Wage Calculator', 'usa', 'Convert annual US salary to hourly, weekly, biweekly, and monthly gross pay.', 'tools.studio', 1, 1, 120, 0, 163);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('us-mortgage-calculator', 'US Mortgage & PITI Calculator', 'usa', 'Estimate monthly US home mortgage payment including principal, interest, property tax, and HOA.', 'tools.studio', 1, 0, 120, 0, 164);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('us-401k-calculator', 'US 401(k) Retirement Calculator', 'usa', 'Project 401(k) retirement balance with employee contributions, employer match, and compounding.', 'tools.studio', 1, 0, 120, 0, 165);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('us-freelance-1099-tax', 'US 1099 Self-Employment Tax Estimator', 'usa', 'Estimate 15.3% Social Security & Medicare SE tax and quarterly IRS estimated payments.', 'tools.studio', 1, 0, 120, 0, 166);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('us-zip-state-lookup', 'US State & ZIP Code Prefix Reference', 'usa', 'Look up USPS 2-letter state abbreviations, ZIP code prefix ranges, and primary timezones.', 'tools.studio', 1, 0, 120, 0, 167);
 
 -- Video Tool Default Settings
 INSERT INTO `system_settings` (`key`, `value`, `type`) VALUES ('video_max_upload_mb', '100', 'integer');
 INSERT INTO `system_settings` (`key`, `value`, `type`) VALUES ('video_rate_limit_per_min', '15', 'integer');
 
 -- Video Processing & OAuth Tables
-CREATE TABLE IF NOT EXISTS `video_processing_jobs` (
+DROP TABLE IF EXISTS `video_processing_jobs`;
+CREATE TABLE `video_processing_jobs` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `uuid` CHAR(36) NOT NULL,
     `user_id` BIGINT UNSIGNED NULL,
@@ -407,7 +430,8 @@ CREATE TABLE IF NOT EXISTS `video_processing_jobs` (
     CONSTRAINT `video_processing_jobs_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `platform_oauth_tokens` (
+DROP TABLE IF EXISTS `platform_oauth_tokens`;
+CREATE TABLE `platform_oauth_tokens` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `user_id` BIGINT UNSIGNED NULL,
     `session_id` VARCHAR(120) NULL,
@@ -425,7 +449,8 @@ CREATE TABLE IF NOT EXISTS `platform_oauth_tokens` (
     CONSTRAINT `platform_oauth_tokens_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `page_visits` (
+DROP TABLE IF EXISTS `page_visits`;
+CREATE TABLE `page_visits` (
     `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     `session_id` VARCHAR(120) NULL,
     `path` VARCHAR(255) NOT NULL,
@@ -443,3 +468,5 @@ CREATE TABLE IF NOT EXISTS `page_visits` (
     KEY `page_visits_ip_hash_index` (`ip_hash`),
     KEY `page_visits_created_at_index` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;

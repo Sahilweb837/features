@@ -1,12 +1,13 @@
 @extends('layouts.app')
 
 @section('title', 'Sign In — ToolsWallet')
+@section('robots', 'noindex, nofollow')
 
 @section('content')
 <div class="max-w-md mx-auto px-4 py-16">
     <div class="studio-card p-8">
         <h1 class="font-serif text-3xl text-obsidian dark:text-alabaster mb-1">Welcome back</h1>
-        <p class="text-sm text-coco-600 dark:text-coco-300 mb-6">Sign in to access saved SEO audits, typing history, and admin controls.</p>
+        <p class="text-sm text-coco-600 dark:text-coco-300 mb-6">Sign in to access your saved SEO audits and typing history.</p>
 
         <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
             @csrf

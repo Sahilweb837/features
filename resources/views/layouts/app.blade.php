@@ -12,6 +12,16 @@
         $__defaultDesc = $__routeSeo['description'] ?? 'Access 165+ free online SEO audit, image & PDF converters, USA tax & mortgage calculators, and India GST, income tax & UPI tools. Instant, privacy-first, no signup.';
         $__defaultKeys = $__routeSeo['keywords'] ?? 'seo tools, image compressor, pdf tools, usa tax calculator, india income tax calculator, toolswallet';
         $__resolvedTitle = $__routeSeo ? $__routeSeo['title'] : trim($__env->yieldContent('title', $__defaultTitle));
+        $__appUrl = rtrim((string) config('app.url'), '/');
+        $__rawCanonical = trim($__env->yieldContent('canonical', url()->current()));
+        if ($__appUrl !== '' && ! str_contains($__appUrl, 'localhost') && ! str_contains($__appUrl, '127.0.0.1')) {
+            $__parsedCan = parse_url($__rawCanonical);
+            $__canPath = ($__parsedCan['path'] ?? '/');
+            $__rawCanonical = $__appUrl . ($__canPath === '/' ? '' : rtrim($__canPath, '/'));
+            if ($__rawCanonical === $__appUrl) {
+                $__rawCanonical = $__appUrl . '/';
+            }
+        }
     @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,13 +34,13 @@
     <meta name="description" content="@yield('meta_description', $__defaultDesc)">
     <meta name="keywords" content="@yield('meta_keywords', $__defaultKeys)">
     <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
-    <link rel="canonical" href="@yield('canonical', url()->current())">
+    <link rel="canonical" href="{{ $__rawCanonical }}">
 
     <meta property="og:type" content="@yield('og_type', 'website')">
     <meta property="og:site_name" content="ToolsWallet">
     <meta property="og:title" content="{{ $__resolvedTitle }}">
     <meta property="og:description" content="@yield('meta_description', $__defaultDesc)">
-    <meta property="og:url" content="@yield('canonical', url()->current())">
+    <meta property="og:url" content="{{ $__rawCanonical }}">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $__resolvedTitle }}">
@@ -220,19 +230,6 @@
                         </div>
                     @endforeach
                 </nav>
-
-                @auth
-                    @if(auth()->user()->isAdmin())
-                        <div class="mt-6 pt-4 border-t border-coco-200/70 dark:border-obsidian-border">
-                            <div class="px-3 mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-coco-400">Control</div>
-                            <a href="{{ route('admin.dashboard') }}"
-                               class="flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition {{ request()->routeIs('admin.*') ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
-                                <span class="w-2 h-2 rounded-full bg-sage"></span>
-                                <span>Admin Console</span>
-                            </a>
-                        </div>
-                    @endif
-                @endauth
             </div>
         </div>
 

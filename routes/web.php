@@ -145,7 +145,7 @@ Route::get('/tool/{slug}', [ToolStudioController::class, 'show'])->name('tools.s
 Route::post('/tool/{slug}/log', [ToolStudioController::class, 'log'])->name('tools.studio.log');
 
 // Admin Control Panel
-Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(function () {
+Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/telemetry', [AdminDashboardController::class, 'liveTelemetry'])->name('telemetry');
     Route::post('/tools/{tool}/toggle', [AdminDashboardController::class, 'toggleTool'])->name('tools.toggle');

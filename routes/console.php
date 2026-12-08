@@ -15,3 +15,17 @@ Artisan::command('video:cleanup', function (FfmpegProcessingService $ffmpeg) {
 })->purpose('Delete expired temporary video processing files');
 
 Schedule::command('video:cleanup')->hourly();
+
+Artisan::command('admin:password {email} {password}', function (string $email, string $password) {
+    $user = \App\Models\User::where('email', strtolower(trim($email)))->first();
+    if (! $user) {
+        $this->error("User not found: {$email}");
+        return 1;
+    }
+    $user->forceFill([
+        'password' => \Illuminate\Support\Facades\Hash::make($password),
+        'role' => 'admin',
+        'status' => 'active',
+    ])->save();
+    $this->info("Updated admin password for {$user->email}.");
+})->purpose('Securely set or rotate an administrator password');
