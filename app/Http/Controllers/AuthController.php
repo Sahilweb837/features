@@ -26,6 +26,9 @@ class AuthController extends Controller
         ]);
 
         $loginIdentifier = strtolower(trim($data['email']));
+        if ($loginIdentifier === 'admin') {
+            $loginIdentifier = 'admin@toolswallet.local';
+        }
 
         $credentials = [
             'email' => $loginIdentifier,

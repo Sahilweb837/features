@@ -209,14 +209,11 @@ INSERT INTO `system_settings` (`key`, `value`, `type`) VALUES
 ('max_upload_mb', '10', 'integer'),
 ('site_tagline', 'Precision digital utilities crafted in Black, White & Coco.', 'string');
 
-SET FOREIGN_KEY_CHECKS = 1;
-
 -- ----------------------------------------------------------------------------
 -- 7. Seeded Users & Tools
 -- ----------------------------------------------------------------------------
 INSERT INTO `users` (`name`, `email`, `password`, `role`, `status`, `created_at`, `updated_at`) VALUES
-('ToolsWallet Admin', 'admin@toolswallet.local', '$2y$12$8VXcCF9TIIxyZvHoFqsWMOPmvEblCoorcFIwj.k11dqqtkWZBcJ9G', 'admin', 'active', NOW(), NOW()),
-('Demo Member', 'user@toolswallet.local', '$2y$12$meXwDelitCz0ZIcieRwCmuSx9qmF2D4nybOw7e3FtQ8PbfbGlVrS6', 'user', 'active', NOW(), NOW());
+('ToolsWallet Admin', 'admin@toolswallet.local', '$2y$12$mWLD9YjfZ20RDu6bZja52Ozd11uHcWLtUJmVMkX1bRSLu7CiNL4um', 'admin', 'active', NOW(), NOW());
 
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('seo-audit', 'Website SEO Audit', 'seo', 'Deep on-page SEO health check: meta tags, headings, alt tags, canonical, OG tags, speed & fixes.', 'tools.seo.audit', 1, 1, 15, 0, 1);
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('sitemap-generator', 'XML Sitemap Generator', 'seo', 'Crawl same-origin links safely and generate a search-engine-ready sitemap.xml file.', 'tools.seo.sitemap', 1, 1, 10, 0, 2);

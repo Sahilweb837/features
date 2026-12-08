@@ -14,13 +14,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminEmail = env('ADMIN_EMAIL', 'owner@toolswallet.online');
-        $adminPassword = env('ADMIN_PASSWORD') ?: Str::random(24);
+        $adminEmail = env('ADMIN_EMAIL', 'admin@toolswallet.local');
+        $adminPassword = env('ADMIN_PASSWORD', 'admin123');
 
         $admin = User::updateOrCreate(
             ['email' => $adminEmail],
             [
-                'name' => 'ToolsWallet Owner',
+                'name' => 'ToolsWallet Admin',
                 'password' => Hash::make($adminPassword),
                 'email_verified_at' => now(),
             ]
