@@ -50,11 +50,12 @@
 
 <div class="max-w-6xl mx-auto px-4 sm:px-8 py-10" x-data="{ category: '{{ $initialCategory }}', search: '' }">
     <!-- Hero Header -->
-    <section class="pb-6 mb-8 border-b border-coco-200/70 dark:border-obsidian-border">
+    <section class="studio-card p-6 sm:p-10 mb-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-coco-400 dark:text-coco-300/70 mb-2">
-                    THE CONSIDERED UTILITY DESK
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-coco-100/80 dark:bg-obsidian border border-coco-200 dark:border-obsidian-border font-mono text-[10px] uppercase tracking-[0.16em] text-coco-700 dark:text-coco-300 mb-3">
+                    <span class="w-1.5 h-1.5 rounded-full bg-coco-600 dark:bg-coco-300"></span>
+                    <span>COCO &amp; WHITE STUDIO &middot; {{ $tools->count() }}+ FREE TOOLS</span>
                 </div>
                 <h1 class="font-serif text-5xl sm:text-6xl font-bold tracking-tight text-obsidian dark:text-alabaster leading-[1.08]">
                     A sharper toolkit.
@@ -64,11 +65,11 @@
                 </p>
             </div>
 
-            <div class="w-full lg:w-72 relative">
-                <svg class="w-4 h-4 text-coco-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <div class="w-full lg:w-80 relative">
+                <svg class="w-4 h-4 text-coco-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
                 </svg>
-                <input x-model="search" type="text" placeholder="Find a tool" class="studio-input !pl-10 !py-2 text-xs bg-alabaster-pure dark:bg-obsidian-soft">
+                <input x-model="search" type="text" placeholder="Search 169+ tools..." class="studio-input !pl-10 !py-3 text-sm">
             </div>
         </div>
 

@@ -110,6 +110,32 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <style>
+        .studio-card {
+            background-color: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(3px);
+            box-shadow: 0 2px 18px -6px rgba(74, 53, 37, 0.10);
+        }
+        html.dark .studio-card {
+            background-color: rgba(24, 22, 20, 0.90);
+            box-shadow: none;
+        }
+        .studio-btn-primary {
+            background-color: #4A3525;
+            color: #FFFFFF;
+        }
+        .studio-btn-primary:hover {
+            background-color: #573D2B;
+        }
+        html.dark .studio-btn-primary {
+            background-color: #C8A98E;
+            color: #0E0D0C;
+        }
+        html.dark .studio-btn-primary:hover {
+            background-color: #DBCBB9;
+        }
+    </style>
+
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
          crossorigin="anonymous"></script>
@@ -122,7 +148,7 @@
       gtag('js', new Date());
     </script>
 </head>
-<body class="min-h-screen flex bg-[#FCFBF8] dark:bg-obsidian font-sans text-obsidian dark:text-alabaster overflow-x-hidden"
+<body class="min-h-screen flex bg-alabaster-pure dark:bg-obsidian font-sans text-obsidian dark:text-alabaster overflow-x-hidden"
       x-data="{
           paletteOpen: false,
           paletteQuery: '',
@@ -151,6 +177,9 @@
         $sidebarTools = $allActiveTools->groupBy('category');
     @endphp
 
+    <!-- Subtle Light/Dark Coco Background Particles -->
+    <canvas id="tw-particles" aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="mobileNav" @click="mobileNav = false" x-transition.opacity class="fixed inset-0 z-40 bg-obsidian/40 backdrop-blur-xs lg:hidden" style="display:none;"></div>
 
@@ -159,7 +188,7 @@
                 mobileNav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                 sidebarOpen ? 'lg:w-64' : 'lg:w-0 lg:overflow-hidden lg:border-r-0'
            ]"
-           class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-[#FBF9F5] dark:bg-obsidian-soft border-r border-coco-200/70 dark:border-obsidian-border flex flex-col justify-between transition-all duration-200">
+           class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-coco-50/95 dark:bg-obsidian-soft/95 backdrop-blur-sm border-r border-coco-200/70 dark:border-obsidian-border flex flex-col justify-between transition-all duration-200">
         <div class="flex-1 min-h-0 flex flex-col">
             <!-- Brand Header -->
             <div class="h-14 px-5 flex items-center justify-between shrink-0 border-b border-coco-200/50 dark:border-obsidian-border">
@@ -267,7 +296,7 @@
     </aside>
 
     <!-- Main Workspace Column -->
-    <div class="flex-1 min-w-0 flex flex-col">
+    <div class="relative z-10 flex-1 min-w-0 flex flex-col">
         <!-- Top Breadcrumb Header -->
         <header class="sticky top-0 z-30 h-14 border-b border-coco-200/70 dark:border-obsidian-border bg-[#FCFBF8]/90 dark:bg-obsidian/90 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 text-xs text-coco-500 dark:text-coco-300">
@@ -356,5 +385,70 @@
     </div>
 
     @stack('scripts')
+
+    <script>
+    (function () {
+        const canvas = document.getElementById('tw-particles');
+        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, particles = [];
+        const count = window.innerWidth < 768 ? 22 : 38;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: Math.random() * 2 + 1.1,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: (Math.random() - 0.5) * 0.35,
+            });
+        }
+
+        function draw() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const dotColor = isDark ? 'rgba(200, 169, 142, 0.24)' : 'rgba(111, 78, 55, 0.16)';
+            const lineColor = isDark ? 'rgba(200, 169, 142, 0.08)' : 'rgba(111, 78, 55, 0.06)';
+
+            ctx.clearRect(0, 0, w, h);
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > w) p.vx *= -1;
+                if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = dotColor;
+                ctx.fill();
+
+                for (let j = i + 1; j < particles.length; j++) {
+                    const q = particles[j];
+                    const dx = p.x - q.x;
+                    const dy = p.y - q.y;
+                    const dist = dx * dx + dy * dy;
+                    if (dist < 19000) {
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(q.x, q.y);
+                        ctx.strokeStyle = lineColor;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+        requestAnimationFrame(draw);
+    })();
+    </script>
 </body>
 </html>
