@@ -34,7 +34,8 @@ class ToolCatalogService
     public static function all(): array
     {
         return [
-            // ================= VIDEO & MEDIA STUDIO (2) =================
+            // ================= VIDEO & MEDIA STUDIO (3) =================
+            self::dedicated('video-audio-downloader', 'Video & Audio Downloader', 'video', 'Download permitted public-domain or authorized media into MP4 (1080p-360p) or MP3 (192kbps) via yt-dlp & FFmpeg.', 'tools.video.downloader', true, 15),
             self::dedicated('youtube-video-tool', 'YouTube Video Tool', 'video', 'Inspect YouTube Data API metadata, open YouTube Studio for your uploads, and convert authorized videos to MP4/MP3.', 'tools.video.youtube', true, 15),
             self::dedicated('instagram-video-tool', 'Instagram Video Tool', 'video', 'Connect Instagram Professional accounts via Meta Graph OAuth, inspect Reel/Post metadata, and convert authorized videos.', 'tools.video.instagram', true, 15),
 

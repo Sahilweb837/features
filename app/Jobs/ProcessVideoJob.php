@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Models\VideoProcessingJob;
 use App\Services\Video\FfmpegProcessingService;
 use App\Services\Video\InstagramGraphService;
+use App\Services\Video\YtDlpService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -26,7 +27,7 @@ class ProcessVideoJob implements ShouldQueue
     {
     }
 
-    public function handle(FfmpegProcessingService $ffmpeg, InstagramGraphService $instagram): void
+    public function handle(FfmpegProcessingService $ffmpeg, InstagramGraphService $instagram, YtDlpService $ytDlp): void
     {
         $job = VideoProcessingJob::find($this->videoJobId);
         if (! $job) {
@@ -54,6 +55,19 @@ class ProcessVideoJob implements ShouldQueue
                 $dir = trim((string) config('video_tools.storage_dir', 'private/video-tools'), '/');
                 $outputRel = "{$dir}/ig_{$job->uuid}.mp4";
                 $disk->put($outputRel, $response->body());
+            } elseif ($job->action === 'ytdlp_download') {
+                $outputRel = $ytDlp->downloadMedia($job, function (int $pct) use ($job) {
+                    $job->update(['progress' => $pct]);
+                });
+
+                if ($job->output_format !== 'mp3' && $disk->exists($outputRel)) {
+                    $thumbRel = $ffmpeg->generateThumbnail($disk->path($outputRel), $job->uuid);
+                    if ($thumbRel) {
+                        $meta = is_array($job->metadata_json) ? $job->metadata_json : [];
+                        $meta['thumbnail_path'] = $thumbRel;
+                        $job->update(['metadata_json' => $meta]);
+                    }
+                }
             } else {
                 $inputAbs = $job->input_path && $disk->exists($job->input_path) ? $disk->path($job->input_path) : null;
                 $probe = $inputAbs ? $ffmpeg->probe($inputAbs) : [];

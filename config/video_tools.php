@@ -3,6 +3,7 @@
 return [
     'ffmpeg_binary' => env('FFMPEG_BINARY', 'ffmpeg'),
     'ffprobe_binary' => env('FFPROBE_BINARY', 'ffprobe'),
+    'yt_dlp_binary' => env('YTDLP_BINARY', 'yt-dlp'),
     'max_upload_mb' => (int) env('VIDEO_MAX_UPLOAD_MB', 100),
     'rate_limit_per_min' => (int) env('VIDEO_RATE_LIMIT_PER_MIN', 15),
     'temp_ttl_minutes' => (int) env('VIDEO_TEMP_TTL_MINUTES', 60),

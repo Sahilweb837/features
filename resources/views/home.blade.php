@@ -48,7 +48,18 @@
     $grouped = $tools->groupBy('category');
 @endphp
 
-<div class="max-w-6xl mx-auto px-4 sm:px-8 py-10" x-data="{ category: '{{ $initialCategory }}', search: '' }">
+<div class="max-w-6xl mx-auto px-4 sm:px-8 py-10" x-data="{ category: '{{ $initialCategory }}', search: '', ready: false }" x-init="requestAnimationFrame(() => ready = true)">
+    <!-- Fast SaaS Skeleton Loader (resolves immediately on mount) -->
+    <div x-show="!ready" class="space-y-6 mb-8">
+        <div class="h-44 rounded-2xl tw-skeleton border border-coco-200/60 dark:border-obsidian-border"></div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="h-24 rounded-xl tw-skeleton"></div>
+            <div class="h-24 rounded-xl tw-skeleton"></div>
+            <div class="h-24 rounded-xl tw-skeleton"></div>
+        </div>
+    </div>
+
+    <div x-show="ready" x-transition.opacity.duration.150ms>
     <!-- Hero Header -->
     <section class="studio-card p-6 sm:p-10 mb-8">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -201,6 +212,7 @@
             <a href="{{ route('sitemap.xml') }}" class="hover:underline">Sitemap</a>
             <span class="font-mono text-[11px] tabular-nums">{{ number_format($totalRuns) }} executions logged</span>
         </div>
+    </div>
     </div>
 </div>
 @endsection

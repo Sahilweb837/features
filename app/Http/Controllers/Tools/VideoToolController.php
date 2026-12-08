@@ -12,6 +12,7 @@ use App\Services\Video\FfmpegProcessingService;
 use App\Services\Video\InstagramGraphService;
 use App\Services\Video\UrlValidatorService;
 use App\Services\Video\YouTubeDataService;
+use App\Services\Video\YtDlpService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,90 @@ class VideoToolController extends Controller
             'ffmpegAvailable' => $ffmpeg->isAvailable(),
             'history' => $history,
         ]);
+    }
+
+    public function showDownloader(Request $request, FfmpegProcessingService $ffmpeg, YtDlpService $ytDlp): View
+    {
+        $maxMb = (int) SystemSetting::getValue('video_max_upload_mb', config('video_tools.max_upload_mb', 100));
+        $history = $this->recentJobsQuery($request, 'downloader')->limit(10)->get();
+
+        return view('tools.video.downloader', [
+            'maxMb' => $maxMb,
+            'ffmpegAvailable' => $ffmpeg->isAvailable(),
+            'ytDlpAvailable' => $ytDlp->isAvailable(),
+            'history' => $history,
+        ]);
+    }
+
+    public function inspectPermittedUrl(Request $request, YtDlpService $ytDlp): JsonResponse
+    {
+        if ($limited = $this->enforceVideoRateLimit($request, 'ytdlp-inspect')) {
+            return $limited;
+        }
+
+        $data = $request->validate([
+            'url' => ['required', 'string', 'max:500'],
+        ]);
+
+        try {
+            $meta = $ytDlp->inspectMetadata($data['url']);
+            return response()->json(['ok' => true, 'metadata' => $meta]);
+        } catch (Throwable $e) {
+            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
+
+    public function queuePermittedDownload(
+        Request $request,
+        YtDlpService $ytDlp,
+        ToolTelemetryService $telemetry
+    ): JsonResponse {
+        if ($limited = $this->enforceVideoRateLimit($request, 'ytdlp-queue')) {
+            return $limited;
+        }
+
+        $allowedRes = implode(',', array_keys(config('video_tools.allowed_resolutions', ['original' => null, '1080p' => 1080, '720p' => 720, '480p' => 480, '360p' => 360])));
+        $data = $request->validate([
+            'url' => ['required', 'string', 'max:500'],
+            'output_format' => ['required', 'in:mp4,mp3'],
+            'resolution' => ['required', "in:{$allowedRes}"],
+            'authorized_confirmed' => ['required', 'accepted'],
+        ], [
+            'authorized_confirmed.accepted' => 'You must confirm that you own or have explicit permission to download this media.',
+        ]);
+
+        if (! $ytDlp->isAvailable()) {
+            return response()->json([
+                'ok' => false,
+                'message' => 'yt-dlp is not installed or configured on this server (YTDLP_BINARY).',
+            ], 503);
+        }
+
+        try {
+            $safeUrl = $ytDlp->validatePublicMediaUrl($data['url']);
+            $job = VideoProcessingJob::create([
+                'uuid' => (string) Str::uuid(),
+                'user_id' => $request->user()?->id,
+                'session_id' => $request->session()->getId(),
+                'platform' => 'downloader',
+                'action' => 'ytdlp_download',
+                'source_url' => $safeUrl,
+                'original_filename' => 'permitted-media-' . now()->format('His'),
+                'output_format' => $data['output_format'],
+                'resolution' => $data['output_format'] === 'mp3' ? 'original' : $data['resolution'],
+                'status' => 'queued',
+                'progress' => 10,
+                'expires_at' => now()->addMinutes((int) config('video_tools.temp_ttl_minutes', 60)),
+                'ip_address' => $request->ip(),
+            ]);
+
+            $this->dispatchVideoJob($job->id);
+            $telemetry->record($request, 'video-audio-downloader', 90, 'success', ['format' => $job->output_format]);
+
+            return response()->json(['ok' => true, 'job' => $this->formatJobResponse($job)], 202);
+        } catch (Throwable $e) {
+            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
     }
 
     public function showInstagram(Request $request, InstagramGraphService $ig, FfmpegProcessingService $ffmpeg): View

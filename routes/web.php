@@ -95,8 +95,12 @@ Route::prefix('tools/data')->group(function () {
     Route::get('/csv-viewer', [UtilityToolController::class, 'showCsvViewer'])->middleware('tool.guard:csv-viewer')->name('tools.data.csv');
 });
 
-// Video Tools (YouTube & Instagram Authorized Studio)
+// Video Tools (YouTube, Instagram & Permitted Video/Audio Downloader)
 Route::prefix('tools/video')->group(function () {
+    Route::get('/downloader', [VideoToolController::class, 'showDownloader'])->name('tools.video.downloader');
+    Route::post('/downloader/inspect', [VideoToolController::class, 'inspectPermittedUrl'])->name('tools.video.downloader.inspect');
+    Route::post('/downloader/queue', [VideoToolController::class, 'queuePermittedDownload'])->name('tools.video.downloader.queue');
+
     Route::get('/youtube', [VideoToolController::class, 'showYouTube'])->name('tools.video.youtube');
     Route::post('/youtube/metadata', [VideoToolController::class, 'fetchYouTubeMetadata'])->name('tools.video.youtube.metadata');
     Route::get('/youtube/thumbnail', [VideoToolController::class, 'youtubeThumbnail'])->name('tools.video.youtube.thumbnail');

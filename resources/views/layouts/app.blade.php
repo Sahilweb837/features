@@ -111,13 +111,38 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        .tw-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(111, 78, 55, 0.055) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(111, 78, 55, 0.055) 1px, transparent 1px);
+            background-size: 36px 36px;
+            mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 45%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 45%, transparent 100%);
+        }
+        html.dark .tw-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(200, 169, 142, 0.065) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(200, 169, 142, 0.065) 1px, transparent 1px);
+        }
+        @keyframes tw-shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .tw-skeleton {
+            background: linear-gradient(90deg, #F2ECE4 25%, #FAF8F5 50%, #F2ECE4 75%);
+            background-size: 200% 100%;
+            animation: tw-shimmer 1.4s infinite linear;
+        }
+        html.dark .tw-skeleton {
+            background: linear-gradient(90deg, #181614 25%, #221E1B 50%, #181614 75%);
+            background-size: 200% 100%;
+        }
         .studio-card {
-            background-color: rgba(255, 255, 255, 0.90);
-            backdrop-filter: blur(3px);
-            box-shadow: 0 2px 18px -6px rgba(74, 53, 37, 0.10);
+            background-color: rgba(255, 255, 255, 0.94);
+            box-shadow: 0 1px 12px -4px rgba(74, 53, 37, 0.08);
         }
         html.dark .studio-card {
-            background-color: rgba(24, 22, 20, 0.90);
+            background-color: rgba(24, 22, 20, 0.94);
             box-shadow: none;
         }
         .studio-btn-primary {
@@ -177,8 +202,8 @@
         $sidebarTools = $allActiveTools->groupBy('category');
     @endphp
 
-    <!-- Subtle Light/Dark Coco Background Particles -->
-    <canvas id="tw-particles" aria-hidden="true" class="fixed inset-0 z-0 pointer-events-none"></canvas>
+    <!-- Modern Subtle SaaS Gridline Background -->
+    <div aria-hidden="true" class="tw-grid-bg fixed inset-0 z-0 pointer-events-none"></div>
 
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="mobileNav" @click="mobileNav = false" x-transition.opacity class="fixed inset-0 z-40 bg-obsidian/40 backdrop-blur-xs lg:hidden" style="display:none;"></div>
@@ -385,70 +410,5 @@
     </div>
 
     @stack('scripts')
-
-    <script>
-    (function () {
-        const canvas = document.getElementById('tw-particles');
-        if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const ctx = canvas.getContext('2d');
-        let w = 0, h = 0, particles = [];
-        const count = window.innerWidth < 768 ? 22 : 38;
-
-        function resize() {
-            w = canvas.width = window.innerWidth;
-            h = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resize);
-        resize();
-
-        for (let i = 0; i < count; i++) {
-            particles.push({
-                x: Math.random() * w,
-                y: Math.random() * h,
-                r: Math.random() * 2 + 1.1,
-                vx: (Math.random() - 0.5) * 0.35,
-                vy: (Math.random() - 0.5) * 0.35,
-            });
-        }
-
-        function draw() {
-            const isDark = document.documentElement.classList.contains('dark');
-            const dotColor = isDark ? 'rgba(200, 169, 142, 0.24)' : 'rgba(111, 78, 55, 0.16)';
-            const lineColor = isDark ? 'rgba(200, 169, 142, 0.08)' : 'rgba(111, 78, 55, 0.06)';
-
-            ctx.clearRect(0, 0, w, h);
-
-            for (let i = 0; i < particles.length; i++) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                if (p.x < 0 || p.x > w) p.vx *= -1;
-                if (p.y < 0 || p.y > h) p.vy *= -1;
-
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fillStyle = dotColor;
-                ctx.fill();
-
-                for (let j = i + 1; j < particles.length; j++) {
-                    const q = particles[j];
-                    const dx = p.x - q.x;
-                    const dy = p.y - q.y;
-                    const dist = dx * dx + dy * dy;
-                    if (dist < 19000) {
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(q.x, q.y);
-                        ctx.strokeStyle = lineColor;
-                        ctx.lineWidth = 1;
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(draw);
-        }
-        requestAnimationFrame(draw);
-    })();
-    </script>
 </body>
 </html>
