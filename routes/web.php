@@ -99,6 +99,7 @@ Route::prefix('tools/data')->group(function () {
 Route::prefix('tools/video')->group(function () {
     Route::get('/youtube', [VideoToolController::class, 'showYouTube'])->name('tools.video.youtube');
     Route::post('/youtube/metadata', [VideoToolController::class, 'fetchYouTubeMetadata'])->name('tools.video.youtube.metadata');
+    Route::get('/youtube/thumbnail', [VideoToolController::class, 'youtubeThumbnail'])->name('tools.video.youtube.thumbnail');
 
     Route::get('/instagram', [VideoToolController::class, 'showInstagram'])->name('tools.video.instagram');
     Route::get('/instagram/oauth', [VideoToolController::class, 'instagramOAuthRedirect'])->name('tools.video.instagram.oauth');

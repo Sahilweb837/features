@@ -15,6 +15,7 @@ use App\Services\Video\YouTubeDataService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -218,7 +219,7 @@ class VideoToolController extends Controller
             ]);
 
             if ($job->action === 'authorized_download') {
-                ProcessVideoJob::dispatch($job->id);
+                $this->dispatchVideoJob($job->id);
             }
 
             $telemetry->record($request, 'instagram-video-tool', 150, 'success', ['shortcode' => $parsed['shortcode']]);
@@ -291,7 +292,7 @@ class VideoToolController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
-        ProcessVideoJob::dispatch($job->id);
+        $this->dispatchVideoJob($job->id);
 
         $telemetry->record($request, ($data['platform'] ?? 'youtube') === 'instagram' ? 'instagram-video-tool' : 'youtube-video-tool', 80, 'success', [
             'action' => $job->action,
@@ -324,8 +325,42 @@ class VideoToolController extends Controller
         $base = pathinfo($job->original_filename ?: 'toolswallet-video', PATHINFO_FILENAME);
         $safeBase = Str::slug($base) ?: 'toolswallet-video';
         $ext = $job->output_format === 'mp3' ? 'mp3' : 'mp4';
+        $mime = $ext === 'mp3' ? 'audio/mpeg' : 'video/mp4';
 
-        return $disk->download($job->output_path, "{$safeBase}.{$ext}");
+        return $disk->download($job->output_path, "{$safeBase}.{$ext}", [
+            'Content-Type' => $mime,
+            'Cache-Control' => 'no-store, no-cache, must-revalidate',
+        ]);
+    }
+
+    public function youtubeThumbnail(Request $request)
+    {
+        $videoId = (string) $request->query('id', '');
+        abort_if(! preg_match('/^[A-Za-z0-9_-]{11}$/', $videoId), 422, 'Invalid YouTube video ID.');
+
+        $res = Http::timeout(10)->get("https://i.ytimg.com/vi/{$videoId}/maxresdefault.jpg");
+        if (! $res->successful()) {
+            $res = Http::timeout(10)->get("https://i.ytimg.com/vi/{$videoId}/hqdefault.jpg");
+        }
+        abort_if(! $res->successful(), 404, 'Thumbnail not available.');
+
+        return response($res->body(), 200, [
+            'Content-Type' => 'image/jpeg',
+            'Content-Disposition' => "attachment; filename=\"youtube-{$videoId}.jpg\"",
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    private function dispatchVideoJob(int $jobId): void
+    {
+        $mode = config('video_tools.queue_mode', 'after_response');
+        if ($mode === 'queue') {
+            ProcessVideoJob::dispatch($jobId);
+        } elseif ($mode === 'sync') {
+            ProcessVideoJob::dispatchSync($jobId);
+        } else {
+            ProcessVideoJob::dispatchAfterResponse($jobId);
+        }
     }
 
     public function thumbnail(Request $request, string $uuid): StreamedResponse

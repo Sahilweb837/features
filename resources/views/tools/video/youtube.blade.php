@@ -80,6 +80,9 @@
                         <a :href="metadata.studio_download_url" target="_blank" rel="noopener noreferrer" class="studio-btn-primary text-xs">
                             Open in YouTube Studio (Your Uploads) &#8599;
                         </a>
+                        <a :href="'{{ route('tools.video.youtube.thumbnail') }}?id=' + metadata.video_id" class="studio-btn-secondary text-xs">
+                            Download Thumbnail (JPG)
+                        </a>
                         <a :href="metadata.watch_url" target="_blank" rel="noopener noreferrer" class="studio-btn-secondary text-xs">
                             Watch on YouTube &#8599;
                         </a>

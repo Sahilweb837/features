@@ -6,6 +6,7 @@ return [
     'max_upload_mb' => (int) env('VIDEO_MAX_UPLOAD_MB', 100),
     'rate_limit_per_min' => (int) env('VIDEO_RATE_LIMIT_PER_MIN', 15),
     'temp_ttl_minutes' => (int) env('VIDEO_TEMP_TTL_MINUTES', 60),
+    'queue_mode' => env('VIDEO_QUEUE_MODE', 'after_response'), // after_response | queue | sync
     'storage_disk' => 'local',
     'storage_dir' => 'private/video-tools',
     'allowed_extensions' => ['mp4', 'mov', 'webm', 'mkv', 'avi', 'm4v'],
