@@ -209,6 +209,96 @@
         <div class="mt-4">{{ $users->links() }}</div>
     </div>
 
+    <!-- Video Processing & Platform API Command -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="studio-card p-6 lg:col-span-2 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="font-serif text-2xl">Video Processing &amp; Queue Telemetry</h2>
+                <form method="POST" action="{{ route('admin.video.cleanup') }}">
+                    @csrf
+                    <button type="submit" class="studio-btn-secondary text-xs">Clean Expired Temp Files</button>
+                </form>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                <div class="p-3 rounded-xl bg-coco-50 dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border">
+                    <div class="text-coco-500 uppercase">Total Jobs</div>
+                    <div class="text-2xl font-bold mt-1" x-text="stats.video_jobs_total ?? 0"></div>
+                </div>
+                <div class="p-3 rounded-xl bg-coco-50 dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border">
+                    <div class="text-coco-500 uppercase">Successful</div>
+                    <div class="text-2xl font-bold text-sage mt-1" x-text="stats.video_jobs_completed ?? 0"></div>
+                </div>
+                <div class="p-3 rounded-xl bg-coco-50 dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border">
+                    <div class="text-coco-500 uppercase">Failed</div>
+                    <div class="text-2xl font-bold text-terracotta mt-1" x-text="stats.video_jobs_failed ?? 0"></div>
+                </div>
+                <div class="p-3 rounded-xl bg-coco-50 dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border">
+                    <div class="text-coco-500 uppercase">Temp Storage</div>
+                    <div class="text-2xl font-bold mt-1" x-text="(stats.video_storage_mb ?? 0) + ' MB'"></div>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs font-mono">
+                    <thead>
+                        <tr class="text-left uppercase text-coco-500 border-b border-coco-200 dark:border-obsidian-border">
+                            <th class="py-2">Platform</th>
+                            <th class="py-2">Action</th>
+                            <th class="py-2">User</th>
+                            <th class="py-2">Status</th>
+                            <th class="py-2 text-right">Time</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-coco-100 dark:divide-obsidian-border">
+                        <template x-for="vj in (stats.recent_video_jobs || [])" :key="vj.uuid">
+                            <tr>
+                                <td class="py-2 uppercase" x-text="vj.platform"></td>
+                                <td class="py-2" x-text="vj.action"></td>
+                                <td class="py-2" x-text="vj.user"></td>
+                                <td class="py-2" :class="vj.status === 'completed' ? 'text-sage' : (vj.status === 'failed' ? 'text-terracotta' : 'text-coco-500')" x-text="vj.status"></td>
+                                <td class="py-2 text-right text-coco-400" x-text="vj.time"></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="studio-card p-6">
+            <h2 class="font-serif text-2xl mb-4">Video &amp; Platform API Config</h2>
+            <form method="POST" action="{{ route('admin.video.settings') }}" class="space-y-3.5">
+                @csrf
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-coco-500 mb-1">Max Video (MB)</label>
+                        <input type="number" name="video_max_upload_mb" min="5" max="1024" value="{{ $settings['video_max_upload_mb'] }}" class="studio-input font-mono text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-mono uppercase text-coco-500 mb-1">Rate Limit / Min</label>
+                        <input type="number" name="video_rate_limit_per_min" min="1" max="200" value="{{ $settings['video_rate_limit_per_min'] }}" class="studio-input font-mono text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-coco-500 mb-1">
+                        YouTube Data API Key ({{ $settings['youtube_api_configured'] ? 'Configured' : 'Not Set' }})
+                    </label>
+                    <input type="password" name="youtube_api_key" placeholder="Leave blank to keep existing" autocomplete="off" class="studio-input font-mono text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-coco-500 mb-1">
+                        Meta App ID ({{ $settings['meta_api_configured'] ? 'Configured' : 'Not Set' }})
+                    </label>
+                    <input type="text" name="meta_app_id" placeholder="Leave blank to keep existing" autocomplete="off" class="studio-input font-mono text-xs">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-mono uppercase text-coco-500 mb-1">Meta App Secret</label>
+                    <input type="password" name="meta_app_secret" placeholder="Leave blank to keep existing" autocomplete="off" class="studio-input font-mono text-xs">
+                </div>
+                <button type="submit" class="studio-btn-primary w-full text-xs">Save Video &amp; API Settings</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Admin Audit Logs -->
     <div class="studio-card p-6">
         <h2 class="font-serif text-2xl mb-4">Immutable Admin Audit Trail</h2>

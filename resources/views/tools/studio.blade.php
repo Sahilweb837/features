@@ -1,7 +1,46 @@
 @extends('layouts.app')
 
-@section('title', $meta['name'] . ' — ToolsWallet')
+@section('title', $seo['title'])
+@section('meta_description', $seo['description'])
+@section('meta_keywords', $seo['keywords'])
+@section('canonical', route('tools.studio', ['slug' => $meta['slug']]))
 @section('breadcrumb', $categoryLabel . ' › ' . $meta['name'])
+
+@push('head')
+@php
+    $appSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'SoftwareApplication',
+        'name' => $meta['name'],
+        'applicationCategory' => 'UtilitiesApplication',
+        'operatingSystem' => 'Web',
+        'url' => route('tools.studio', ['slug' => $meta['slug']]),
+        'description' => $seo['description'],
+        'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
+    ];
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => [
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => $categoryLabel, 'item' => route('tools.category', ['category' => $meta['category']])],
+            ['@type' => 'ListItem', 'position' => 3, 'name' => $meta['name'], 'item' => route('tools.studio', ['slug' => $meta['slug']])],
+        ],
+    ];
+    $faqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($seo['faqs'])->map(fn ($f) => [
+            '@type' => 'Question',
+            'name' => $f['q'],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+        ])->values()->all(),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($appSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-8 py-10"
@@ -9,7 +48,11 @@
 
     <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <span class="font-mono text-[11px] uppercase tracking-widest text-coco-500">{{ $categoryLabel }}</span>
+            <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase tracking-widest text-coco-500 flex items-center gap-2">
+                <a href="{{ route('home') }}" class="hover:underline">Home</a>
+                <span>/</span>
+                <a href="{{ route('tools.category', ['category' => $meta['category']]) }}" class="hover:underline">{{ $categoryLabel }}</a>
+            </nav>
             <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">{{ $meta['name'] }}</h1>
             <p class="text-sm text-coco-600 dark:text-coco-300 mt-2 max-w-2xl">{{ $meta['description'] }}</p>
         </div>
@@ -113,20 +156,7 @@
     @endif
 
     <!-- SEO & Editorial Guide -->
-    <section class="mt-10 studio-card p-6 sm:p-8 space-y-4 text-sm text-coco-700 dark:text-coco-200 leading-relaxed">
-        <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster">About {{ $meta['name'] }}</h2>
-        <p>{{ $meta['description'] }} Designed for speed and clarity inside the <strong>{{ $categoryLabel }}</strong> desk on ToolsWallet, this utility runs cleanly with zero popups, zero tracking clutter, and instant copy or export actions.</p>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-            <div>
-                <h3 class="font-semibold text-obsidian dark:text-alabaster mb-1">How to use</h3>
-                <p class="text-xs text-coco-500 dark:text-coco-300">Enter or upload your input above, adjust any options, and click <strong>Run / Refresh</strong>. Results update immediately and can be copied to your clipboard or downloaded in one click.</p>
-            </div>
-            <div>
-                <h3 class="font-semibold text-obsidian dark:text-alabaster mb-1">Privacy &amp; Accuracy</h3>
-                <p class="text-xs text-coco-500 dark:text-coco-300">All client-side transformations execute locally in your browser without sending your input to third-party servers.</p>
-            </div>
-        </div>
-    </section>
+    @include('components.tool-seo-guide')
 </div>
 
 @push('scripts')

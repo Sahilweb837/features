@@ -1,7 +1,45 @@
 @extends('layouts.app')
 
-@section('title', 'ToolsWallet — A Sharper Toolkit')
+@section('title', 'ToolsWallet (2026) — ' . $tools->count() . '+ Free SEO, Image, PDF, USA & India Tools')
+@section('meta_description', '✓ Use ' . $tools->count() . '+ free online SEO audit, image & PDF tools, USA tax & mortgage calculators, and India GST, income tax & UPI tools. Instant, private, no signup.')
+@section('canonical', route('home'))
 @section('breadcrumb', request('category') ? ucfirst(request('category')) : 'All tools')
+
+@push('head')
+@php
+    $siteSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'WebSite',
+        'name' => 'ToolsWallet',
+        'url' => route('home'),
+        'description' => 'Free online SEO, Image, PDF, USA Tax & India Utility Tools.',
+        'potentialAction' => [
+            '@type' => 'SearchAction',
+            'target' => route('home') . '?q={search_term_string}',
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+    $orgSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Organization',
+        'name' => 'ToolsWallet',
+        'url' => route('home'),
+    ];
+    $catListSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'ItemList',
+        'name' => 'ToolsWallet Categories',
+        'itemListElement' => collect(\App\Services\ToolCatalogService::categories())->values()->map(fn ($label, $i) => [
+            '@type' => 'ListItem',
+            'position' => $i + 1,
+            'name' => $label,
+        ])->all(),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($siteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+<script type="application/ld+json">{!! json_encode($catListSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 @php
@@ -85,8 +123,12 @@
             @if($items->isNotEmpty())
                 <section x-show="category === 'all' || category === '{{ $catKey }}'">
                     <div class="flex items-baseline justify-between mb-4">
-                        <h2 class="font-serif text-2xl font-semibold text-obsidian dark:text-alabaster">{{ $catLabel }}</h2>
-                        <span class="font-mono text-xs text-coco-400 tabular-nums">{{ str_pad((string) $items->count(), 2, '0', STR_PAD_LEFT) }}</span>
+                        <h2 class="font-serif text-2xl font-semibold text-obsidian dark:text-alabaster">
+                            <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="hover:underline">{{ $catLabel }}</a>
+                        </h2>
+                        <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="font-mono text-xs text-coco-500 hover:underline tabular-nums">
+                            {{ str_pad((string) $items->count(), 2, '0', STR_PAD_LEFT) }} tools &rarr;
+                        </a>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -129,13 +171,33 @@
         @endforeach
     </div>
 
-    <!-- Bottom Status Footer -->
+    <!-- Category Hub Directory Links (Crawlable Internal Links for All Categories) -->
+    <section class="mt-12 pt-8 border-t border-coco-200/70 dark:border-obsidian-border">
+        <h2 class="font-serif text-xl font-semibold text-obsidian dark:text-alabaster mb-3">All Tool Categories</h2>
+        <div class="flex flex-wrap gap-2">
+            @foreach($categoryMeta as $catKey => $catLabel)
+                <a href="{{ route('tools.category', ['category' => $catKey]) }}"
+                   class="px-3 py-1.5 rounded-lg text-xs border border-coco-200/70 dark:border-obsidian-border bg-alabaster-pure dark:bg-obsidian-soft hover:border-coco-400 transition">
+                    {{ $catLabel }} ({{ $grouped->get($catKey, collect())->count() }})
+                </a>
+            @endforeach
+        </div>
+    </section>
+
+    <!-- Bottom Status Footer + Site Links -->
     <div class="mt-14 pt-6 border-t border-coco-200/70 dark:border-obsidian-border flex flex-wrap items-center justify-between gap-3 text-xs text-coco-500 dark:text-coco-300">
         <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-sage"></span>
             <span>A focused collection for everyday SEO, typing, image, and calculation work</span>
         </div>
-        <span class="font-mono text-[11px] tabular-nums">{{ number_format($totalRuns) }} executions logged</span>
+        <div class="flex flex-wrap items-center gap-4">
+            <a href="{{ route('pages.about') }}" class="hover:underline">About</a>
+            <a href="{{ route('pages.contact') }}" class="hover:underline">Contact</a>
+            <a href="{{ route('pages.privacy') }}" class="hover:underline">Privacy</a>
+            <a href="{{ route('pages.terms') }}" class="hover:underline">Terms</a>
+            <a href="{{ route('sitemap.xml') }}" class="hover:underline">Sitemap</a>
+            <span class="font-mono text-[11px] tabular-nums">{{ number_format($totalRuns) }} executions logged</span>
+        </div>
     </div>
 </div>
 @endsection

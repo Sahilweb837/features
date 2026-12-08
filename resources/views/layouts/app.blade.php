@@ -1,16 +1,112 @@
 <!DOCTYPE html>
 <html lang="en" x-data x-init="$store.theme.init()">
 <head>
+    @php
+        $__routeTool = \App\Services\ToolCatalogService::findByRouteName(
+            request()->route()?->getName(),
+            request()->route('slug')
+        );
+        $__catLabel = $__routeTool ? (\App\Services\ToolCatalogService::categories()[$__routeTool['category']] ?? ucfirst($__routeTool['category'])) : '';
+        $__routeSeo = $__routeTool ? \App\Services\ToolCatalogService::seoMeta($__routeTool, $__catLabel) : null;
+        $__defaultTitle = $__routeSeo['title'] ?? 'ToolsWallet (2026) — Free Online SEO, Image, PDF, USA & India Tools';
+        $__defaultDesc = $__routeSeo['description'] ?? 'Access 165+ free online SEO audit, image & PDF converters, USA tax & mortgage calculators, and India GST, income tax & UPI tools. Instant, privacy-first, no signup.';
+        $__defaultKeys = $__routeSeo['keywords'] ?? 'seo tools, image compressor, pdf tools, usa tax calculator, india income tax calculator, toolswallet';
+        $__resolvedTitle = $__routeSeo ? $__routeSeo['title'] : trim($__env->yieldContent('title', $__defaultTitle));
+    @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'ToolsWallet — The Considered Utility Desk')</title>
+    <title>{{ $__resolvedTitle }}</title>
+    <meta name="description" content="@yield('meta_description', $__defaultDesc)">
+    <meta name="keywords" content="@yield('meta_keywords', $__defaultKeys)">
+    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
+
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:site_name" content="ToolsWallet">
+    <meta property="og:title" content="{{ $__resolvedTitle }}">
+    <meta property="og:description" content="@yield('meta_description', $__defaultDesc)">
+    <meta property="og:url" content="@yield('canonical', url()->current())">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $__resolvedTitle }}">
+    <meta name="twitter:description" content="@yield('meta_description', $__defaultDesc)">
+
+    @if(request()->routeIs('home'))
+        @php
+            $__orgSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'Organization',
+                'name' => 'ToolsWallet',
+                'url' => route('home'),
+                'description' => $__defaultDesc,
+            ];
+            $__siteSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'WebSite',
+                'name' => 'ToolsWallet',
+                'url' => route('home'),
+            ];
+        @endphp
+        <script type="application/ld+json">{!! json_encode($__orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($__siteSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endif
+
+    @if($__routeTool && $__routeTool['route_name'] !== 'tools.studio')
+        @php
+            $__appSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'SoftwareApplication',
+                'name' => $__routeTool['name'],
+                'applicationCategory' => 'UtilitiesApplication',
+                'operatingSystem' => 'Web',
+                'url' => url()->current(),
+                'description' => $__defaultDesc,
+                'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD'],
+            ];
+            $__bcSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => $__catLabel, 'item' => route('tools.category', ['category' => $__routeTool['category']])],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $__routeTool['name'], 'item' => url()->current()],
+                ],
+            ];
+            $__faqSchema = [
+                '@context' => 'https://schema.org',
+                '@type' => 'FAQPage',
+                'mainEntity' => collect($__routeSeo['faqs'] ?? [])->map(fn ($f) => [
+                    '@type' => 'Question',
+                    'name' => $f['q'],
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+                ])->values()->all(),
+            ];
+        @endphp
+        <script type="application/ld+json">{!! json_encode($__appSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($__bcSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+        <script type="application/ld+json">{!! json_encode($__faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @endif
+
+    @stack('head')
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
+         crossorigin="anonymous"></script>
+
+    <!-- Google Tag Manager -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WN69N52H"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
 </head>
 <body class="min-h-screen flex bg-[#FCFBF8] dark:bg-obsidian font-sans text-obsidian dark:text-alabaster overflow-x-hidden"
       x-data="{
@@ -89,7 +185,7 @@
                         @endphp
                         <div>
                             <div class="flex items-center justify-between rounded-lg transition {{ $isCatActive ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
-                                <a href="{{ route('home', ['category' => $catKey]) }}" class="flex-1 flex items-center gap-2.5 px-3 py-1.5 text-[13px] min-w-0">
+                                <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="flex-1 flex items-center gap-2.5 px-3 py-1.5 text-[13px] min-w-0">
                                     <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isCatActive ? 'bg-[#4A3525]' : 'bg-coco-300' }}"></span>
                                     <span class="truncate">{{ $catLabel }}</span>
                                 </a>
@@ -112,7 +208,7 @@
                                     </a>
                                 @endforeach
                                 @if($catTools->count() > 8)
-                                    <a href="{{ route('home', ['category' => $catKey]) }}" class="block px-2 py-1 font-mono text-[10px] text-coco-500 hover:underline">
+                                    <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="block px-2 py-1 font-mono text-[10px] text-coco-500 hover:underline">
                                         +{{ $catTools->count() - 8 }} more &rarr;
                                     </a>
                                 @endif
@@ -224,9 +320,11 @@
         <footer class="border-t border-coco-200/70 dark:border-obsidian-border px-4 sm:px-8 py-5 text-xs text-coco-500 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-sage"></span>
-                <span>ToolsWallet &middot; 110+ Light-First Editorial Utilities</span>
+                <span>ToolsWallet &middot; {{ $allActiveTools->count() }}+ Free Online Utilities</span>
             </div>
             <div class="flex flex-wrap items-center gap-4 font-mono text-[11px]">
+                <a href="{{ route('pages.all_tools') }}" class="hover:text-obsidian dark:hover:text-alabaster">All Tools</a>
+                <a href="{{ route('pages.directory') }}" class="hover:text-obsidian dark:hover:text-alabaster">Directory (1,000+ Guides)</a>
                 <a href="{{ route('pages.about') }}" class="hover:text-obsidian dark:hover:text-alabaster">About</a>
                 <a href="{{ route('pages.privacy') }}" class="hover:text-obsidian dark:hover:text-alabaster">Privacy Policy</a>
                 <a href="{{ route('pages.terms') }}" class="hover:text-obsidian dark:hover:text-alabaster">Terms</a>

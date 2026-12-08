@@ -97,6 +97,31 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 gstin: { gstin: '27AABCU9603R1ZM' },
                 aadhaar: { aadhaar: '2341 5678 9123' },
                 ifsc: { ifsc: 'SBIN0000691' },
+                og_tags: { title: 'ToolsWallet — Free Online SEO, Image & Utility Tools', desc: '140+ fast, privacy-first SEO, PDF, Image, USA & India calculators.', url: 'https://toolswallet.local', image: 'https://toolswallet.local/og-cover.png', type: 'website', site: 'ToolsWallet' },
+                faq_schema: {},
+                local_schema: { name: 'ToolsWallet Studio', type: 'ProfessionalService', street: '1200 Market St', city: 'San Francisco', state: 'CA', postal: '94102', country: 'US', phone: '+1-415-555-0199', url: 'https://toolswallet.local' },
+                breadcrumb_schema: {},
+                redirect_301: { server: 'Apache (.htaccess)', oldPath: '/old-page', newUrl: 'https://example.com/new-page' },
+                webp_convert: { quality: 82 },
+                exif_strip: { format: 'image/jpeg', quality: 92 },
+                watermark: { text: 'ToolsWallet', opacity: 0.45, size: 28, position: 'Bottom Right' },
+                rotate_flip: { angle: '90', flip: 'None' },
+                passport_photo: { preset: 'India Passport (35x45mm @300dpi)' },
+                pdf_estimator: { pageSize: 'A4 (210x297mm)', fontSize: 12, spacing: '1.5' },
+                ssy: { yearly: 150000, rate: 8.2 },
+                epf: { basic: 40000, empPct: 12, erPct: 3.67, years: 20, rate: 8.25 },
+                nps: { monthly: 10000, years: 25, rate: 10, annuityPct: 40 },
+                in_tax: { income: 1200000, deductions: 150000 },
+                hra_calc: { basic: 600000, hraReceived: 240000, rentPaid: 216000, metro: 'Metro (50%)' },
+                gratuity: { salary: 55000, years: 7 },
+                upi_qr: { vpa: 'merchant@upi', name: 'ToolsWallet Store', amount: 499, note: 'Invoice Payment' },
+                pincode: { pin: '110001' },
+                us_sales_tax: { amount: 100, rate: 8.25, mode: 'Exclusive (Add Tax)' },
+                us_salary: { amount: 85000, basis: 'Annual Salary ($)', hoursPerWeek: 40 },
+                us_mortgage: { price: 450000, downPct: 20, rate: 6.5, years: 30, taxYear: 5400, hoa: 150 },
+                us_401k: { salary: 95000, contribPct: 8, matchPct: 4, years: 25, returnPct: 7.5, current: 25000 },
+                us_1099: { netProfit: 90000, filing: 'Single', fedRate: 15 },
+                us_zip: { query: 'CA' },
             };
             this.params = { ...(defaults[this.mode] || {}) };
 
@@ -149,13 +174,18 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 scratchpad: localStorage.getItem('tw_scratchpad') || 'Quick notes saved automatically in your browser...',
                 gpa: "Data Structures, 4, 9\nAlgorithms, 4, 8\nDBMS, 3, 10",
                 stats: "12, 18, 22, 18, 25, 30, 18, 40",
+                faq_schema: "What is ToolsWallet? | ToolsWallet is a free online suite of SEO, Image, PDF, USA, and India tools.\nAre these tools free? | Yes, all utilities run free with instant copy and export.",
+                breadcrumb_schema: "Home | https://toolswallet.local/\nSEO Tools | https://toolswallet.local/category/seo\nMeta Tag Generator | https://toolswallet.local/tools/seo/meta-tags",
+                heading_audit: "<h1>Complete Technical SEO Checklist</h1>\n<h2>1. On-Page Meta Tags</h2>\n<h3>Title & Description Length</h3>\n<h2>2. Core Web Vitals & WebP</h2>\n<h4>Image Compression</h4>",
+                readability: "Search engines reward clear, helpful writing that answers user intent quickly. Short sentences improve reading ease for both US and global readers. ToolsWallet helps writers verify readability before publishing.",
+                pdf_estimator: "ToolsWallet helps teams audit SEO, compress images, and estimate document page counts before exporting to PDF. Clean formatting ensures A4 and US Letter prints look crisp and readable across every device.",
             };
             this.input = sampleInputs[this.mode] || '';
             if (this.mode === 'diff') this.input2 = "Line 1: ToolsWallet\nLine 2: Coco Mode\nLine 3: 100 Tools\nLine 4: PDF Studio";
             if (this.mode === 'checksum') this.input2 = this.input;
         },
 
-        needsFile() { return ['resizer', 'filter', 'img_base64', 'favicon'].includes(this.mode); },
+        needsFile() { return ['resizer', 'filter', 'img_base64', 'favicon', 'webp_convert', 'exif_strip', 'watermark', 'rotate_flip', 'passport_photo'].includes(this.mode); },
         fileLabel() { return 'Select Image File'; },
         fileAccept() { return 'image/*'; },
         needsTextInput() {
@@ -166,7 +196,10 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 'countdown', 'invoice', 'world_clock', 'land_area', 'num_words', 'ppf', 'nsc', 'potd',
                 'kvp', 'calorie', 'body_fat', 'ideal_weight', 'water', 'due_date', 'cgpa', 'exam_cd',
                 'gst_invoice', 'quotation', 'challan', 'rent_receipt', 'fraction', 'quadratic', 'pan',
-                'gstin', 'aadhaar', 'ifsc'].includes(this.mode);
+                'gstin', 'aadhaar', 'ifsc', 'og_tags', 'local_schema', 'redirect_301', 'webp_convert',
+                'exif_strip', 'watermark', 'rotate_flip', 'passport_photo', 'ssy', 'epf', 'nps',
+                'in_tax', 'hra_calc', 'gratuity', 'upi_qr', 'pincode', 'us_sales_tax', 'us_salary',
+                'us_mortgage', 'us_401k', 'us_1099', 'us_zip'].includes(this.mode);
         },
         needsSecondInput() { return ['diff', 'checksum'].includes(this.mode); },
         inputLabel() { return this.mode === 'checksum' ? 'Hash A' : (this.mode === 'diff' ? 'Original Text' : 'Input'); },
@@ -246,6 +279,50 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 gstin: [{ key: 'gstin', label: 'GSTIN (15 chars)', type: 'text' }],
                 aadhaar: [{ key: 'aadhaar', label: 'Aadhaar (12 digits)', type: 'text' }],
                 ifsc: [{ key: 'ifsc', label: 'IFSC Code (11 chars)', type: 'text' }],
+                og_tags: [
+                    { key: 'title', label: 'OG Title', type: 'text' },
+                    { key: 'desc', label: 'OG Description', type: 'text' },
+                    { key: 'url', label: 'Canonical URL', type: 'text' },
+                    { key: 'image', label: 'OG Image URL (1200x630)', type: 'text' },
+                    { key: 'type', label: 'OG Type', type: 'select', options: ['website', 'article', 'product'] },
+                    { key: 'site', label: 'Site Name', type: 'text' },
+                ],
+                local_schema: [
+                    { key: 'name', label: 'Business Name', type: 'text' },
+                    { key: 'type', label: 'Schema Type', type: 'select', options: ['LocalBusiness', 'ProfessionalService', 'Restaurant', 'Store', 'MedicalClinic'] },
+                    { key: 'street', label: 'Street Address', type: 'text' },
+                    { key: 'city', label: 'City', type: 'text' },
+                    { key: 'state', label: 'State / Province', type: 'text' },
+                    { key: 'postal', label: 'ZIP / PIN Code', type: 'text' },
+                    { key: 'country', label: 'Country (US / IN)', type: 'select', options: ['US', 'IN', 'GB', 'CA', 'AU'] },
+                    { key: 'phone', label: 'Phone', type: 'text' },
+                    { key: 'url', label: 'Website URL', type: 'text' },
+                ],
+                redirect_301: [
+                    { key: 'server', label: 'Server Format', type: 'select', options: ['Apache (.htaccess)', 'Nginx'] },
+                    { key: 'oldPath', label: 'Old Path (e.g. /old-page)', type: 'text' },
+                    { key: 'newUrl', label: 'New Target URL', type: 'text' },
+                ],
+                webp_convert: [{ key: 'quality', label: 'WebP Quality (1-100)', type: 'number' }],
+                exif_strip: [{ key: 'format', label: 'Output Format', type: 'select', options: ['image/jpeg', 'image/png', 'image/webp'] }, { key: 'quality', label: 'Quality (1-100)', type: 'number' }],
+                watermark: [{ key: 'text', label: 'Watermark Text', type: 'text' }, { key: 'size', label: 'Font Size (px)', type: 'number' }, { key: 'opacity', label: 'Opacity (0.1-1)', type: 'number' }, { key: 'position', label: 'Position', type: 'select', options: ['Bottom Right', 'Center', 'Bottom Left', 'Top Right'] }],
+                rotate_flip: [{ key: 'angle', label: 'Rotate Angle', type: 'select', options: ['0', '90', '180', '270'] }, { key: 'flip', label: 'Flip', type: 'select', options: ['None', 'Horizontal', 'Vertical'] }],
+                passport_photo: [{ key: 'preset', label: 'Photo Standard', type: 'select', options: ['India Passport (35x45mm @300dpi)', 'US Passport (2x2 in @300dpi)', 'PAN Card (25x35mm @300dpi)'] }],
+                pdf_estimator: [{ key: 'pageSize', label: 'Paper Size', type: 'select', options: ['A4 (210x297mm)', 'US Letter (8.5x11in)', 'Legal (8.5x14in)'] }, { key: 'fontSize', label: 'Font Size (pt)', type: 'number' }, { key: 'spacing', label: 'Line Spacing', type: 'select', options: ['1.0', '1.15', '1.5', '2.0'] }],
+                ssy: [{ key: 'yearly', label: 'Yearly Deposit (₹)', type: 'number' }, { key: 'rate', label: 'SSY Rate (%)', type: 'number' }],
+                epf: [{ key: 'basic', label: 'Monthly Basic+DA (₹)', type: 'number' }, { key: 'empPct', label: 'Employee %', type: 'number' }, { key: 'erPct', label: 'Employer EPF %', type: 'number' }, { key: 'years', label: 'Service Years', type: 'number' }, { key: 'rate', label: 'EPF Rate (%)', type: 'number' }],
+                nps: [{ key: 'monthly', label: 'Monthly Contribution (₹)', type: 'number' }, { key: 'years', label: 'Investment Years', type: 'number' }, { key: 'rate', label: 'Expected Return (%)', type: 'number' }, { key: 'annuityPct', label: 'Annuity % (min 40)', type: 'number' }],
+                in_tax: [{ key: 'income', label: 'Annual Gross Income (₹)', type: 'number' }, { key: 'deductions', label: 'Old Regime Deductions (80C/80D)', type: 'number' }],
+                hra_calc: [{ key: 'basic', label: 'Annual Basic + DA (₹)', type: 'number' }, { key: 'hraReceived', label: 'Annual HRA Received (₹)', type: 'number' }, { key: 'rentPaid', label: 'Annual Rent Paid (₹)', type: 'number' }, { key: 'metro', label: 'City Type', type: 'select', options: ['Metro (50%)', 'Non-Metro (40%)'] }],
+                gratuity: [{ key: 'salary', label: 'Last Basic + DA (₹)', type: 'number' }, { key: 'years', label: 'Completed Years', type: 'number' }],
+                upi_qr: [{ key: 'vpa', label: 'UPI ID (VPA)', type: 'text' }, { key: 'name', label: 'Payee Name', type: 'text' }, { key: 'amount', label: 'Amount (₹)', type: 'number' }, { key: 'note', label: 'Transaction Note', type: 'text' }],
+                pincode: [{ key: 'pin', label: '6-Digit Indian PIN Code', type: 'text' }],
+                us_sales_tax: [{ key: 'amount', label: 'Amount ($)', type: 'number' }, { key: 'rate', label: 'Sales Tax Rate (%)', type: 'number' }, { key: 'mode', label: 'Mode', type: 'select', options: ['Exclusive (Add Tax)', 'Inclusive (Extract Tax)'] }],
+                us_salary: [{ key: 'amount', label: 'Pay Amount ($)', type: 'number' }, { key: 'basis', label: 'Input Basis', type: 'select', options: ['Annual Salary ($)', 'Hourly Wage ($)'] }, { key: 'hoursPerWeek', label: 'Hours / Week', type: 'number' }],
+                us_mortgage: [{ key: 'price', label: 'Home Price ($)', type: 'number' }, { key: 'downPct', label: 'Down Payment (%)', type: 'number' }, { key: 'rate', label: 'Interest Rate (%)', type: 'number' }, { key: 'years', label: 'Term (Years)', type: 'select', options: [15, 20, 30] }, { key: 'taxYear', label: 'Property Tax / Yr ($)', type: 'number' }, { key: 'hoa', label: 'Monthly HOA ($)', type: 'number' }],
+                us_401k: [{ key: 'salary', label: 'Annual Salary ($)', type: 'number' }, { key: 'contribPct', label: 'Your Contribution (%)', type: 'number' }, { key: 'matchPct', label: 'Employer Match (%)', type: 'number' }, { key: 'years', label: 'Years to Grow', type: 'number' }, { key: 'returnPct', label: 'Annual Return (%)', type: 'number' }, { key: 'current', label: 'Current Balance ($)', type: 'number' }],
+                us_1099: [{ key: 'netProfit', label: 'Annual 1099 Net Profit ($)', type: 'number' }, { key: 'filing', label: 'Filing Status', type: 'select', options: ['Single', 'Married Filing Jointly'] }, { key: 'fedRate', label: 'Est. Effective Federal %', type: 'number' }],
+                us_zip: [{ key: 'query', label: 'State Code or Name (e.g. CA, NY)', type: 'text' }],
             };
             return map[this.mode] || [];
         },
@@ -268,16 +345,62 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     const img = new Image();
                     img.onload = () => {
                         const c = document.createElement('canvas');
-                        c.width = this.mode === 'resizer' ? (Number(this.params.width) || img.width) : img.width;
-                        c.height = this.mode === 'resizer' ? (Number(this.params.height) || img.height) : img.height;
+                        let targetW = img.width;
+                        let targetH = img.height;
+                        if (this.mode === 'resizer') {
+                            targetW = Number(this.params.width) || img.width;
+                            targetH = Number(this.params.height) || img.height;
+                        } else if (this.mode === 'passport_photo') {
+                            const preset = this.params.preset || '';
+                            if (preset.includes('US Passport')) { targetW = 600; targetH = 600; }
+                            else if (preset.includes('PAN Card')) { targetW = 295; targetH = 413; }
+                            else { targetW = 413; targetH = 531; }
+                        } else if (this.mode === 'rotate_flip' && (this.params.angle === '90' || this.params.angle === '270')) {
+                            targetW = img.height;
+                            targetH = img.width;
+                        }
+                        c.width = targetW;
+                        c.height = targetH;
                         const ctx = c.getContext('2d');
                         if (this.mode === 'filter') {
                             const fMap = { grayscale: 'grayscale(100%)', sepia: 'sepia(100%)', invert: 'invert(100%)', contrast: 'contrast(160%)' };
                             ctx.filter = fMap[this.params.effect] || 'none';
                         }
-                        ctx.drawImage(img, 0, 0, c.width, c.height);
-                        this.downloadUrl = c.toDataURL('image/png');
-                        this.downloadName = `${this.slug}.png`;
+                        if (this.mode === 'rotate_flip') {
+                            ctx.save();
+                            ctx.translate(c.width / 2, c.height / 2);
+                            ctx.rotate((Number(this.params.angle) || 0) * Math.PI / 180);
+                            if (this.params.flip === 'Horizontal') ctx.scale(-1, 1);
+                            if (this.params.flip === 'Vertical') ctx.scale(1, -1);
+                            ctx.drawImage(img, -img.width / 2, -img.height / 2);
+                            ctx.restore();
+                        } else {
+                            ctx.drawImage(img, 0, 0, c.width, c.height);
+                        }
+                        if (this.mode === 'watermark' && this.params.text) {
+                            const fs = Number(this.params.size) || 28;
+                            ctx.save();
+                            ctx.globalAlpha = Math.min(1, Math.max(0.05, Number(this.params.opacity) || 0.45));
+                            ctx.font = `bold ${fs}px sans-serif`;
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+                            ctx.lineWidth = 2;
+                            const pos = this.params.position || 'Bottom Right';
+                            let x = c.width - 24, y = c.height - 24;
+                            ctx.textAlign = 'right';
+                            if (pos === 'Center') { x = c.width / 2; y = c.height / 2; ctx.textAlign = 'center'; }
+                            else if (pos === 'Bottom Left') { x = 24; y = c.height - 24; ctx.textAlign = 'left'; }
+                            else if (pos === 'Top Right') { x = c.width - 24; y = fs + 20; ctx.textAlign = 'right'; }
+                            ctx.strokeText(this.params.text, x, y);
+                            ctx.fillText(this.params.text, x, y);
+                            ctx.restore();
+                        }
+                        const outMime = this.mode === 'webp_convert' ? 'image/webp' : (this.mode === 'exif_strip' ? (this.params.format || 'image/jpeg') : 'image/png');
+                        const q = Math.min(1, Math.max(0.1, (Number(this.params.quality) || 85) / 100));
+                        const ext = outMime === 'image/webp' ? 'webp' : (outMime === 'image/jpeg' ? 'jpg' : 'png');
+                        this.downloadUrl = c.toDataURL(outMime, q);
+                        this.downloadName = `${this.slug}.${ext}`;
+                        this.statusText = `${c.width}×${c.height}px • ${ext.toUpperCase()} ready`;
                     };
                     img.src = ev.target.result;
                 }
@@ -692,6 +815,151 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     const v = (p.ifsc || '').trim().toUpperCase();
                     const ok = /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v);
                     this.output = ok ? `VALID IFSC FORMAT\nBank Code: ${v.slice(0, 4)}\nBranch Code: ${v.slice(5)}` : 'INVALID IFSC FORMAT (Expected: 4 letters + 0 + 6 alphanumeric, e.g. SBIN0000691)';
+                } else if (m === 'og_tags') {
+                    this.previewHtml = `<div class="max-w-md border border-coco-200 rounded-xl overflow-hidden bg-white dark:bg-obsidian-soft"><div class="p-3"><div class="text-[11px] font-mono uppercase text-coco-400">${this.esc(p.site || 'Website')}</div><div class="font-semibold text-sm mt-0.5">${this.esc(p.title)}</div><div class="text-xs text-coco-500 mt-1">${this.esc(p.desc)}</div></div></div>`;
+                    this.output = `<meta property="og:type" content="${p.type || 'website'}">\n<meta property="og:site_name" content="${this.esc(p.site)}">\n<meta property="og:title" content="${this.esc(p.title)}">\n<meta property="og:description" content="${this.esc(p.desc)}">\n<meta property="og:url" content="${this.esc(p.url)}">\n<meta property="og:image" content="${this.esc(p.image)}">`;
+                } else if (m === 'faq_schema') {
+                    const pairs = this.input.split('\n').map(l => l.split('|')).filter(x => x.length >= 2);
+                    const obj = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: pairs.map(([q, a]) => ({ '@type': 'Question', name: q.trim(), acceptedAnswer: { '@type': 'Answer', text: a.trim() } })) };
+                    this.output = `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n<\/script>`;
+                } else if (m === 'local_schema') {
+                    const obj = { '@context': 'https://schema.org', '@type': p.type || 'LocalBusiness', name: p.name, url: p.url, telephone: p.phone, address: { '@type': 'PostalAddress', streetAddress: p.street, addressLocality: p.city, addressRegion: p.state, postalCode: p.postal, addressCountry: p.country || 'US' } };
+                    this.output = `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n<\/script>`;
+                } else if (m === 'breadcrumb_schema') {
+                    const items = this.input.split('\n').map(l => l.split('|')).filter(x => x.length >= 2);
+                    const obj = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name: name.trim(), item: url.trim() })) };
+                    this.output = `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n<\/script>`;
+                } else if (m === 'heading_audit') {
+                    const matches = [...this.input.matchAll(/<h([1-6])[^>]*>(.*?)<\/h\1>/gi)];
+                    let h1Count = 0, skips = 0, prev = 0;
+                    const lines = matches.map(mt => {
+                        const lvl = Number(mt[1]);
+                        if (lvl === 1) h1Count++;
+                        if (prev && lvl - prev > 1) skips++;
+                        prev = lvl;
+                        return `${'  '.repeat(lvl - 1)}H${lvl}: ${mt[2].replace(/<[^>]+>/g, '').trim()}`;
+                    });
+                    this.output = `Total Headings: ${matches.length}\nH1 Count: ${h1Count} ${h1Count === 1 ? '(Optimal)' : '(Recommend exactly 1 H1)'}\nSkipped Levels: ${skips}\n\n${lines.join('\n') || 'No <h1>-<h6> tags found.'}`;
+                } else if (m === 'readability') {
+                    const words = (this.input.match(/\b[a-zA-Z0-9']+\b/g) || []);
+                    const sentences = Math.max(1, (this.input.match(/[.!?]+/g) || []).length);
+                    const syllables = words.reduce((s, w) => s + Math.max(1, (w.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').match(/[aeiouy]{1,2}/g) || []).length), 0);
+                    const wCount = Math.max(1, words.length);
+                    const ease = 206.835 - 1.015 * (wCount / sentences) - 84.6 * (syllables / wCount);
+                    const grade = 0.39 * (wCount / sentences) + 11.8 * (syllables / wCount) - 15.59;
+                    this.output = `Words: ${words.length} | Sentences: ${sentences} | Syllables: ${syllables}\nFlesch Reading Ease: ${ease.toFixed(1)} (${ease >= 60 ? 'Good for Web SEO' : 'Consider shorter sentences'})\nFlesch-Kincaid Grade Level: ${Math.max(1, grade).toFixed(1)}`;
+                } else if (m === 'redirect_301') {
+                    const oldP = p.oldPath || '/old-page', newU = p.newUrl || 'https://example.com/new-page';
+                    this.output = p.server === 'Nginx'
+                        ? `location = ${oldP} {\n    return 301 ${newU};\n}`
+                        : `RewriteEngine On\nRedirect 301 ${oldP} ${newU}`;
+                } else if (m === 'pdf_estimator') {
+                    const words = (this.input.match(/\S+/g) || []).length;
+                    const baseWpp = p.pageSize?.includes('Legal') ? 540 : 450;
+                    const factor = (12 / Math.max(8, Number(p.fontSize) || 12)) * (1.5 / (Number(p.spacing) || 1.5));
+                    const wpp = Math.max(120, Math.round(baseWpp * factor));
+                    const pages = Math.max(1, Math.ceil(words / wpp));
+                    this.output = `Word Count: ${words}\nPaper Size: ${p.pageSize}\nEstimated Words / Page: ~${wpp}\nEstimated PDF Pages: ${pages}`;
+                } else if (m === 'ssy') {
+                    const y = Number(p.yearly) || 0, r = (Number(p.rate) || 8.2) / 100;
+                    let bal = 0;
+                    for (let i = 1; i <= 21; i++) {
+                        if (i <= 15) bal += y;
+                        bal *= (1 + r);
+                    }
+                    const dep = y * 15;
+                    this.output = `Total 15-Yr Deposit: ₹${Math.round(dep).toLocaleString('en-IN')}\nInterest Earned (Tax-Free): ₹${Math.round(bal - dep).toLocaleString('en-IN')}\n21-Year Maturity Value: ₹${Math.round(bal).toLocaleString('en-IN')}`;
+                } else if (m === 'epf') {
+                    const basic = Number(p.basic) || 0, emp = basic * ((Number(p.empPct) || 12) / 100), er = basic * ((Number(p.erPct) || 3.67) / 100);
+                    const monthly = emp + er, rm = ((Number(p.rate) || 8.25) / 100) / 12, n = (Number(p.years) || 1) * 12;
+                    const corpus = monthly * ((Math.pow(1 + rm, n) - 1) / rm) * (1 + rm);
+                    const contrib = monthly * n;
+                    this.output = `Monthly EPF Contribution: ₹${Math.round(monthly).toLocaleString('en-IN')}\nTotal Principal Contributed: ₹${Math.round(contrib).toLocaleString('en-IN')}\nEstimated EPF Corpus: ₹${Math.round(corpus).toLocaleString('en-IN')}`;
+                } else if (m === 'nps') {
+                    const mAmt = Number(p.monthly) || 0, n = (Number(p.years) || 1) * 12, rm = ((Number(p.rate) || 10) / 100) / 12;
+                    const corpus = mAmt * ((Math.pow(1 + rm, n) - 1) / rm) * (1 + rm);
+                    const annPct = Math.max(40, Math.min(100, Number(p.annuityPct) || 40));
+                    const annAmt = corpus * (annPct / 100), lump = corpus - annAmt;
+                    this.output = `Total Invested: ₹${Math.round(mAmt * n).toLocaleString('en-IN')}\nTotal NPS Corpus: ₹${Math.round(corpus).toLocaleString('en-IN')}\nTax-Free Lump Sum (${100 - annPct}%): ₹${Math.round(lump).toLocaleString('en-IN')}\nAnnuity Purchase (${annPct}%): ₹${Math.round(annAmt).toLocaleString('en-IN')}\nEst. Monthly Pension (@6%): ₹${Math.round((annAmt * 0.06) / 12).toLocaleString('en-IN')}/mo`;
+                } else if (m === 'in_tax') {
+                    const inc = Number(p.income) || 0, ded = Number(p.deductions) || 0;
+                    const newTaxable = Math.max(0, inc - 75000);
+                    let newTax = 0;
+                    const slabs = [[400000, 0], [400000, 0.05], [400000, 0.10], [400000, 0.15], [400000, 0.20], [400000, 0.25], [Infinity, 0.30]];
+                    let rem = newTaxable;
+                    for (const [cap, rate] of slabs) { const chunk = Math.min(rem, cap); newTax += chunk * rate; rem -= chunk; if (rem <= 0) break; }
+                    if (newTaxable <= 1200000) newTax = 0;
+                    const oldTaxable = Math.max(0, inc - 50000 - ded);
+                    let oldTax = 0;
+                    if (oldTaxable > 250000) oldTax += Math.min(250000, oldTaxable - 250000) * 0.05;
+                    if (oldTaxable > 500000) oldTax += Math.min(500000, oldTaxable - 500000) * 0.20;
+                    if (oldTaxable > 1000000) oldTax += (oldTaxable - 1000000) * 0.30;
+                    if (oldTaxable <= 500000) oldTax = 0;
+                    const newTotal = Math.round(newTax * 1.04), oldTotal = Math.round(oldTax * 1.04);
+                    this.output = `New Regime (FY 25-26/26-27, ₹75k Std Ded): ₹${newTotal.toLocaleString('en-IN')} (incl. 4% cess)\nOld Regime (with ₹${ded.toLocaleString('en-IN')} deductions): ₹${oldTotal.toLocaleString('en-IN')} (incl. 4% cess)\nRecommendation: ${newTotal <= oldTotal ? 'New Regime saves ₹' + (oldTotal - newTotal).toLocaleString('en-IN') : 'Old Regime saves ₹' + (newTotal - oldTotal).toLocaleString('en-IN')}`;
+                } else if (m === 'hra_calc') {
+                    const b = Number(p.basic) || 0, hra = Number(p.hraReceived) || 0, rent = Number(p.rentPaid) || 0;
+                    const pct = p.metro?.includes('50%') ? 0.50 : 0.40;
+                    const exempt = Math.max(0, Math.min(hra, b * pct, Math.max(0, rent - 0.10 * b)));
+                    this.output = `Exempt HRA (Sec 10(13A)): ₹${Math.round(exempt).toLocaleString('en-IN')}\nTaxable HRA: ₹${Math.round(Math.max(0, hra - exempt)).toLocaleString('en-IN')}`;
+                } else if (m === 'gratuity') {
+                    const sal = Number(p.salary) || 0, yrs = Math.round(Number(p.years) || 0);
+                    const g = (sal * 15 * yrs) / 26;
+                    this.output = yrs >= 5
+                        ? `Eligible Gratuity (15/26 formula): ₹${Math.round(g).toLocaleString('en-IN')}`
+                        : `Computed Amount: ₹${Math.round(g).toLocaleString('en-IN')} (Note: 5 continuous years of service generally required under Payment of Gratuity Act)`;
+                } else if (m === 'upi_qr') {
+                    const link = `upi://pay?pa=${encodeURIComponent(p.vpa || '')}&pn=${encodeURIComponent(p.name || '')}&am=${encodeURIComponent(p.amount || '')}&cu=INR&tn=${encodeURIComponent(p.note || '')}`;
+                    this.output = link;
+                    this.previewHtml = `<div class="text-xs font-mono text-coco-600">UPI Deep Link Ready — Paste into any QR generator or mobile button:<br><span class="text-obsidian dark:text-alabaster break-all">${this.esc(link)}</span></div>`;
+                } else if (m === 'pincode') {
+                    const pin = (p.pin || '').trim();
+                    const zones = { '1': 'Northern (Delhi, Haryana, Punjab, HP, J&K)', '2': 'Northern (Uttar Pradesh, Uttarakhand)', '3': 'Western (Rajasthan, Gujarat, Daman & Diu)', '4': 'Western (Maharashtra, Goa, MP, Chhattisgarh)', '5': 'Southern (Telangana, Andhra Pradesh, Karnataka)', '6': 'Southern (Tamil Nadu, Kerala, Puducherry)', '7': 'Eastern (West Bengal, Odisha, North-East)', '8': 'Eastern (Bihar, Jharkhand)', '9': 'Army Postal Service (APS)' };
+                    const ok = /^[1-9][0-9]{5}$/.test(pin);
+                    this.output = ok ? `VALID INDIAN PIN CODE: ${pin}\nPostal Zone (${pin[0]}): ${zones[pin[0]]}\nSub-Region Prefix: ${pin.slice(0, 2)}\nSorting District: ${pin.slice(0, 3)}` : 'INVALID PIN CODE (Must be 6 digits, first digit 1-9)';
+                } else if (m === 'us_sales_tax') {
+                    const amt = Number(p.amount) || 0, r = (Number(p.rate) || 0) / 100;
+                    if (p.mode?.includes('Inclusive')) {
+                        const pre = amt / (1 + r), tax = amt - pre;
+                        this.output = `Pre-Tax Subtotal: $${pre.toFixed(2)}\nSales Tax (${p.rate}%): $${tax.toFixed(2)}\nTotal Paid: $${amt.toFixed(2)}`;
+                    } else {
+                        const tax = amt * r;
+                        this.output = `Subtotal: $${amt.toFixed(2)}\nSales Tax (${p.rate}%): $${tax.toFixed(2)}\nTotal Checkout: $${(amt + tax).toFixed(2)}`;
+                    }
+                } else if (m === 'us_salary') {
+                    const amt = Number(p.amount) || 0, hpw = Math.max(1, Number(p.hoursPerWeek) || 40);
+                    const annual = p.basis?.includes('Hourly') ? amt * hpw * 52 : amt;
+                    const hourly = annual / (hpw * 52);
+                    this.output = `Annual Gross: $${annual.toLocaleString('en-US', { maximumFractionDigits: 2 })}\nMonthly: $${(annual / 12).toLocaleString('en-US', { maximumFractionDigits: 2 })}\nBi-Weekly (26): $${(annual / 26).toLocaleString('en-US', { maximumFractionDigits: 2 })}\nWeekly: $${(annual / 52).toLocaleString('en-US', { maximumFractionDigits: 2 })}\nHourly (${hpw}h/wk): $${hourly.toFixed(2)}/hr`;
+                } else if (m === 'us_mortgage') {
+                    const price = Number(p.price) || 0, down = price * ((Number(p.downPct) || 0) / 100), loan = price - down;
+                    const r = ((Number(p.rate) || 0) / 100) / 12, n = (Number(p.years) || 30) * 12;
+                    const pi = r === 0 ? loan / n : loan * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+                    const taxM = (Number(p.taxYear) || 0) / 12, hoa = Number(p.hoa) || 0;
+                    this.output = `Loan Amount: $${Math.round(loan).toLocaleString('en-US')} (Down: $${Math.round(down).toLocaleString('en-US')})\nPrincipal & Interest: $${pi.toFixed(2)}/mo\nProperty Tax: $${taxM.toFixed(2)}/mo | HOA: $${hoa.toFixed(2)}/mo\nTotal Monthly PITI: $${(pi + taxM + hoa).toFixed(2)}/mo`;
+                } else if (m === 'us_401k') {
+                    const sal = Number(p.salary) || 0, emp = sal * ((Number(p.contribPct) || 0) / 100) / 12, match = sal * ((Number(p.matchPct) || 0) / 100) / 12;
+                    const rm = ((Number(p.returnPct) || 7) / 100) / 12, n = (Number(p.years) || 1) * 12, cur = Number(p.current) || 0;
+                    const fvCur = cur * Math.pow(1 + rm, n);
+                    const fvContrib = (emp + match) * ((Math.pow(1 + rm, n) - 1) / rm);
+                    const total = fvCur + fvContrib;
+                    this.output = `Monthly Contribution (You + Match): $${Math.round(emp + match).toLocaleString('en-US')}\nProjected 401(k) Balance: $${Math.round(total).toLocaleString('en-US')}`;
+                } else if (m === 'us_1099') {
+                    const profit = Number(p.netProfit) || 0, seBase = profit * 0.9235, seTax = seBase * 0.153;
+                    const fed = profit * ((Number(p.fedRate) || 15) / 100), total = seTax + fed;
+                    this.output = `1099 Net Profit: $${Math.round(profit).toLocaleString('en-US')}\nSelf-Employment Tax (15.3% on 92.35%): $${Math.round(seTax).toLocaleString('en-US')}\nEst. Federal Income Tax (${p.fedRate}%): $${Math.round(fed).toLocaleString('en-US')}\nTotal Est. Annual Tax: $${Math.round(total).toLocaleString('en-US')}\nQuarterly IRS Payment: $${Math.round(total / 4).toLocaleString('en-US')}/quarter`;
+                } else if (m === 'us_zip') {
+                    const states = [
+                        ['AL','Alabama','350-369','CT'],['AK','Alaska','995-999','AKT'],['AZ','Arizona','850-865','MT'],['AR','Arkansas','716-729','CT'],
+                        ['CA','California','900-961','PT'],['CO','Colorado','800-816','MT'],['CT','Connecticut','060-069','ET'],['DE','Delaware','197-199','ET'],
+                        ['FL','Florida','320-349','ET'],['GA','Georgia','300-319','ET'],['HI','Hawaii','967-968','HT'],['IL','Illinois','600-629','CT'],
+                        ['MA','Massachusetts','010-027','ET'],['MI','Michigan','480-499','ET'],['NJ','New Jersey','070-089','ET'],['NY','New York','100-149','ET'],
+                        ['NC','North Carolina','270-289','ET'],['OH','Ohio','430-459','ET'],['PA','Pennsylvania','150-196','ET'],['TX','Texas','750-799','CT'],
+                        ['VA','Virginia','201, 220-246','ET'],['WA','Washington','980-994','PT']
+                    ];
+                    const q = (p.query || '').trim().toLowerCase();
+                    const hits = states.filter(([c, n]) => !q || c.toLowerCase().includes(q) || n.toLowerCase().includes(q));
+                    this.output = hits.map(([c, n, z, tz]) => `${c} — ${n} | ZIP Prefix: ${z} | Timezone: ${tz}`).join('\n') || 'No matching state found.';
                 }
             } catch (e) {
                 this.error = e.message || 'Invalid input';

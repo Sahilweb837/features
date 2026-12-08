@@ -10,6 +10,8 @@ use App\Models\Tool;
 use App\Models\ToolUsageLog;
 use App\Models\TypingResult;
 use App\Models\User;
+use App\Models\VideoProcessingJob;
+use App\Services\Video\FfmpegProcessingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,6 +30,11 @@ class AdminDashboardController extends Controller
             'maintenance_mode' => SystemSetting::getValue('maintenance_mode', false),
             'max_upload_mb' => SystemSetting::getValue('max_upload_mb', 10),
             'site_tagline' => SystemSetting::getValue('site_tagline', ''),
+            'video_max_upload_mb' => SystemSetting::getValue('video_max_upload_mb', config('video_tools.max_upload_mb', 100)),
+            'video_rate_limit_per_min' => SystemSetting::getValue('video_rate_limit_per_min', config('video_tools.rate_limit_per_min', 15)),
+            'youtube_api_configured' => ! empty(SystemSetting::getValue('youtube_api_key') ?: config('services.youtube.api_key')),
+            'meta_api_configured' => ! empty(SystemSetting::getValue('meta_app_id') ?: config('services.instagram.app_id'))
+                && ! empty(SystemSetting::getValue('meta_app_secret') ?: config('services.instagram.app_secret')),
         ];
 
         return view('admin.dashboard', compact('stats', 'tools', 'users', 'auditLogs', 'settings'));
@@ -123,6 +130,47 @@ class AdminDashboardController extends Controller
         return back()->with('status', 'System security & platform settings saved.');
     }
 
+    public function updateVideoSettings(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'video_max_upload_mb' => ['required', 'integer', 'min:5', 'max:1024'],
+            'video_rate_limit_per_min' => ['required', 'integer', 'min:1', 'max:200'],
+            'youtube_api_key' => ['nullable', 'string', 'max:255'],
+            'meta_app_id' => ['nullable', 'string', 'max:120'],
+            'meta_app_secret' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        SystemSetting::setValue('video_max_upload_mb', (int) $data['video_max_upload_mb'], 'integer');
+        SystemSetting::setValue('video_rate_limit_per_min', (int) $data['video_rate_limit_per_min'], 'integer');
+
+        if (! empty($data['youtube_api_key'])) {
+            SystemSetting::setValue('youtube_api_key', trim($data['youtube_api_key']), 'string');
+        }
+        if (! empty($data['meta_app_id'])) {
+            SystemSetting::setValue('meta_app_id', trim($data['meta_app_id']), 'string');
+        }
+        if (! empty($data['meta_app_secret'])) {
+            SystemSetting::setValue('meta_app_secret', trim($data['meta_app_secret']), 'string');
+        }
+
+        $this->logAdminAction($request, 'video_settings.updated', null, null, [
+            'video_max_upload_mb' => $data['video_max_upload_mb'],
+            'video_rate_limit_per_min' => $data['video_rate_limit_per_min'],
+            'youtube_key_updated' => ! empty($data['youtube_api_key']),
+            'meta_creds_updated' => ! empty($data['meta_app_id']) || ! empty($data['meta_app_secret']),
+        ]);
+
+        return back()->with('status', 'Video processing & platform API settings saved.');
+    }
+
+    public function cleanupVideoTemp(Request $request, FfmpegProcessingService $ffmpeg): RedirectResponse
+    {
+        $deleted = $ffmpeg->cleanupExpiredFiles();
+        $this->logAdminAction($request, 'video_temp.cleaned', null, null, ['deleted_files' => $deleted]);
+
+        return back()->with('status', "Cleaned {$deleted} expired temporary video file(s).");
+    }
+
     private function gatherMetrics(): array
     {
         $totalUsers = User::count();
@@ -153,6 +201,24 @@ class AdminDashboardController extends Controller
             ->orderByDesc('total')
             ->get();
 
+        $videoJobsTotal = VideoProcessingJob::count();
+        $videoJobsCompleted = VideoProcessingJob::where('status', 'completed')->count();
+        $videoJobsFailed = VideoProcessingJob::where('status', 'failed')->count();
+        $videoStorageBytes = app(FfmpegProcessingService::class)->storageUsageBytes();
+        $recentVideoJobs = VideoProcessingJob::with('user:id,name,email')
+            ->latest()
+            ->limit(10)
+            ->get()
+            ->map(fn ($j) => [
+                'uuid' => $j->uuid,
+                'platform' => $j->platform,
+                'action' => $j->action,
+                'status' => $j->status,
+                'user' => $j->user?->name ?? 'Guest',
+                'size_kb' => $j->output_size_bytes ? round($j->output_size_bytes / 1024, 1) : 0,
+                'time' => $j->created_at?->diffForHumans() ?? 'just now',
+            ]);
+
         return [
             'total_users' => $totalUsers,
             'active_users_5m' => $activeUsers5m,
@@ -162,6 +228,11 @@ class AdminDashboardController extends Controller
             'avg_ms' => $avgMs,
             'seo_audits_count' => $seoAuditsCount,
             'typing_tests_count' => $typingTestsCount,
+            'video_jobs_total' => $videoJobsTotal,
+            'video_jobs_completed' => $videoJobsCompleted,
+            'video_jobs_failed' => $videoJobsFailed,
+            'video_storage_mb' => round($videoStorageBytes / 1048576, 2),
+            'recent_video_jobs' => $recentVideoJobs,
             'recent_activity' => $recentActivity,
             'category_breakdown' => $categoryBreakdown,
             'server_time' => now()->format('H:i:s'),

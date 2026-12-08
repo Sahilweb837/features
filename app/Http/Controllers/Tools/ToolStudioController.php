@@ -28,10 +28,13 @@ class ToolStudioController extends Controller
             ->take(4)
             ->values();
 
+        $categoryLabel = ToolCatalogService::categories()[$meta['category']] ?? ucfirst($meta['category']);
+
         return view('tools.studio', [
             'meta' => $meta,
             'tool' => $tool,
-            'categoryLabel' => ToolCatalogService::categories()[$meta['category']] ?? ucfirst($meta['category']),
+            'categoryLabel' => $categoryLabel,
+            'seo' => ToolCatalogService::seoMeta($meta, $categoryLabel),
             'related' => $related,
         ]);
     }

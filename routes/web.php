@@ -4,15 +4,18 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SeoLandingController;
 use App\Http\Controllers\Tools\CalculatorController;
 use App\Http\Controllers\Tools\ImageToolController;
 use App\Http\Controllers\Tools\SeoToolController;
 use App\Http\Controllers\Tools\ToolStudioController;
 use App\Http\Controllers\Tools\TypingToolController;
 use App\Http\Controllers\Tools\UtilityToolController;
+use App\Http\Controllers\Tools\VideoToolController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/category/{category}', [HomeController::class, 'category'])->name('tools.category');
 
 // Essential Content, Legal & Dynamic SEO Sitemap/Robots
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.privacy');
@@ -21,7 +24,14 @@ Route::get('/about', [PageController::class, 'about'])->name('pages.about');
 Route::get('/contact', [PageController::class, 'contact'])->name('pages.contact');
 Route::post('/contact', [PageController::class, 'submitContact'])->name('pages.contact.submit');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap.xml');
+Route::get('/sitemap-core.xml', [PageController::class, 'sitemapCore'])->name('sitemap.core');
+Route::get('/sitemap-howto.xml', [PageController::class, 'sitemapHowTo'])->name('sitemap.howto');
+Route::get('/sitemap-guides-{page}.xml', [PageController::class, 'sitemapGuides'])->whereNumber('page')->name('sitemap.guides');
 Route::get('/robots.txt', [PageController::class, 'robots'])->name('robots.txt');
+Route::get('/all-tools.html', [SeoLandingController::class, 'allTools'])->name('pages.all_tools');
+Route::get('/directory', [SeoLandingController::class, 'directory'])->name('pages.directory');
+Route::get('/online/{slug}', [SeoLandingController::class, 'show'])->name('seo.landing');
+Route::get('/{slug}.html', [SeoLandingController::class, 'howTo'])->where('slug', '[a-z0-9\-]+')->name('seo.howto');
 
 // Authentication
 Route::middleware('guest')->group(function () {
@@ -85,6 +95,24 @@ Route::prefix('tools/data')->group(function () {
     Route::get('/csv-viewer', [UtilityToolController::class, 'showCsvViewer'])->middleware('tool.guard:csv-viewer')->name('tools.data.csv');
 });
 
+// Video Tools (YouTube & Instagram Authorized Studio)
+Route::prefix('tools/video')->group(function () {
+    Route::get('/youtube', [VideoToolController::class, 'showYouTube'])->name('tools.video.youtube');
+    Route::post('/youtube/metadata', [VideoToolController::class, 'fetchYouTubeMetadata'])->name('tools.video.youtube.metadata');
+
+    Route::get('/instagram', [VideoToolController::class, 'showInstagram'])->name('tools.video.instagram');
+    Route::get('/instagram/oauth', [VideoToolController::class, 'instagramOAuthRedirect'])->name('tools.video.instagram.oauth');
+    Route::get('/instagram/callback', [VideoToolController::class, 'instagramOAuthCallback'])->name('tools.video.instagram.callback');
+    Route::post('/instagram/disconnect', [VideoToolController::class, 'instagramDisconnect'])->name('tools.video.instagram.disconnect');
+    Route::post('/instagram/media', [VideoToolController::class, 'fetchInstagramMedia'])->name('tools.video.instagram.media');
+
+    Route::post('/process', [VideoToolController::class, 'uploadAndProcess'])->name('tools.video.process');
+    Route::get('/jobs/{uuid}', [VideoToolController::class, 'jobStatus'])->name('tools.video.status');
+    Route::get('/download/{uuid}', [VideoToolController::class, 'download'])->name('tools.video.download');
+    Route::get('/thumbnail/{uuid}', [VideoToolController::class, 'thumbnail'])->name('tools.video.thumbnail');
+    Route::get('/history', [VideoToolController::class, 'history'])->name('tools.video.history');
+});
+
 // Calculators
 Route::prefix('tools/calculators')->group(function () {
     Route::get('/age', [CalculatorController::class, 'showAge'])->middleware('tool.guard:calc-age')->name('tools.calc.age');
@@ -124,4 +152,6 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('/users/{user}/toggle-status', [AdminDashboardController::class, 'toggleUserStatus'])->name('users.toggle');
     Route::patch('/users/{user}/role', [AdminDashboardController::class, 'updateUserRole'])->name('users.role');
     Route::post('/settings', [AdminDashboardController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/video-settings', [AdminDashboardController::class, 'updateVideoSettings'])->name('video.settings');
+    Route::post('/video-cleanup', [AdminDashboardController::class, 'cleanupVideoTemp'])->name('video.cleanup');
 });

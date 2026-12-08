@@ -9,6 +9,7 @@ class ToolCatalogService
         return [
             'seo' => 'SEO & Webmaster',
             'image' => 'Image & PDF Studio',
+            'video' => 'Video & Media Studio',
             'data' => 'CSV & Data',
             'developer' => 'Developer & Code',
             'security' => 'Security & Crypto',
@@ -20,6 +21,7 @@ class ToolCatalogService
             'documents' => 'Documents & Invoices',
             'maths' => 'Maths Calculators',
             'india' => 'India Utilities',
+            'usa' => 'USA Utilities & Tax',
             'typing' => 'Typing & Productivity',
         ];
     }
@@ -32,6 +34,10 @@ class ToolCatalogService
     public static function all(): array
     {
         return [
+            // ================= VIDEO & MEDIA STUDIO (2) =================
+            self::dedicated('youtube-video-tool', 'YouTube Video Tool', 'video', 'Inspect YouTube Data API metadata, open YouTube Studio for your uploads, and convert authorized videos to MP4/MP3.', 'tools.video.youtube', true, 15),
+            self::dedicated('instagram-video-tool', 'Instagram Video Tool', 'video', 'Connect Instagram Professional accounts via Meta Graph OAuth, inspect Reel/Post metadata, and convert authorized videos.', 'tools.video.instagram', true, 15),
+
             // ================= SEO & WEBMASTER (15) =================
             self::dedicated('seo-audit', 'Website SEO Audit', 'seo', 'Deep on-page SEO health check: meta tags, headings, alt tags, canonical, OG tags, speed & fixes.', 'tools.seo.audit', true, 15),
             self::dedicated('sitemap-generator', 'XML Sitemap Generator', 'seo', 'Crawl same-origin links safely and generate a search-engine-ready sitemap.xml file.', 'tools.seo.sitemap', true, 10),
@@ -48,6 +54,13 @@ class ToolCatalogService
             self::studio('url-parser', 'Domain & URL Parser', 'seo', 'Break down any URL into protocol, host, subdomain, path, query params, and hash.', 'seo_suite', 'url_parser'),
             self::studio('adsense-calc', 'AdSense Revenue Estimator', 'seo', 'Estimate daily, monthly, and yearly publisher earnings from pageviews, CTR, and CPC.', 'seo_suite', 'adsense'),
             self::studio('roas-ctr-calc', 'CTR, CPC & ROAS Calculator', 'seo', 'Calculate ad click-through rate, cost per click, and return on ad spend.', 'seo_suite', 'roas'),
+            self::studio('og-tag-generator', 'Open Graph Meta Tag Generator', 'seo', 'Generate Facebook, LinkedIn, and WhatsApp Open Graph meta tags with live preview.', 'seo_suite', 'og_tags', true),
+            self::studio('faq-schema-generator', 'FAQPage JSON-LD Schema Generator', 'seo', 'Build Google Rich Results FAQPage structured data JSON-LD from Q&A pairs.', 'seo_suite', 'faq_schema', true),
+            self::studio('local-business-schema', 'LocalBusiness Schema Generator', 'seo', 'Create USA & India LocalBusiness JSON-LD structured data for Google Maps & local SEO.', 'seo_suite', 'local_schema'),
+            self::studio('breadcrumb-schema', 'BreadcrumbList Schema Generator', 'seo', 'Generate BreadcrumbList JSON-LD structured data for cleaner Google SERP breadcrumbs.', 'seo_suite', 'breadcrumb_schema'),
+            self::studio('heading-analyzer', 'H1-H6 Heading Structure Analyzer', 'seo', 'Audit HTML heading hierarchy (H1-H6) to catch skipped levels and multiple H1 tags.', 'seo_suite', 'heading_audit'),
+            self::studio('readability-checker', 'Flesch-Kincaid Readability Checker', 'seo', 'Measure Flesch Reading Ease, grade level, and sentence length for US & global SEO.', 'seo_suite', 'readability', true),
+            self::studio('redirect-generator', '301 Redirect Generator (.htaccess & Nginx)', 'seo', 'Generate clean Apache .htaccess and Nginx 301 permanent redirect rules without loops.', 'seo_suite', 'redirect_301'),
 
             // ================= IMAGE & PDF STUDIO (12) =================
             self::dedicated('image-batch-compress', 'Batch 100-Image Compressor', 'image', 'Compress up to 100 JPG, PNG, or WebP images at once in-browser with instant ZIP/file download.', 'tools.image.batch', true, 30),
@@ -62,6 +75,12 @@ class ToolCatalogService
             self::studio('base64-to-image', 'Base64 to Image Preview', 'image', 'Decode a Base64 Data URI back into a downloadable PNG or JPG image.', 'media_suite', 'base64_img'),
             self::studio('svg-optimizer', 'SVG Cleaner & Previewer', 'image', 'Strip comments, metadata, and redundant whitespace from inline SVG files.', 'media_suite', 'svg_clean'),
             self::studio('favicon-preview', 'Favicon & App Icon Preview', 'image', 'Preview how your logo or icon looks at 16px, 32px, 64px, and 180px browser tab sizes.', 'media_suite', 'favicon'),
+            self::studio('image-webp-converter', 'JPG / PNG to WebP Optimizer', 'image', 'Convert JPG and PNG images to lightweight WebP in-browser for faster Core Web Vitals.', 'media_suite', 'webp_convert', true),
+            self::studio('image-exif-stripper', 'EXIF & Metadata Privacy Stripper', 'image', 'Remove GPS location, camera model, and EXIF metadata from photos locally in your browser.', 'media_suite', 'exif_strip'),
+            self::studio('image-watermark', 'Image Text Watermark Studio', 'image', 'Stamp custom text watermarks onto photos locally with adjustable opacity and position.', 'media_suite', 'watermark'),
+            self::studio('image-rotate-flip', 'Image Rotate & Flip Studio', 'image', 'Rotate images 90, 180, or 270 degrees or flip horizontally/vertically in-browser.', 'media_suite', 'rotate_flip'),
+            self::studio('passport-photo-resizer', 'Passport & Visa Photo Resizer (IN/US)', 'image', 'Resize photos to India 35x45mm (413x531px) or US 2x2 inch (600x600px) passport specs.', 'media_suite', 'passport_photo', true),
+            self::studio('pdf-page-estimator', 'PDF & Print Page Size Estimator', 'image', 'Estimate A4, US Letter, and Legal PDF page counts and word density before exporting.', 'media_suite', 'pdf_estimator'),
 
             // ================= CSV & DATA (10) =================
             self::dedicated('csv-viewer', 'CSV & Excel Sheet Viewer', 'data', 'Open, search, sort, and inspect CSV/TSV spreadsheets in a clean interactive table.', 'tools.data.csv', true, 60),
@@ -155,6 +174,9 @@ class ToolCatalogService
             self::studio('nsc-calculator', 'NSC Calculator', 'government', 'Calculate National Savings Certificate 5-year maturity and compounded interest.', 'govt_suite', 'nsc'),
             self::studio('time-deposit', 'Post Office Time Deposit', 'government', 'Calculate maturity for 1, 2, 3, or 5-year Post Office TD accounts.', 'govt_suite', 'potd'),
             self::studio('kisan-vikas-patra', 'Kisan Vikas Patra (KVP)', 'government', 'Calculate when your Kisan Vikas Patra investment doubles at current rates.', 'govt_suite', 'kvp'),
+            self::studio('ssy-calculator', 'Sukanya Samriddhi Yojana (SSY) Calculator', 'government', 'Project 21-year SSY maturity corpus and annual tax-free interest for girl child savings.', 'govt_suite', 'ssy', true),
+            self::studio('epf-calculator', 'EPF (Employee Provident Fund) Calculator', 'government', 'Estimate EPF retirement corpus from basic salary, employee/employer share, and interest.', 'govt_suite', 'epf'),
+            self::studio('nps-calculator', 'NPS Retirement & Pension Calculator', 'government', 'Calculate National Pension System corpus, 60% lump sum, and monthly annuity.', 'govt_suite', 'nps'),
 
             // ================= HEALTH & PERSONAL (5) =================
             self::studio('calorie-calculator', 'Daily Calorie (TDEE) Calculator', 'health', 'Calculate daily calorie needs based on age, gender, height, weight, and activity.', 'health_suite', 'calorie'),
@@ -185,6 +207,19 @@ class ToolCatalogService
             self::studio('gstin-validator', 'GSTIN Format & State Decoder', 'india', 'Validate GSTIN format, check digit, state code, and embedded PAN.', 'india_suite', 'gstin', true),
             self::studio('aadhaar-validator', 'Aadhaar Verhoeff Format Checker', 'india', 'Verify 12-digit Aadhaar format and Verhoeff check digit with masked output.', 'india_suite', 'aadhaar'),
             self::studio('ifsc-code-validator', 'IFSC Format & Bank Code Parser', 'india', 'Validate 11-character RBI IFSC format and decode bank & branch codes.', 'india_suite', 'ifsc'),
+            self::studio('indian-income-tax-calculator', 'India Income Tax Calculator (New vs Old)', 'india', 'Compare FY 2025-26 / AY 2026-27 New Tax Regime vs Old Regime with 87A rebate & cess.', 'india_suite', 'in_tax', true),
+            self::studio('hra-exemption-calculator', 'HRA Tax Exemption Calculator (Sec 10(13A))', 'india', 'Calculate House Rent Allowance tax exemption for Metro and Non-Metro cities in India.', 'india_suite', 'hra_calc'),
+            self::studio('gratuity-calculator', 'India Gratuity Calculator (15/26 Formula)', 'india', 'Estimate tax-exempt gratuity payout based on last drawn basic+DA and years of service.', 'india_suite', 'gratuity'),
+            self::studio('upi-qr-generator', 'UPI Payment Link & QR Code Generator', 'india', 'Create BHIM / GPay / PhonePe UPI deep links (upi://pay) with instant QR preview.', 'india_suite', 'upi_qr', true),
+            self::studio('pincode-state-decoder', 'India PIN Code Zone & State Decoder', 'india', 'Decode 6-digit Indian PIN codes into postal zone, circle, and state/UT region.', 'india_suite', 'pincode'),
+
+            // ================= USA UTILITIES & TAX (6) =================
+            self::studio('us-sales-tax-calculator', 'US Sales Tax Calculator', 'usa', 'Calculate US state and local sales tax, pre-tax subtotal, and total checkout price.', 'usa_suite', 'us_sales_tax', true),
+            self::studio('us-salary-hourly-converter', 'US Salary to Hourly Wage Calculator', 'usa', 'Convert annual US salary to hourly, weekly, biweekly, and monthly gross pay.', 'usa_suite', 'us_salary', true),
+            self::studio('us-mortgage-calculator', 'US Mortgage & PITI Calculator', 'usa', 'Estimate monthly US home mortgage payment including principal, interest, property tax, and HOA.', 'usa_suite', 'us_mortgage'),
+            self::studio('us-401k-calculator', 'US 401(k) Retirement Calculator', 'usa', 'Project 401(k) retirement balance with employee contributions, employer match, and compounding.', 'usa_suite', 'us_401k'),
+            self::studio('us-freelance-1099-tax', 'US 1099 Self-Employment Tax Estimator', 'usa', 'Estimate 15.3% Social Security & Medicare SE tax and quarterly IRS estimated payments.', 'usa_suite', 'us_1099'),
+            self::studio('us-zip-state-lookup', 'US State & ZIP Code Prefix Reference', 'usa', 'Look up USPS 2-letter state abbreviations, ZIP code prefix ranges, and primary timezones.', 'usa_suite', 'us_zip'),
 
             // ================= TYPING & PRODUCTIVITY (10) =================
             self::dedicated('typing-english', 'English Typing Test', 'typing', 'Real-time WPM, Raw WPM, accuracy tracking, and global SQL leaderboard.', 'tools.typing.english', true, 60),
@@ -210,6 +245,165 @@ class ToolCatalogService
             }
         }
         return null;
+    }
+
+    public static function findByRouteName(?string $routeName, ?string $slug = null): ?array
+    {
+        if ($routeName === 'tools.studio' && $slug) {
+            return self::findBySlug($slug);
+        }
+        if (!$routeName) {
+            return null;
+        }
+        foreach (self::all() as $tool) {
+            if ($tool['route_name'] === $routeName) {
+                return $tool;
+            }
+        }
+        return null;
+    }
+
+    public static function seoMeta(array $meta, string $categoryLabel): array
+    {
+        $name = $meta['name'];
+        $cat = $meta['category'];
+        $descRaw = rtrim($meta['description'], '.');
+        $region = match ($cat) {
+            'india', 'government' => 'India',
+            'usa' => 'USA',
+            default => 'USA & Global',
+        };
+
+        $title = match (true) {
+            str_contains($meta['slug'], 'compress') || str_contains($meta['slug'], 'reduce') =>
+                "{$name} Online Free — Shrink Up to 80% (No Quality Loss 2026) | ToolsWallet",
+            str_contains($meta['slug'], 'convert') =>
+                "{$name} Online Free — Fast, Lossless & Private (2026) | ToolsWallet",
+            $cat === 'seo' =>
+                "{$name} Free Online — Boost Rankings & CTR (2026) | ToolsWallet",
+            $cat === 'calculator' || $cat === 'india' || $cat === 'usa' =>
+                "{$name} (2026) — Free Instant Online Calculator | ToolsWallet",
+            mb_strlen($name) <= 28 =>
+                "{$name} — Free Online Tool (Fast & Private 2026) | ToolsWallet",
+            default =>
+                "{$name} Online Free (2026) | ToolsWallet",
+        };
+
+        $description = "✓ Free {$name} online: {$descRaw}. Instant results, zero watermarks, 100% private & no signup — built for {$region}.";
+
+        $catKeywords = match ($cat) {
+            'seo' => ['seo audit tool', 'technical seo checker', 'google search console', 'increase organic ctr', 'meta tag generator', 'schema markup'],
+            'image' => ['compress image online', 'reduce image size in kb', 'image compressor no watermark', 'jpg png webp optimizer', 'pdf converter free', 'strip exif metadata'],
+            'video' => [
+                'youtube video metadata checker no api key',
+                'youtube thumbnail title inspector',
+                'youtube studio own video download',
+                'instagram reel metadata viewer',
+                'meta graph api oauth downloader',
+                'convert video to mp4 1080p 720p',
+                'extract mp3 audio from video ffmpeg',
+                'compress video online free',
+                'ffprobe video info',
+            ],
+            'data' => ['csv viewer online', 'data converter', 'spreadsheet parser', 'json csv tool'],
+            'developer' => ['developer utilities', 'code formatter online', 'json validator', 'regex tester', 'base64 encoder'],
+            'security' => ['password generator', 'hash generator', 'sha256 bcrypt', 'client side security tools'],
+            'text' => ['word counter online', 'character counter', 'case converter', 'text formatter free'],
+            'calculator' => ['financial calculator', 'emi calculator', 'sip calculator', 'gst calculator', 'percentage calculator'],
+            'government' => ['india govt scheme calculator', 'ppf ssy epf calculator', 'nps pension calculator'],
+            'health' => ['bmi calculator', 'calorie calculator', 'bmr fitness tool'],
+            'student' => ['cgpa to percentage', 'gpa calculator', 'student study tools'],
+            'documents' => ['free invoice generator', 'pdf document maker', 'business receipt builder'],
+            'maths' => ['math calculator online', 'algebra geometry solver', 'fraction percentage tool'],
+            'india' => ['india tax calculator', 'gst hra income tax 2026', 'upi qr generator'],
+            'usa' => ['usa tax calculator 2026', 'us mortgage paycheck calculator', '401k roi tool'],
+            'typing' => ['typing speed test wpm', 'english typing test', 'hindi typing test mangal', 'ssc typing practice'],
+            default => [],
+        };
+
+        $keywords = implode(', ', array_unique(array_filter(array_merge([
+            strtolower($name),
+            strtolower("{$name} online"),
+            strtolower("free {$name}"),
+            strtolower("{$name} free tool"),
+            strtolower("how to use {$name}"),
+            strtolower($categoryLabel),
+            'toolswallet',
+        ], $catKeywords))));
+
+        $steps = match ($cat) {
+            'image' => [
+                "Upload your image or document into {$name} (supports JPG, PNG, WebP, or PDF).",
+                'Select your desired compression quality, target KB size, or output format.',
+                'Click Process to optimize with automatic EXIF metadata stripping.',
+                'Preview the size savings and download your clean file with zero watermarks.',
+            ],
+            'video' => [
+                "Paste an official platform URL or upload your own authorized video file into {$name}.",
+                'Inspect verified API metadata (or connect Meta Graph OAuth for Instagram Professional media).',
+                'For uploaded videos, choose MP4 (with 1080p/720p/480p/360p scaling) or MP3 audio extraction.',
+                'Track live FFmpeg background progress and download your authorized output file.',
+            ],
+            'seo' => [
+                "Enter your webpage URL, copy, or configuration into {$name}.",
+                'Run the instant analysis or generator to inspect technical SEO signals.',
+                'Review actionable fixes for titles, meta tags, canonicals, or schema.',
+                'Copy the generated output or apply the fixes to boost Search Console indexing and CTR.',
+            ],
+            'calculator', 'india', 'usa', 'government', 'maths', 'health', 'student' => [
+                "Enter your input values into {$name} (amounts, rates, dates, or measurements).",
+                'Adjust optional parameters such as tenure, tax slab, or unit system.',
+                'Review the instant, formula-verified breakdown and summary metrics.',
+                'Copy or save your results for planning, filing, or academic reference.',
+            ],
+            default => [
+                "Paste or upload your input into {$name} above.",
+                'Configure any formatting, encoding, or output options.',
+                'Click Run / Refresh to process locally in your browser.',
+                'Copy to clipboard or download the clean output in one click.',
+            ],
+        };
+
+        $categorySpecificFaq = match ($cat) {
+            'image' => [
+                'q' => "Does {$name} reduce image quality or add watermarks?",
+                'a' => "No watermarks are ever added. {$name} uses smart encoding and strips EXIF metadata so your files stay sharp, lightweight, and privacy-safe.",
+            ],
+            'video' => [
+                'q' => "How does {$name} handle authorized downloads and video conversion?",
+                'a' => "{$name} uses official platform APIs (YouTube Data API v3 / Meta Graph OAuth) for authorized metadata and media, plus FFmpeg background queues for your own uploaded MP4/MP3 conversions.",
+            ],
+            'seo' => [
+                'q' => "How does {$name} improve Google rankings and CTR?",
+                'a' => "It helps you catch crawlability issues, structure valid metadata/JSON-LD, and craft click-worthy search snippets that perform better in Google Search.",
+            ],
+            'calculator', 'india', 'usa', 'government' => [
+                'q' => "How accurate are the calculations in {$name}?",
+                'a' => "{$name} uses standard 2026 financial, tax, and mathematical formulas with full precision so you can plan reliably.",
+            ],
+            default => [
+                'q' => "What formats or inputs does {$name} support?",
+                'a' => "{$name} handles standard text, code, and structured inputs directly in your browser with instant copy and export.",
+            ],
+        };
+
+        $faqs = [
+            $categorySpecificFaq,
+            [
+                'q' => "Is {$name} completely free to use on ToolsWallet?",
+                'a' => "Yes. {$name} is 100% free with no signup required, no daily paywall, and instant output.",
+            ],
+            [
+                'q' => "Does {$name} keep my files and data private?",
+                'a' => "Yes. Client-side utilities in {$categoryLabel} execute in your browser, and image tools automatically strip EXIF/GPS metadata without storing personal data.",
+            ],
+            [
+                'q' => "Can I use {$name} on mobile and desktop?",
+                'a' => "Yes. ToolsWallet is fully responsive and works smoothly on iOS, Android, Windows, and macOS browsers.",
+            ],
+        ];
+
+        return compact('title', 'description', 'keywords', 'faqs', 'steps', 'region');
     }
 
     private static function dedicated(

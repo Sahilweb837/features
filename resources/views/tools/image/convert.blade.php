@@ -50,6 +50,8 @@
             </div>
         </template>
     </div>
+
+    @include('components.tool-seo-guide')
 </div>
 
 @push('scripts')

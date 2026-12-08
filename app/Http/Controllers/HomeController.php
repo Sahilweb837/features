@@ -37,4 +37,17 @@ class HomeController extends Controller
 
         return view('home', compact('tools', 'grouped', 'featured', 'totalRuns', 'tagline'));
     }
+
+    public function category(string $category): View
+    {
+        $categories = \App\Services\ToolCatalogService::categories();
+        abort_if(! isset($categories[$category]), 404);
+
+        $categoryLabel = $categories[$category];
+        $tools = Schema::hasTable('tools')
+            ? Tool::where('is_active', true)->where('category', $category)->orderBy('sort_order')->get()
+            : collect();
+
+        return view('tools.category', compact('category', 'categoryLabel', 'tools', 'categories'));
+    }
 }
