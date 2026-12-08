@@ -156,3 +156,12 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->name('admin.')->group(fun
     Route::post('/video-settings', [AdminDashboardController::class, 'updateVideoSettings'])->name('video.settings');
     Route::post('/video-cleanup', [AdminDashboardController::class, 'cleanupVideoTemp'])->name('video.cleanup');
 });
+
+// Redirect unknown 404 web URLs cleanly to the homepage
+Route::fallback(function (\Illuminate\Http\Request $request) {
+    if ($request->expectsJson()) {
+        return response()->json(['message' => 'Not Found'], 404);
+    }
+
+    return redirect()->route('home', [], 301);
+});

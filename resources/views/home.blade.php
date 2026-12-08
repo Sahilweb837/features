@@ -56,10 +56,10 @@
                 <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-coco-400 dark:text-coco-300/70 mb-2">
                     THE CONSIDERED UTILITY DESK
                 </div>
-                <h1 class="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-obsidian dark:text-alabaster">
+                <h1 class="font-serif text-5xl sm:text-6xl font-bold tracking-tight text-obsidian dark:text-alabaster leading-[1.08]">
                     A sharper toolkit.
                 </h1>
-                <p class="mt-2 text-sm text-coco-500 dark:text-coco-300 max-w-xl">
+                <p class="mt-3 text-base sm:text-lg text-coco-600 dark:text-coco-300 max-w-2xl leading-relaxed">
                     {{ $tagline }} Built for the details that make work feel finished.
                 </p>
             </div>
@@ -137,24 +137,26 @@
                                x-show="search === '' || '{{ strtolower($tool->name . ' ' . $tool->description . ' ' . $tool->category) }}'.includes(search.toLowerCase())"
                                class="bg-alabaster-pure dark:bg-obsidian-soft border border-coco-200/70 dark:border-obsidian-border rounded-xl p-5 flex items-start justify-between gap-4 group hover:border-coco-400 dark:hover:border-coco-300 transition">
                                 <div class="flex items-start gap-4 min-w-0">
-                                    <span class="w-10 h-10 rounded-lg bg-[#F5F1EA] dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border flex items-center justify-center shrink-0 text-coco-700 dark:text-coco-300">
+                                    <span class="w-11 h-11 rounded-xl bg-[#F5F1EA] dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border flex items-center justify-center shrink-0 text-coco-700 dark:text-coco-300 group-hover:bg-obsidian group-hover:text-alabaster dark:group-hover:bg-coco-300 dark:group-hover:text-obsidian transition">
                                         @if($catKey === 'seo')
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                                        @elseif($catKey === 'video')
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 16 12 10 15 10 9" fill="currentColor"/></svg>
                                         @elseif($catKey === 'typing')
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
                                         @elseif($catKey === 'image')
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                                         @elseif($catKey === 'calculator')
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h2M14 18h2"/></svg>
                                         @else
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3"/></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M2 12h3M19 12h3"/></svg>
                                         @endif
                                     </span>
                                     <div class="min-w-0">
-                                        <h3 class="text-sm font-semibold text-obsidian dark:text-alabaster group-hover:text-coco-700 dark:group-hover:text-coco-300 transition">
+                                        <h3 class="text-base font-semibold text-obsidian dark:text-alabaster group-hover:text-coco-700 dark:group-hover:text-coco-300 transition">
                                             {{ $tool->name }}
                                         </h3>
-                                        <p class="mt-1 text-xs text-coco-500 dark:text-coco-300/80 leading-relaxed line-clamp-2">
+                                        <p class="mt-1.5 text-sm text-coco-500 dark:text-coco-300/85 leading-relaxed line-clamp-2">
                                             {{ $tool->description }}
                                         </p>
                                     </div>

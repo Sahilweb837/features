@@ -363,3 +363,83 @@ INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `i
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('scratchpad-notes', 'Local Markdown Scratchpad', 'typing', 'Auto-saved browser scratchpad for quick notes, snippets, and checklists.', 'tools.studio', 1, 0, 120, 0, 138);
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('invoice-builder', 'Quick Invoice & Receipt Builder', 'typing', 'Create a clean printable invoice with line items, GST/tax, and PDF print.', 'tools.studio', 1, 0, 120, 0, 139);
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('world-clock', 'World Timezone Converter', 'typing', 'Compare current times across IST, UTC, EST, PST, GMT, and JST.', 'tools.studio', 1, 0, 120, 0, 140);
+
+-- Video & Media Studio Tools
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('youtube-video-tool', 'YouTube Video Tool', 'video', 'Inspect YouTube Data API metadata, open YouTube Studio for your uploads, and convert authorized videos to MP4/MP3.', 'tools.video.youtube', 1, 1, 15, 0, 1);
+INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('instagram-video-tool', 'Instagram Video Tool', 'video', 'Connect Instagram Professional accounts via Meta Graph OAuth, inspect Reel/Post metadata, and convert authorized videos.', 'tools.video.instagram', 1, 1, 15, 0, 2);
+
+-- Video Tool Default Settings
+INSERT INTO `system_settings` (`key`, `value`, `type`) VALUES ('video_max_upload_mb', '100', 'integer');
+INSERT INTO `system_settings` (`key`, `value`, `type`) VALUES ('video_rate_limit_per_min', '15', 'integer');
+
+-- Video Processing & OAuth Tables
+CREATE TABLE IF NOT EXISTS `video_processing_jobs` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `uuid` CHAR(36) NOT NULL,
+    `user_id` BIGINT UNSIGNED NULL,
+    `session_id` VARCHAR(120) NULL,
+    `platform` VARCHAR(30) NOT NULL,
+    `action` VARCHAR(40) NOT NULL,
+    `source_url` VARCHAR(500) NULL,
+    `external_media_id` VARCHAR(120) NULL,
+    `original_filename` VARCHAR(255) NULL,
+    `input_path` VARCHAR(500) NULL,
+    `output_path` VARCHAR(500) NULL,
+    `output_format` VARCHAR(16) NULL,
+    `resolution` VARCHAR(20) NOT NULL DEFAULT 'original',
+    `file_size_bytes` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    `output_size_bytes` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    `status` VARCHAR(24) NOT NULL DEFAULT 'queued',
+    `progress` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `metadata_json` JSON NULL,
+    `error_message` TEXT NULL,
+    `expires_at` TIMESTAMP NULL DEFAULT NULL,
+    `ip_address` VARCHAR(45) NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `video_processing_jobs_uuid_unique` (`uuid`),
+    KEY `video_processing_jobs_session_id_index` (`session_id`),
+    KEY `video_processing_jobs_platform_index` (`platform`),
+    KEY `video_processing_jobs_external_media_id_index` (`external_media_id`),
+    KEY `video_processing_jobs_status_index` (`status`),
+    KEY `video_processing_jobs_expires_at_index` (`expires_at`),
+    CONSTRAINT `video_processing_jobs_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `platform_oauth_tokens` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` BIGINT UNSIGNED NULL,
+    `session_id` VARCHAR(120) NULL,
+    `platform` VARCHAR(30) NOT NULL,
+    `account_id` VARCHAR(120) NULL,
+    `username` VARCHAR(120) NULL,
+    `access_token` TEXT NOT NULL,
+    `scopes` VARCHAR(255) NULL,
+    `expires_at` TIMESTAMP NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `platform_oauth_tokens_session_id_index` (`session_id`),
+    KEY `platform_oauth_tokens_platform_index` (`platform`),
+    CONSTRAINT `platform_oauth_tokens_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `page_visits` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `session_id` VARCHAR(120) NULL,
+    `path` VARCHAR(255) NOT NULL,
+    `referrer_host` VARCHAR(120) NOT NULL DEFAULT 'Direct',
+    `referrer_url` VARCHAR(500) NULL,
+    `device_type` VARCHAR(20) NOT NULL DEFAULT 'Desktop',
+    `ip_hash` VARCHAR(64) NULL,
+    `user_agent` VARCHAR(255) NULL,
+    `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `page_visits_session_id_index` (`session_id`),
+    KEY `page_visits_path_index` (`path`),
+    KEY `page_visits_referrer_host_index` (`referrer_host`),
+    KEY `page_visits_device_type_index` (`device_type`),
+    KEY `page_visits_ip_hash_index` (`ip_hash`),
+    KEY `page_visits_created_at_index` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

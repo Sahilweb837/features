@@ -105,6 +105,14 @@
         </div>
 
         <form @submit.prevent="startProcessing" class="space-y-4">
+            <!-- Quick Download & Conversion Format Presets -->
+            <div class="flex flex-wrap gap-2">
+                <button type="button" @click="outputFormat='mp4'; resolution='1080p'" :class="outputFormat==='mp4' && resolution==='1080p' ? 'bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian' : 'bg-coco-50 dark:bg-obsidian text-coco-600 dark:text-coco-300'" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border font-mono text-xs transition">MP4 1080p HD</button>
+                <button type="button" @click="outputFormat='mp4'; resolution='720p'" :class="outputFormat==='mp4' && resolution==='720p' ? 'bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian' : 'bg-coco-50 dark:bg-obsidian text-coco-600 dark:text-coco-300'" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border font-mono text-xs transition">MP4 720p</button>
+                <button type="button" @click="outputFormat='mp4'; resolution='480p'" :class="outputFormat==='mp4' && resolution==='480p' ? 'bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian' : 'bg-coco-50 dark:bg-obsidian text-coco-600 dark:text-coco-300'" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border font-mono text-xs transition">MP4 480p</button>
+                <button type="button" @click="outputFormat='compress'; resolution='720p'" :class="outputFormat==='compress' ? 'bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian' : 'bg-coco-50 dark:bg-obsidian text-coco-600 dark:text-coco-300'" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border font-mono text-xs transition">Compressed MP4</button>
+                <button type="button" @click="outputFormat='mp3'" :class="outputFormat==='mp3' ? 'bg-obsidian text-alabaster dark:bg-coco-300 dark:text-obsidian' : 'bg-coco-50 dark:bg-obsidian text-coco-600 dark:text-coco-300'" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border font-mono text-xs transition">MP3 Audio (192kbps)</button>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-mono uppercase text-coco-500 mb-1.5">Authorized Video File</label>

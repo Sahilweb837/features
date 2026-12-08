@@ -23,9 +23,9 @@
             <div class="text-[11px] text-terracotta font-mono mt-1"><span x-text="stats.suspended_users"></span> suspended</div>
         </div>
         <div class="studio-card p-5">
-            <span class="font-mono text-[11px] uppercase text-coco-500">Active (5m)</span>
-            <div class="font-mono text-3xl font-bold text-sage mt-1 tabular-nums" x-text="stats.active_users_5m"></div>
-            <div class="text-[11px] text-coco-500 font-mono mt-1">Authenticated online</div>
+            <span class="font-mono text-[11px] uppercase text-coco-500">Live Visitors (5m)</span>
+            <div class="font-mono text-3xl font-bold text-sage mt-1 tabular-nums" x-text="stats.realtime_visitors_5m ?? 0"></div>
+            <div class="text-[11px] text-coco-500 font-mono mt-1"><span x-text="stats.views_today ?? 0"></span> views today</div>
         </div>
         <div class="studio-card p-5">
             <span class="font-mono text-[11px] uppercase text-coco-500">Runs Today</span>
@@ -207,6 +207,51 @@
             </table>
         </div>
         <div class="mt-4">{{ $users->links() }}</div>
+    </div>
+
+    <!-- Real-Time Visitor Sources & Top Pages Analytics -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="studio-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-serif text-2xl">Traffic Sources (7d)</h2>
+                <span class="font-mono text-xs text-coco-500"><span x-text="stats.total_views ?? 0"></span> total views</span>
+            </div>
+            <div class="space-y-2 text-xs font-mono">
+                <template x-for="src in (stats.top_sources || [])" :key="src.referrer_host">
+                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-coco-50 dark:bg-obsidian border border-coco-200/60 dark:border-obsidian-border">
+                        <span class="font-medium truncate" x-text="src.referrer_host"></span>
+                        <span class="font-bold text-obsidian dark:text-alabaster" x-text="src.views + ' views'"></span>
+                    </div>
+                </template>
+                <p x-show="!stats.top_sources || stats.top_sources.length === 0" class="text-coco-400">No visits recorded yet.</p>
+            </div>
+        </div>
+
+        <div class="studio-card p-6 space-y-4">
+            <h2 class="font-serif text-2xl">Top Viewed Pages (7d)</h2>
+            <div class="space-y-2 text-xs font-mono">
+                <template x-for="pg in (stats.top_pages || [])" :key="pg.path">
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-coco-50 dark:bg-obsidian border border-coco-200/60 dark:border-obsidian-border">
+                        <span class="truncate" x-text="pg.path"></span>
+                        <span class="font-bold shrink-0" x-text="pg.views"></span>
+                    </div>
+                </template>
+                <p x-show="!stats.top_pages || stats.top_pages.length === 0" class="text-coco-400">No page views recorded yet.</p>
+            </div>
+        </div>
+
+        <div class="studio-card p-6 space-y-4">
+            <h2 class="font-serif text-2xl">Devices (7d)</h2>
+            <div class="space-y-2 text-xs font-mono">
+                <template x-for="dev in (stats.device_breakdown || [])" :key="dev.device_type">
+                    <div class="flex items-center justify-between p-2.5 rounded-lg bg-coco-50 dark:bg-obsidian border border-coco-200/60 dark:border-obsidian-border">
+                        <span x-text="dev.device_type"></span>
+                        <span class="font-bold" x-text="dev.views + ' views'"></span>
+                    </div>
+                </template>
+                <p x-show="!stats.device_breakdown || stats.device_breakdown.length === 0" class="text-coco-400">No device data yet.</p>
+            </div>
+        </div>
     </div>
 
     <!-- Video Processing & Platform API Command -->

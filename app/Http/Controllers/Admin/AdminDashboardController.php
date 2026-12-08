@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AdminAuditLog;
+use App\Models\PageVisit;
 use App\Models\SeoAudit;
 use App\Models\SystemSetting;
 use App\Models\Tool;
@@ -16,6 +17,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
@@ -219,9 +221,47 @@ class AdminDashboardController extends Controller
                 'time' => $j->created_at?->diffForHumans() ?? 'just now',
             ]);
 
+        $realtimeVisitors5m = 0;
+        $viewsToday = 0;
+        $totalViews = 0;
+        $topSources = collect();
+        $topPages = collect();
+        $deviceBreakdown = collect();
+
+        if (Schema::hasTable('page_visits')) {
+            $realtimeVisitors5m = PageVisit::where('created_at', '>=', now()->subMinutes(5))
+                ->distinct('session_id')
+                ->count('session_id');
+            $viewsToday = PageVisit::where('created_at', '>=', now()->startOfDay())->count();
+            $totalViews = PageVisit::count();
+            $topSources = PageVisit::select('referrer_host', DB::raw('COUNT(*) as views'))
+                ->where('created_at', '>=', now()->subDays(7))
+                ->groupBy('referrer_host')
+                ->orderByDesc('views')
+                ->limit(8)
+                ->get();
+            $topPages = PageVisit::select('path', DB::raw('COUNT(*) as views'))
+                ->where('created_at', '>=', now()->subDays(7))
+                ->groupBy('path')
+                ->orderByDesc('views')
+                ->limit(8)
+                ->get();
+            $deviceBreakdown = PageVisit::select('device_type', DB::raw('COUNT(*) as views'))
+                ->where('created_at', '>=', now()->subDays(7))
+                ->groupBy('device_type')
+                ->orderByDesc('views')
+                ->get();
+        }
+
         return [
             'total_users' => $totalUsers,
             'active_users_5m' => $activeUsers5m,
+            'realtime_visitors_5m' => $realtimeVisitors5m,
+            'views_today' => $viewsToday,
+            'total_views' => $totalViews,
+            'top_sources' => $topSources,
+            'top_pages' => $topPages,
+            'device_breakdown' => $deviceBreakdown,
             'suspended_users' => $suspendedUsers,
             'runs_today' => $runsToday,
             'total_runs' => $totalRuns,
