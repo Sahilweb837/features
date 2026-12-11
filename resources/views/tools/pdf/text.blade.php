@@ -30,8 +30,8 @@ function textToPdfStudio() {
     return {
         title: 'ToolsWallet Project Brief',
         body: 'Executive Summary\n\nAll calculations, audits, and document conversions are processed cleanly with zero clutter.\n\n1. Verify SEO meta tags and canonical URLs.\n2. Compress images before publishing.\n3. Export structured reports for stakeholders.',
-        exportPdf() {
-            const { jsPDF } = window;
+        async exportPdf() {
+            const jsPDF = await window.loadJsPDF();
             const doc = new jsPDF({ unit: 'mm', format: 'a4' });
             doc.setFont('helvetica', 'bold');
             doc.setFontSize(18);

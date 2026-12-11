@@ -62,7 +62,7 @@ function imagesToPdfStudio() {
         async buildPdf() {
             if (!this.images.length) return;
             this.building = true;
-            const { jsPDF } = window;
+            const jsPDF = await window.loadJsPDF();
             const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: this.pageSize });
             const pageW = doc.internal.pageSize.getWidth();
             const pageH = doc.internal.pageSize.getHeight();

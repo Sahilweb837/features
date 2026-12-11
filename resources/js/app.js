@@ -1,11 +1,9 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
-import JSZip from 'jszip';
-import { jsPDF } from 'jspdf';
 
 window.Alpine = Alpine;
-window.JSZip = JSZip;
-window.jsPDF = jsPDF;
+window.loadJsPDF = () => import('jspdf').then(({ jsPDF }) => jsPDF);
+window.loadJSZip = () => import('jszip').then((module) => module.default);
 
 document.addEventListener('alpine:init', () => {
     Alpine.store('theme', {

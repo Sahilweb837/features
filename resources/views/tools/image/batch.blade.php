@@ -140,7 +140,8 @@ function batchImageStudio() {
             });
         },
         async downloadZip() {
-            const zip = new window.JSZip();
+            const JSZip = await window.loadJSZip();
+            const zip = new JSZip();
             this.results.forEach((r) => zip.file(r.outName, r.blob));
             const content = await zip.generateAsync({ type: 'blob' });
             const a = document.createElement('a');

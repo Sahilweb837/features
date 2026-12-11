@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Route;
+
 class ToolCatalogService
 {
     public static function categories(): array
@@ -266,6 +268,20 @@ class ToolCatalogService
             }
         }
         return null;
+    }
+
+    public static function urlForSlug(string $slug): string
+    {
+        $tool = self::findBySlug($slug);
+        if (! $tool) {
+            return route('home');
+        }
+
+        if ($tool['route_name'] === 'tools.studio') {
+            return route('tools.studio', ['slug' => $tool['slug']]);
+        }
+
+        return Route::has($tool['route_name']) ? route($tool['route_name']) : route('home');
     }
 
     public static function seoMeta(array $meta, string $categoryLabel): array

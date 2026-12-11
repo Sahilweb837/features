@@ -406,7 +406,7 @@
                             <!-- Dropdown Tool List -->
                             <div x-show="openCat === '{{ $catKey }}'" x-transition class="mt-1 ml-4 pl-2.5 border-l border-coco-200/80 dark:border-obsidian-border space-y-0.5" style="display:none;">
                                 @foreach($catTools->take(8) as $st)
-                                    <a href="{{ $st->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $st->slug]) : route($st->route_name) }}"
+                                    <a href="{{ \App\Services\ToolCatalogService::urlForSlug($st->slug) }}"
                                        class="flex min-h-10 items-center px-2 py-1 rounded-md text-sm text-coco-600 dark:text-coco-300 hover:text-obsidian dark:hover:text-alabaster hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/50 truncate">
                                         {{ $st->name }}
                                     </a>
@@ -532,7 +532,7 @@
             <div class="max-h-72 overflow-y-auto divide-y divide-coco-100 dark:divide-obsidian-border text-sm">
                 @foreach($allActiveTools as $t)
                     <a x-show="paletteQuery === '' || '{{ strtolower($t->name . ' ' . $t->category) }}'.includes(paletteQuery.toLowerCase())"
-                       href="{{ $t->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $t->slug]) : route($t->route_name) }}"
+                       href="{{ \App\Services\ToolCatalogService::urlForSlug($t->slug) }}"
                        class="flex items-center justify-between py-2.5 px-3 rounded-lg hover:bg-coco-50 dark:hover:bg-obsidian-elevated transition">
                         <div>
                             <div class="font-medium text-obsidian dark:text-alabaster">{{ $t->name }}</div>
