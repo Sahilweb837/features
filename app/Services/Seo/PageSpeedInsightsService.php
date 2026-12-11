@@ -1,0 +1,113 @@
+<?php
+
+namespace App\Services\Seo;
+
+use Illuminate\Support\Facades\Http;
+use RuntimeException;
+
+class PageSpeedInsightsService
+{
+    private const ENDPOINT = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
+
+    public function analyze(string $url, string $strategy = 'mobile'): array
+    {
+        $query = [
+            'url=' . rawurlencode($url),
+            'strategy=' . rawurlencode($strategy),
+            'locale=en',
+        ];
+
+        foreach (['performance', 'accessibility', 'best-practices', 'seo'] as $category) {
+            $query[] = 'category=' . rawurlencode($category);
+        }
+
+        $apiKey = config('services.pagespeed.api_key');
+        if (is_string($apiKey) && $apiKey !== '') {
+            $query[] = 'key=' . rawurlencode($apiKey);
+        }
+
+        $response = Http::acceptJson()
+            ->timeout(90)
+            ->connectTimeout(10)
+            ->get(self::ENDPOINT . '?' . implode('&', $query));
+
+        if (! $response->successful()) {
+            $message = $response->json('error.message') ?: 'Google PageSpeed could not complete this test.';
+            throw new RuntimeException('PageSpeed Insights: ' . $message);
+        }
+
+        $lighthouse = $response->json('lighthouseResult');
+        if (! is_array($lighthouse) || ! isset($lighthouse['categories'])) {
+            throw new RuntimeException('PageSpeed Insights returned an incomplete report. Try again in a moment.');
+        }
+
+        $audits = $lighthouse['audits'] ?? [];
+        $categories = [];
+        foreach (['performance', 'accessibility', 'best-practices', 'seo'] as $id) {
+            $category = $lighthouse['categories'][$id] ?? null;
+            if (! is_array($category)) {
+                continue;
+            }
+            $categories[$id] = [
+                'title' => $category['title'] ?? ucfirst($id),
+                'score' => isset($category['score']) && is_numeric($category['score'])
+                    ? (int) round($category['score'] * 100)
+                    : null,
+            ];
+        }
+
+        $metrics = [];
+        foreach ([
+            'first-contentful-paint' => 'First Contentful Paint',
+            'largest-contentful-paint' => 'Largest Contentful Paint',
+            'speed-index' => 'Speed Index',
+            'total-blocking-time' => 'Total Blocking Time',
+            'cumulative-layout-shift' => 'Cumulative Layout Shift',
+            'interactive' => 'Time to Interactive',
+        ] as $id => $label) {
+            if (isset($audits[$id])) {
+                $metrics[] = [
+                    'id' => $id,
+                    'label' => $label,
+                    'value' => $audits[$id]['displayValue'] ?? 'Not available',
+                    'score' => $audits[$id]['score'] ?? null,
+                ];
+            }
+        }
+
+        $opportunities = [];
+        foreach ($audits as $audit) {
+            if (! is_array($audit)
+                || ($audit['scoreDisplayMode'] ?? '') !== 'numeric'
+                || ! isset($audit['score'])
+                || $audit['score'] >= 0.9
+                || ! in_array($audit['details']['type'] ?? '', ['opportunity', 'table'], true)) {
+                continue;
+            }
+
+            $opportunities[] = [
+                'title' => $audit['title'] ?? 'Review this audit',
+                'detail' => $audit['displayValue'] ?? strip_tags($audit['description'] ?? ''),
+                'savings' => $audit['details']['overallSavingsMs'] ?? null,
+            ];
+        }
+
+        usort($opportunities, fn (array $a, array $b): int => ($b['savings'] ?? 0) <=> ($a['savings'] ?? 0));
+
+        $screenshot = data_get($lighthouse, 'fullPageScreenshot.screenshot.data')
+            ?? data_get($audits, 'final-screenshot.details.data');
+
+        return [
+            'strategy' => $strategy,
+            'final_url' => $lighthouse['finalDisplayedUrl'] ?? $lighthouse['finalUrl'] ?? $url,
+            'fetch_time' => $lighthouse['fetchTime'] ?? null,
+            'lighthouse_version' => $lighthouse['lighthouseVersion'] ?? null,
+            'categories' => $categories,
+            'metrics' => $metrics,
+            'opportunities' => array_slice($opportunities, 0, 8),
+            'screenshot' => is_string($screenshot) && str_starts_with($screenshot, 'data:image/')
+                ? $screenshot
+                : null,
+        ];
+    }
+}

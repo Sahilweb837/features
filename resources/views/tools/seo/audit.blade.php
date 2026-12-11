@@ -7,22 +7,95 @@
     <div class="mb-8">
         <span class="font-mono text-xs uppercase tracking-widest text-coco-600 dark:text-coco-300">SEO &amp; Webmaster Studio</span>
         <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">Website SEO Audit</h1>
-        <p class="text-sm text-coco-600 dark:text-coco-300 mt-2">Inspect any public website for missing meta tags, broken heading hierarchy, missing image alt text, speed bottlenecks, and indexability issues.</p>
+        <p class="text-base text-coco-600 dark:text-coco-300 mt-2 max-w-3xl">Run an on-demand Lighthouse test with Google PageSpeed Insights, then review performance, accessibility, SEO checks, a page capture, and on-page findings.</p>
     </div>
 
     <div class="studio-card p-6 mb-8">
-        <form @submit.prevent="runAudit" class="flex flex-col sm:flex-row gap-3">
-            <input x-model="url" type="text" placeholder="https://example.com" required class="studio-input flex-1 font-mono text-sm">
+        <form @submit.prevent="runAudit" class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-end">
+            <label class="block text-sm font-semibold text-obsidian dark:text-alabaster">Website URL
+                <input x-model="url" type="url" placeholder="https://example.com" required class="studio-input mt-2 min-h-12 font-mono text-base" autocomplete="url" inputmode="url">
+            </label>
+            <label class="block text-sm font-semibold text-obsidian dark:text-alabaster">Test device
+                <select x-model="strategy" class="studio-input mt-2 min-h-12 text-base">
+                    <option value="mobile">Mobile</option>
+                    <option value="desktop">Desktop</option>
+                </select>
+            </label>
             <button type="submit" :disabled="loading" class="studio-btn-primary shrink-0">
-                <span x-show="!loading">Analyze Website</span>
-                <span x-show="loading">Auditing...</span>
+                <span x-show="!loading">Run live test</span>
+                <span x-show="loading">Testing in Lighthouse…</span>
             </button>
         </form>
+        <p class="mt-3 text-sm text-coco-500 dark:text-coco-300">Google fetches the public URL from its test environment. A run can take up to a minute.</p>
         <p x-show="error" x-text="error" class="mt-3 text-sm text-terracotta"></p>
     </div>
 
     <template x-if="report">
-        <div class="space-y-6">
+        <div class="space-y-6" id="audit-report" aria-live="polite">
+            <div class="studio-card p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                    <div>
+                        <p class="font-mono text-xs uppercase tracking-widest text-coco-500">Live Lighthouse report</p>
+                        <h2 class="mt-1 font-serif text-2xl sm:text-3xl text-obsidian dark:text-alabaster" x-text="report.pagespeed?.error ? 'Page checks completed' : 'PageSpeed results' "></h2>
+                        <p class="mt-1 text-sm text-coco-600 dark:text-coco-300 break-all" x-text="report.pagespeed?.final_url || report.url"></p>
+                    </div>
+                    <a :href="'https://pagespeed.web.dev/analysis?url=' + encodeURIComponent(report.url)" target="_blank" rel="noopener noreferrer" class="studio-btn-secondary shrink-0">Open Google PageSpeed ↗</a>
+                </div>
+                <template x-if="report.pagespeed?.error">
+                    <p class="mt-4 rounded-xl border border-amberwarm/30 bg-amberwarm/10 p-4 text-sm text-coco-800 dark:text-coco-100" x-text="report.pagespeed.error"></p>
+                </template>
+                <template x-if="report.pagespeed && !report.pagespeed.error">
+                    <div class="mt-5 space-y-5">
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                            <template x-for="(category, key) in report.pagespeed.categories" :key="key">
+                                <div class="rounded-xl bg-coco-50 dark:bg-obsidian p-4">
+                                    <p class="text-xs font-semibold text-coco-600 dark:text-coco-300" x-text="category.title"></p>
+                                    <p class="mt-1 font-mono text-3xl font-bold tabular-nums" :class="category.score >= 90 ? 'text-sage' : category.score >= 50 ? 'text-amberwarm' : 'text-terracotta'" x-text="category.score === null ? '—' : category.score"></p>
+                                    <p class="text-xs text-coco-500 dark:text-coco-300">out of 100</p>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-4">
+                            <div class="rounded-2xl border border-coco-200 dark:border-obsidian-border overflow-hidden bg-coco-50 dark:bg-obsidian min-h-48">
+                                <template x-if="report.pagespeed.screenshot">
+                                    <a :href="report.pagespeed.screenshot" target="_blank" rel="noopener noreferrer" class="block" aria-label="Open the Lighthouse page screenshot">
+                                        <img :src="report.pagespeed.screenshot" alt="Screenshot captured during the Lighthouse page test" class="w-full max-h-[34rem] object-contain object-top bg-white" loading="lazy">
+                                    </a>
+                                </template>
+                                <template x-if="!report.pagespeed.screenshot">
+                                    <div class="p-6 flex flex-col items-start justify-center min-h-48">
+                                        <p class="font-semibold text-obsidian dark:text-alabaster">Screenshot not returned</p>
+                                        <p class="mt-1 text-sm text-coco-600 dark:text-coco-300">Google did not include a page capture in this run. Open the report link to inspect the tested page.</p>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="space-y-3">
+                                <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster">Lab metrics</h3>
+                                <template x-for="metric in report.pagespeed.metrics" :key="metric.id">
+                                    <div class="rounded-xl bg-coco-50 dark:bg-obsidian px-4 py-3 flex items-center justify-between gap-3">
+                                        <span class="text-sm text-coco-700 dark:text-coco-200" x-text="metric.label"></span>
+                                        <strong class="font-mono text-sm text-obsidian dark:text-alabaster" x-text="metric.value"></strong>
+                                    </div>
+                                </template>
+                                <p class="text-xs text-coco-500 dark:text-coco-300">Lab results vary with test conditions. Field data may be unavailable for low-traffic pages.</p>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster mb-3">Top Lighthouse opportunities</h3>
+                            <template x-if="report.pagespeed.opportunities.length === 0"><p class="text-sm text-coco-600 dark:text-coco-300">No scored opportunities were returned for this run.</p></template>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <template x-for="(item, index) in report.pagespeed.opportunities" :key="item.title + index">
+                                    <div class="rounded-xl border border-coco-200 dark:border-obsidian-border p-4">
+                                        <p class="font-semibold text-obsidian dark:text-alabaster" x-text="item.title"></p>
+                                        <p class="mt-1 text-sm text-coco-600 dark:text-coco-300" x-text="item.detail"></p>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
             <!-- Score & Key Metrics -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div class="studio-card p-6 flex flex-col justify-between">
@@ -132,6 +205,7 @@
 function seoAuditStudio() {
     return {
         url: '',
+        strategy: 'mobile',
         loading: false,
         error: '',
         report: null,
@@ -146,7 +220,7 @@ function seoAuditStudio() {
                         'Accept': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                     },
-                    body: JSON.stringify({ url: this.url })
+                    body: JSON.stringify({ url: this.url, strategy: this.strategy })
                 });
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
@@ -155,7 +229,7 @@ function seoAuditStudio() {
                     this.report = data.report;
                 }
             } catch (e) {
-                this.error = 'Network error while auditing website.';
+                this.error = 'The audit request failed. Check your connection and try again.';
             } finally {
                 this.loading = false;
             }

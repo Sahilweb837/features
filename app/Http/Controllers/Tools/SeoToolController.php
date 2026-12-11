@@ -7,6 +7,7 @@ use App\Models\SeoAudit;
 use App\Services\Security\SsrfGuardService;
 use App\Services\Seo\RobotsTxtService;
 use App\Services\Seo\SeoAuditService;
+use App\Services\Seo\PageSpeedInsightsService;
 use App\Services\Seo\SitemapGeneratorService;
 use App\Services\ToolTelemetryService;
 use Illuminate\Http\JsonResponse;
@@ -31,17 +32,30 @@ class SeoToolController extends Controller
     public function runAudit(
         Request $request,
         SeoAuditService $auditService,
+        PageSpeedInsightsService $pageSpeed,
         ToolTelemetryService $telemetry
     ): JsonResponse {
         $data = $request->validate([
             'url' => ['required', 'string', 'max:2048'],
+            'strategy' => ['nullable', 'in:mobile,desktop'],
         ]);
 
         $start = microtime(true);
 
         try {
             $report = $auditService->audit($data['url']);
+            try {
+                $report['pagespeed'] = $pageSpeed->analyze($report['url'], $data['strategy'] ?? 'mobile');
+            } catch (\Throwable $pageSpeedError) {
+                $report['pagespeed'] = [
+                    'error' => $pageSpeedError->getMessage(),
+                    'strategy' => $data['strategy'] ?? 'mobile',
+                ];
+            }
             $elapsedMs = (int) round((microtime(true) - $start) * 1000);
+
+            $storedReport = $report;
+            unset($storedReport['pagespeed']['screenshot']);
 
             SeoAudit::create([
                 'user_id' => $request->user()?->id,
@@ -51,7 +65,7 @@ class SeoToolController extends Controller
                 'issues_count' => count($report['issues']),
                 'warnings_count' => count($report['warnings']),
                 'passed_count' => count($report['passed']),
-                'report_json' => $report,
+                'report_json' => $storedReport,
                 'created_at' => now(),
             ]);
 

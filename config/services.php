@@ -35,6 +35,10 @@ return [
         'api_key' => env('YOUTUBE_DATA_API_KEY'),
     ],
 
+    'pagespeed' => [
+        'api_key' => env('PAGESPEED_INSIGHTS_API_KEY'),
+    ],
+
     'instagram' => [
         'app_id' => env('META_APP_ID'),
         'app_secret' => env('META_APP_SECRET'),
