@@ -87,7 +87,10 @@ class PageSpeedInsightsService
 
             $opportunities[] = [
                 'title' => $audit['title'] ?? 'Review this audit',
-                'detail' => $audit['displayValue'] ?? strip_tags($audit['description'] ?? ''),
+                'detail' => trim(implode(' ', array_filter([
+                    $audit['displayValue'] ?? null,
+                    strip_tags($audit['description'] ?? ''),
+                ]))),
                 'savings' => $audit['details']['overallSavingsMs'] ?? null,
             ];
         }
@@ -97,6 +100,32 @@ class PageSpeedInsightsService
         $screenshot = data_get($lighthouse, 'fullPageScreenshot.screenshot.data')
             ?? data_get($audits, 'final-screenshot.details.data');
 
+        if (! is_string($screenshot)
+            || strlen($screenshot) > 3 * 1024 * 1024
+            || ! preg_match('/^data:image\/(?:jpeg|png);base64,/', $screenshot)) {
+            $screenshot = null;
+        }
+
+        $fieldMetrics = [];
+        foreach ([
+            'LARGEST_CONTENTFUL_PAINT_MS' => 'Largest Contentful Paint',
+            'CUMULATIVE_LAYOUT_SHIFT_SCORE' => 'Cumulative Layout Shift',
+            'INTERACTION_TO_NEXT_PAINT' => 'Interaction to Next Paint',
+            'FIRST_CONTENTFUL_PAINT_MS' => 'First Contentful Paint',
+            'EXPERIMENTAL_TIME_TO_FIRST_BYTE' => 'Time to First Byte',
+        ] as $id => $label) {
+            $metric = data_get($response->json(), "loadingExperience.metrics.{$id}");
+            if (is_array($metric)) {
+                $fieldMetrics[] = [
+                    'label' => $label,
+                    'value' => $id === 'CUMULATIVE_LAYOUT_SHIFT_SCORE'
+                        ? number_format(((float) ($metric['percentile'] ?? 0)) / 1000, 3)
+                        : ($metric['percentile'] ?? null),
+                    'category' => $metric['category'] ?? null,
+                ];
+            }
+        }
+
         return [
             'strategy' => $strategy,
             'final_url' => $lighthouse['finalDisplayedUrl'] ?? $lighthouse['finalUrl'] ?? $url,
@@ -104,10 +133,12 @@ class PageSpeedInsightsService
             'lighthouse_version' => $lighthouse['lighthouseVersion'] ?? null,
             'categories' => $categories,
             'metrics' => $metrics,
+            'field_data' => [
+                'category' => data_get($response->json(), 'loadingExperience.overall_category'),
+                'metrics' => $fieldMetrics,
+            ],
             'opportunities' => array_slice($opportunities, 0, 8),
-            'screenshot' => is_string($screenshot) && str_starts_with($screenshot, 'data:image/')
-                ? $screenshot
-                : null,
+            'screenshot' => $screenshot,
         ];
     }
 }

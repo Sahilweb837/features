@@ -27,6 +27,8 @@ Open `/` for the tool directory and `/login` for account access. Admin accounts 
 
 The site includes a page audit, sitemap generator, robots.txt builder, metadata studio, HTTP inspector, structured data tools, and step-by-step guides. The sitemap index is served at `/sitemap.xml`; canonical, robots, and page metadata are rendered by the shared Blade layout. Audit results are observations from a fetched page and do not predict or guarantee search rankings.
 
+The Website SEO Audit runs Google PageSpeed Insights for mobile or desktop Lighthouse results and shows category scores, lab metrics, opportunities, and the returned screenshot when available. The API can run without a key for occasional use; for a deployed site, create a restricted PageSpeed Insights API key and set `PAGESPEED_INSIGHTS_API_KEY` in the server environment. Never put the key in frontend JavaScript.
+
 Use the admin dashboard to review recorded page views, five-minute distinct sessions, top pages, referrer hosts, device categories, tool runs, and video jobs. Page analytics store the referring host rather than the full referrer URL.
 
 ## Video processing

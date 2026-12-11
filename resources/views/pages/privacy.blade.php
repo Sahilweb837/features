@@ -28,7 +28,7 @@
 
         <section>
             <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster mb-2">Browser and server processing</h2>
-            <p>Some tools run in your browser; others send an input to this application or a configured external service for processing. The app does not currently provide a tool-by-tool guarantee that submitted data stays on your device. Check the specific tool before using it with confidential information. SEO audits retrieve the URL you request from the server, and video processing may retrieve an eligible media URL or process an uploaded file.</p>
+            <p>Some tools run in your browser; others send an input to this application or a configured external service for processing. The app does not currently provide a tool-by-tool guarantee that submitted data stays on your device. Check the specific tool before using it with confidential information. SEO audits retrieve the URL you request from the server, and video processing may retrieve an eligible media URL or process an uploaded file. The live PageSpeed option sends the requested public URL to Google PageSpeed Insights for a Lighthouse run.</p>
         </section>
 
         <section>

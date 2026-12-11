@@ -80,6 +80,24 @@
                                 <p class="text-xs text-coco-500 dark:text-coco-300">Lab results vary with test conditions. Field data may be unavailable for low-traffic pages.</p>
                             </div>
                         </div>
+                        <div class="rounded-2xl border border-coco-200 dark:border-obsidian-border p-4 sm:p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster">Real-user field data</h3>
+                                <span class="rounded-full bg-coco-100 dark:bg-obsidian-elevated px-3 py-1 font-mono text-xs text-coco-700 dark:text-coco-200" x-text="report.pagespeed.field_data.category || 'No page data' "></span>
+                            </div>
+                            <template x-if="report.pagespeed.field_data.metrics.length">
+                                <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                                    <template x-for="metric in report.pagespeed.field_data.metrics" :key="metric.label">
+                                        <div class="rounded-xl bg-coco-50 dark:bg-obsidian p-3">
+                                            <p class="text-xs text-coco-600 dark:text-coco-300" x-text="metric.label"></p>
+                                            <p class="mt-1 font-mono text-lg font-semibold text-obsidian dark:text-alabaster" x-text="metric.value"></p>
+                                            <p class="text-xs text-coco-500 dark:text-coco-300" x-text="metric.category || ''"></p>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <p x-show="!report.pagespeed.field_data.metrics.length" class="mt-2 text-sm text-coco-600 dark:text-coco-300">No CrUX data is available for this page yet. The lab metrics above come from this test run.</p>
+                        </div>
                         <div>
                             <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster mb-3">Top Lighthouse opportunities</h3>
                             <template x-if="report.pagespeed.opportunities.length === 0"><p class="text-sm text-coco-600 dark:text-coco-300">No scored opportunities were returned for this run.</p></template>
