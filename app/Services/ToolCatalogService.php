@@ -309,7 +309,7 @@ class ToolCatalogService
             str_contains($meta['slug'], 'convert') =>
                 "{$name} Online Free — Fast, Lossless & Private (2026) | ToolsWallet",
             $cat === 'seo' =>
-                "{$name} Free Online — Boost Rankings & CTR (2026) | ToolsWallet",
+                "{$name} Free Online — SEO & Webmaster Check | ToolsWallet",
             $cat === 'calculator' || $cat === 'india' || $cat === 'usa' =>
                 "{$name} (2026) — Free Instant Online Calculator | ToolsWallet",
             mb_strlen($name) <= 28 =>
@@ -377,7 +377,7 @@ class ToolCatalogService
                 "Enter your webpage URL, copy, or configuration into {$name}.",
                 'Run the instant analysis or generator to inspect technical SEO signals.',
                 'Review actionable fixes for titles, meta tags, canonicals, or schema.',
-                'Copy the generated output or apply the fixes to boost Search Console indexing and CTR.',
+                'Copy the result and verify important changes in your own site and webmaster tools.',
             ],
             'calculator', 'india', 'usa', 'government', 'maths', 'health', 'student' => [
                 "Enter your input values into {$name} (amounts, rates, dates, or measurements).",
