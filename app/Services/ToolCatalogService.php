@@ -84,7 +84,7 @@ class ToolCatalogService
             self::studio('pdf-page-estimator', 'PDF & Print Page Size Estimator', 'image', 'Estimate A4, US Letter, and Legal PDF page counts and word density before exporting.', 'media_suite', 'pdf_estimator'),
 
             // ================= CSV & DATA (10) =================
-            self::dedicated('csv-viewer', 'CSV & Excel Sheet Viewer', 'data', 'Open, search, sort, and inspect CSV/TSV spreadsheets in a clean interactive table.', 'tools.data.csv', true, 60),
+            self::dedicated('csv-viewer', 'CSV & TSV File Viewer', 'data', 'Open, search, sort, and inspect CSV/TSV text files in an interactive table.', 'tools.data.csv', true, 60),
             self::studio('csv-to-json', 'CSV to JSON Converter', 'data', 'Convert comma-separated spreadsheet rows into structured JSON arrays.', 'data_suite', 'csv_json'),
             self::studio('json-to-csv', 'JSON to CSV Exporter', 'data', 'Flatten JSON object arrays into downloadable CSV spreadsheet files.', 'data_suite', 'json_csv'),
             self::studio('csv-to-markdown', 'CSV to Markdown Table', 'data', 'Convert CSV data into clean GitHub-flavored Markdown tables.', 'data_suite', 'csv_md'),
@@ -270,6 +270,33 @@ class ToolCatalogService
         $name = $meta['name'];
         $cat = $meta['category'];
         $descRaw = rtrim($meta['description'], '.');
+        if (in_array($meta['slug'], ['seo-audit', 'csv-viewer'], true)) {
+            $isAudit = $meta['slug'] === 'seo-audit';
+            return [
+                'title' => $isAudit ? 'Website SEO Audit Tool: Check On-Page Issues | ToolsWallet' : 'Free CSV and TSV Viewer: Search and Sort Rows | ToolsWallet',
+                'description' => $isAudit
+                    ? 'Review a public webpage for titles, headings, canonical URL, robots directives, links, images, and other detectable on-page SEO signals.'
+                    : 'Open a CSV or TSV text file or paste data, then search rows, sort columns, and export filtered results as CSV or JSON.',
+                'keywords' => $isAudit
+                    ? 'website seo audit, on page seo checker, technical seo audit, meta tag checker, canonical checker, webmaster audit'
+                    : 'csv viewer online, tsv viewer, csv file reader, search csv rows, sort csv data, csv to json viewer',
+                'faqs' => $isAudit ? [
+                    ['q' => 'What does this website SEO audit check?', 'a' => 'It fetches a public page and reports detectable on-page signals such as title and description tags, headings, canonical, robots directives, links, images, and performance data when available. Results depend on what the page exposes to the audit.'],
+                    ['q' => 'Does an audit score guarantee better rankings?', 'a' => 'No. The audit can help you find issues to review, but it does not predict rankings or guarantee changes in search traffic.'],
+                    ['q' => 'Does it replace Google Search Console or a paid SEO suite?', 'a' => 'No. Use Google Search Console for site-specific Google indexing and search performance data. This audit does not include a keyword-volume database, rank tracking, or a backlink index.'],
+                    ['q' => 'Can I run the audit on a phone?', 'a' => 'Yes. The page is designed to work in current mobile and desktop browsers.'],
+                ] : [
+                    ['q' => 'Which file types does the CSV viewer accept?', 'a' => 'The file picker accepts CSV, TSV, and TXT text files. It does not open native Excel XLS or XLSX workbooks.'],
+                    ['q' => 'How can I search and sort spreadsheet rows?', 'a' => 'Load or paste delimited text, type in Search Rows to filter, and select a column heading to sort its values. You can export the visible rows as CSV or JSON.'],
+                    ['q' => 'Does the viewer upload my file?', 'a' => 'This page reads the selected text file with the browser FileReader API. Review the privacy policy before entering sensitive data.'],
+                    ['q' => 'Can I use it on mobile?', 'a' => 'Yes. You can load or paste data on a mobile browser; wide tables can be scrolled horizontally.'],
+                ],
+                'steps' => $isAudit
+                    ? ['Enter a publicly accessible page URL.', 'Run the audit and review each reported signal.', 'Check the page source or webmaster tools to confirm findings.', 'Prioritize fixes based on user impact and your site context.']
+                    : ['Choose a CSV or TSV text file, or paste delimited rows.', 'Search rows or select a column heading to sort.', 'Review the displayed row and column counts.', 'Download the filtered rows as CSV or JSON.'],
+                'region' => 'global',
+            ];
+        }
         $region = match ($cat) {
             'india', 'government' => 'India',
             'usa' => 'USA',
@@ -291,7 +318,7 @@ class ToolCatalogService
                 "{$name} Online Free (2026) | ToolsWallet",
         };
 
-        $description = "✓ Free {$name} online: {$descRaw}. Instant results, zero watermarks, 100% private & no signup — built for {$region}.";
+        $description = "{$name} online: {$descRaw}. Check the tool page for supported inputs, processing details, and any limits before use.";
 
         $catKeywords = match ($cat) {
             'seo' => ['seo audit tool', 'technical seo checker', 'google search console', 'increase organic ctr', 'meta tag generator', 'schema markup'],
@@ -376,8 +403,8 @@ class ToolCatalogService
                 'a' => "{$name} uses official platform APIs (YouTube Data API v3 / Meta Graph OAuth) for authorized metadata and media, plus FFmpeg background queues for your own uploaded MP4/MP3 conversions.",
             ],
             'seo' => [
-                'q' => "How does {$name} improve Google rankings and CTR?",
-                'a' => "It helps you catch crawlability issues, structure valid metadata/JSON-LD, and craft click-worthy search snippets that perform better in Google Search.",
+                'q' => "What can {$name} help me review?",
+                'a' => "It can surface technical signals to review, but it does not predict or guarantee changes in search rankings or click-through rates.",
             ],
             'calculator', 'india', 'usa', 'government' => [
                 'q' => "How accurate are the calculations in {$name}?",
@@ -393,11 +420,11 @@ class ToolCatalogService
             $categorySpecificFaq,
             [
                 'q' => "Is {$name} completely free to use on ToolsWallet?",
-                'a' => "Yes. {$name} is 100% free with no signup required, no daily paywall, and instant output.",
+                'a' => "{$name} is available at no charge on this site. Availability and limits can depend on the tool and its required services.",
             ],
             [
                 'q' => "Does {$name} keep my files and data private?",
-                'a' => "Yes. Client-side utilities in {$categoryLabel} execute in your browser, and image tools automatically strip EXIF/GPS metadata without storing personal data.",
+                'a' => "Processing varies by tool. Review the privacy policy and the tool's on-page information before entering personal or confidential data.",
             ],
             [
                 'q' => "Can I use {$name} on mobile and desktop?",

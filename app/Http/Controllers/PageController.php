@@ -52,17 +52,15 @@ class PageController extends Controller
 
     public function sitemap(): Response
     {
-        $today = now()->toDateString();
         $sitemaps = [
-            ['loc' => route('sitemap.core'), 'lastmod' => $today],
-            ['loc' => route('sitemap.howto'), 'lastmod' => $today],
+            ['loc' => route('sitemap.core')],
+            ['loc' => route('sitemap.howto')],
         ];
 
         $totalPages = \App\Services\ProgrammaticSeoService::totalSitemapPages(500);
         for ($i = 1; $i <= $totalPages; $i++) {
             $sitemaps[] = [
                 'loc' => route('sitemap.guides', ['page' => $i]),
-                'lastmod' => $today,
             ];
         }
 
@@ -74,24 +72,26 @@ class PageController extends Controller
     public function sitemapCore(): Response
     {
         $tools = Tool::where('is_active', true)->orderBy('sort_order')->get();
-        $today = now()->toDateString();
-
         $urls = [
-            ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily', 'lastmod' => $today],
-            ['loc' => route('pages.all_tools'), 'priority' => '0.9', 'changefreq' => 'daily', 'lastmod' => $today],
-            ['loc' => route('pages.directory'), 'priority' => '0.9', 'changefreq' => 'daily', 'lastmod' => $today],
-            ['loc' => route('pages.about'), 'priority' => '0.6', 'changefreq' => 'monthly', 'lastmod' => $today],
-            ['loc' => route('pages.contact'), 'priority' => '0.6', 'changefreq' => 'monthly', 'lastmod' => $today],
-            ['loc' => route('pages.privacy'), 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => $today],
-            ['loc' => route('pages.terms'), 'priority' => '0.4', 'changefreq' => 'yearly', 'lastmod' => $today],
+            ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily'],
+            ['loc' => route('pages.all_tools'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => route('pages.directory'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => route('pages.about'), 'priority' => '0.6', 'changefreq' => 'monthly'],
+            ['loc' => route('pages.contact'), 'priority' => '0.6', 'changefreq' => 'monthly'],
+            ['loc' => route('pages.privacy'), 'priority' => '0.4', 'changefreq' => 'yearly'],
+            ['loc' => route('pages.terms'), 'priority' => '0.4', 'changefreq' => 'yearly'],
+            ['loc' => route('pages.semrush_alternative'), 'priority' => '0.8', 'changefreq' => 'monthly'],
         ];
 
+        $activeCategories = $tools->pluck('category')->unique()->all();
         foreach (\App\Services\ToolCatalogService::categories() as $catKey => $catLabel) {
+            if (! in_array($catKey, $activeCategories, true)) {
+                continue;
+            }
             $urls[] = [
                 'loc' => route('tools.category', ['category' => $catKey]),
                 'priority' => '0.85',
                 'changefreq' => 'daily',
-                'lastmod' => $today,
             ];
         }
 
@@ -104,26 +104,24 @@ class PageController extends Controller
                 'loc' => $loc,
                 'priority' => $tool->is_featured ? '0.9' : '0.8',
                 'changefreq' => 'weekly',
-                'lastmod' => $tool->updated_at?->toDateString() ?? $today,
+                'lastmod' => $tool->updated_at?->toDateString(),
             ];
         }
 
-        $xml = view('pages.sitemap-xml', compact('urls', 'today'))->render();
+        $xml = view('pages.sitemap-xml', compact('urls'))->render();
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     public function sitemapHowTo(): Response
     {
-        $today = now()->toDateString();
         $urls = array_map(fn ($guide) => [
             'loc' => route('seo.howto', ['slug' => $guide['slug']]),
             'priority' => '0.8',
             'changefreq' => 'weekly',
-            'lastmod' => $today,
         ], array_values(\App\Services\HowToGuideService::all()));
 
-        $xml = view('pages.sitemap-xml', compact('urls', 'today'))->render();
+        $xml = view('pages.sitemap-xml', compact('urls'))->render();
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
@@ -133,15 +131,13 @@ class PageController extends Controller
         $items = \App\Services\ProgrammaticSeoService::paginate($page, 500);
         abort_if(empty($items), 404);
 
-        $today = now()->toDateString();
         $urls = array_map(fn ($item) => [
             'loc' => route('seo.landing', ['slug' => $item['slug']]),
             'priority' => '0.75',
             'changefreq' => 'weekly',
-            'lastmod' => $today,
         ], $items);
 
-        $xml = view('pages.sitemap-xml', compact('urls', 'today'))->render();
+        $xml = view('pages.sitemap-xml', compact('urls'))->render();
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
@@ -154,8 +150,11 @@ class PageController extends Controller
 User-agent: GPTBot
 Disallow: /
 
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: ChatGPT-User
-Disallow: /
+Allow: /
 
 User-agent: CCBot
 Disallow: /
@@ -169,11 +168,20 @@ Disallow: /
 User-agent: ClaudeBot
 Disallow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
 User-agent: Bytespider
 Disallow: /
 
 User-agent: PerplexityBot
-Disallow: /
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
 
 User-agent: *
 Allow: /
@@ -186,6 +194,32 @@ Disallow: /tools/image/download/
 Sitemap: {$sitemapUrl}
 
 TXT;
+
+        return response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    public function llms(): Response
+    {
+        $tools = Tool::where('is_active', true)->orderBy('sort_order')->get(['name', 'slug', 'route_name']);
+        $toolLines = $tools->map(function (Tool $tool) {
+            $url = $tool->route_name === 'tools.studio'
+                ? route('tools.studio', ['slug' => $tool->slug])
+                : route($tool->route_name);
+            return '- [' . $tool->name . '](' . $url . ')';
+        })->implode("\n");
+
+        $content = "# ToolsWallet\n\n"
+            . "ToolsWallet provides browser-based calculators, developer utilities, data tools, and SEO and webmaster checks. Tool behavior and data handling vary by tool; read each page before submitting sensitive information.\n\n"
+            . "## Main pages\n\n"
+            . '- [All tools](' . route('pages.all_tools') . ")\n"
+            . '- [SEO and webmaster tools](' . route('tools.category', ['category' => 'seo']) . ")\n"
+            . '- [CSV and data tools](' . route('tools.category', ['category' => 'data']) . ")\n"
+            . '- [Website SEO audit](' . route('tools.seo.audit') . ")\n"
+            . '- [CSV and TSV viewer](' . route('tools.data.csv') . ")\n"
+            . '- [Free SEO tools overview](' . route('pages.semrush_alternative') . ")\n"
+            . '- [Privacy policy](' . route('pages.privacy') . ")\n"
+            . '- [XML sitemap](' . route('sitemap.xml') . ")\n\n"
+            . "## Active tools\n\n{$toolLines}\n";
 
         return response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }

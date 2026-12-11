@@ -28,6 +28,8 @@ Route::get('/sitemap-core.xml', [PageController::class, 'sitemapCore'])->name('s
 Route::get('/sitemap-howto.xml', [PageController::class, 'sitemapHowTo'])->name('sitemap.howto');
 Route::get('/sitemap-guides-{page}.xml', [PageController::class, 'sitemapGuides'])->whereNumber('page')->name('sitemap.guides');
 Route::get('/robots.txt', [PageController::class, 'robots'])->name('robots.txt');
+Route::get('/llms.txt', [PageController::class, 'llms'])->name('llms.txt');
+Route::view('/seo/semrush-alternative', 'pages.semrush-alternative')->name('pages.semrush_alternative');
 Route::get('/all-tools.html', [SeoLandingController::class, 'allTools'])->name('pages.all_tools');
 Route::get('/directory', [SeoLandingController::class, 'directory'])->name('pages.directory');
 Route::get('/online/{slug}', [SeoLandingController::class, 'show'])->name('seo.landing');

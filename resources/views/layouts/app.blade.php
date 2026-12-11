@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" x-data x-init="$store.theme.init()">
+<html lang="en" data-default-theme="{{ request()->routeIs('home') ? 'light' : 'dark' }}" x-data x-init="$store.theme.init()">
 <head>
     @php
         $__routeTool = \App\Services\ToolCatalogService::findByRouteName(
@@ -29,16 +29,17 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
-    <meta name="theme-color" content="#181512">
+    <meta name="theme-color" content="{{ request()->routeIs('home') ? '#FCFBF8' : '#181512' }}">
     <script>
         try {
             const savedTheme = localStorage.getItem('tw_theme');
-            const useDarkTheme = savedTheme !== 'light';
+            const useDarkTheme = savedTheme ? savedTheme === 'dark' : document.documentElement.dataset.defaultTheme === 'dark';
             document.documentElement.classList.toggle('dark', useDarkTheme);
             document.documentElement.style.colorScheme = useDarkTheme ? 'dark' : 'light';
         } catch {
-            document.documentElement.classList.add('dark');
-            document.documentElement.style.colorScheme = 'dark';
+            const useDarkTheme = document.documentElement.dataset.defaultTheme === 'dark';
+            document.documentElement.classList.toggle('dark', useDarkTheme);
+            document.documentElement.style.colorScheme = useDarkTheme ? 'dark' : 'light';
         }
     </script>
     <title>{{ $__resolvedTitle }}</title>
@@ -150,13 +151,16 @@
             100% { background-position: 200% 0; }
         }
         .tw-skeleton {
-            background: linear-gradient(90deg, #F2ECE4 25%, #FAF8F5 50%, #F2ECE4 75%);
+            background: linear-gradient(110deg, #EDE4D8 20%, #FBF7F1 42%, #E6D8C8 64%, #F5EEE5 82%);
             background-size: 200% 100%;
             animation: tw-shimmer 1.4s infinite linear;
         }
         html.dark .tw-skeleton {
-            background: linear-gradient(90deg, #181614 25%, #221E1B 50%, #181614 75%);
+            background: linear-gradient(110deg, #201C18 20%, #352B23 42%, #28211B 64%, #30271F 82%);
             background-size: 200% 100%;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .tw-skeleton { animation: none; }
         }
         .studio-card {
             background-color: rgba(255, 255, 255, 0.94);

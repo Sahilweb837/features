@@ -121,12 +121,85 @@
         </div>
     </section>
 
-    <section class="border-y border-coco-200/80 dark:border-obsidian-border bg-white/70 dark:bg-obsidian-soft/50" aria-label="Popular categories">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <span class="mr-1 text-sm font-semibold text-coco-600 dark:text-coco-300">Browse by task</span>
-            @foreach(['seo' => 'SEO & Webmaster', 'image' => 'Images & PDFs', 'calculator' => 'Calculators', 'text' => 'Text & Writing'] as $categoryKey => $categoryLabel)
-                <a href="{{ route('tools.category', ['category' => $categoryKey]) }}" class="min-h-11 inline-flex items-center rounded-full border border-coco-200 dark:border-obsidian-border px-4 text-sm font-medium text-coco-800 dark:text-coco-100 hover:border-coco-500 hover:bg-coco-50 dark:hover:bg-obsidian-elevated">{{ $categoryLabel }} <span class="ml-2 text-coco-500" aria-hidden="true">&rarr;</span></a>
-            @endforeach
+    <section class="border-y border-coco-200/80 dark:border-obsidian-border bg-[#F7F3ED] dark:bg-obsidian-soft/50" aria-labelledby="task-scenes-title">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-12 sm:py-16">
+            <div class="max-w-2xl mb-7 sm:mb-9">
+                <p class="text-sm font-semibold text-coco-700 dark:text-coco-300">A few ways to get started</p>
+                <h2 id="task-scenes-title" class="mt-2 font-serif text-3xl sm:text-4xl text-obsidian dark:text-alabaster">Tools for study, work, and the things in between.</h2>
+            </div>
+            <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                <article class="overflow-hidden rounded-2xl border border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian">
+                    <figure x-data="{ imageLoaded: false }" x-init="imageLoaded = $refs.photo.complete" class="relative aspect-[16/10] overflow-hidden bg-[#EDE4D8] dark:bg-obsidian-elevated">
+                        <div x-show="!imageLoaded" x-cloak class="tw-skeleton absolute inset-0"></div>
+                        <img x-ref="photo" @load="imageLoaded = true" @error="imageLoaded = true" src="https://images.unsplash.com/photo-1784729553968-07da5d7b7c99?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900" srcset="https://images.unsplash.com/photo-1784729553968-07da5d7b7c99?auto=format&amp;fit=crop&amp;fm=webp&amp;q=75&amp;w=480 480w, https://images.unsplash.com/photo-1784729553968-07da5d7b7c99?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900 900w" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" width="900" height="560" alt="Laptop showing digital marketing and analytics charts" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-full h-full object-cover">
+                    </figure>
+                    <div class="p-5">
+                        <a href="{{ route('tools.category', ['category' => 'seo']) }}" class="group flex items-center justify-between gap-3 text-lg font-semibold text-obsidian dark:text-alabaster">SEO &amp; digital presence <span class="text-coco-500 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span></a>
+                        <p class="mt-1 text-sm leading-6 text-coco-600 dark:text-coco-300">Audit pages, draft metadata, and prepare sitemaps.</p>
+                        <a href="https://unsplash.com/photos/a-laptop-screen-displays-data-analytics-charts-and-statistics-fDisDvdiqrQ" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center text-xs text-coco-500 underline underline-offset-2">Photo by Swello on Unsplash</a>
+                    </div>
+                </article>
+
+                <article class="overflow-hidden rounded-2xl border border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian">
+                    <figure x-data="{ imageLoaded: false }" x-init="imageLoaded = $refs.photo.complete" class="relative aspect-[16/10] overflow-hidden bg-[#EDE4D8] dark:bg-obsidian-elevated">
+                        <div x-show="!imageLoaded" x-cloak class="tw-skeleton absolute inset-0"></div>
+                        <img x-ref="photo" @load="imageLoaded = true" @error="imageLoaded = true" src="https://images.unsplash.com/photo-1778735940467-1335c201966d?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900" srcset="https://images.unsplash.com/photo-1778735940467-1335c201966d?auto=format&amp;fit=crop&amp;fm=webp&amp;q=75&amp;w=480 480w, https://images.unsplash.com/photo-1778735940467-1335c201966d?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900 900w" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" width="900" height="560" alt="Student studying with a laptop and notebook in a library" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-full h-full object-cover">
+                    </figure>
+                    <div class="p-5">
+                        <a href="{{ route('tools.category', ['category' => 'student']) }}" class="group flex items-center justify-between gap-3 text-lg font-semibold text-obsidian dark:text-alabaster">Study &amp; coursework <span class="text-coco-500 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span></a>
+                        <p class="mt-1 text-sm leading-6 text-coco-600 dark:text-coco-300">Practice typing, check calculations, and organize study work.</p>
+                        <a href="https://unsplash.com/photos/focused-student-studying-at-a-library-table-with-a-laptop-NASjMHJ9OhI" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center text-xs text-coco-500 underline underline-offset-2">Photo by Ashutosh Gupta on Unsplash</a>
+                    </div>
+                </article>
+
+                <article class="overflow-hidden rounded-2xl border border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian">
+                    <figure x-data="{ imageLoaded: false }" x-init="imageLoaded = $refs.photo.complete" class="relative aspect-[16/10] overflow-hidden bg-[#EDE4D8] dark:bg-obsidian-elevated">
+                        <div x-show="!imageLoaded" x-cloak class="tw-skeleton absolute inset-0"></div>
+                        <img x-ref="photo" @load="imageLoaded = true" @error="imageLoaded = true" src="https://images.unsplash.com/photo-1770013413878-2530e2c3d82b?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900" srcset="https://images.unsplash.com/photo-1770013413878-2530e2c3d82b?auto=format&amp;fit=crop&amp;fm=webp&amp;q=75&amp;w=480 480w, https://images.unsplash.com/photo-1770013413878-2530e2c3d82b?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900 900w" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" width="900" height="560" alt="Small business owner checking a parcel beside a laptop" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-full h-full object-cover">
+                    </figure>
+                    <div class="p-5">
+                        <a href="{{ route('tools.category', ['category' => 'documents']) }}" class="group flex items-center justify-between gap-3 text-lg font-semibold text-obsidian dark:text-alabaster">Online shop &amp; invoices <span class="text-coco-500 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span></a>
+                        <p class="mt-1 text-sm leading-6 text-coco-600 dark:text-coco-300">Prepare invoices and work with stock or order data.</p>
+                        <a href="https://unsplash.com/photos/woman-checking-package-with-phone-near-laptop-and-boxes-k63Or81F8-M" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center text-xs text-coco-500 underline underline-offset-2">Photo by Rifki Kurniawan on Unsplash</a>
+                    </div>
+                </article>
+
+                <article class="overflow-hidden rounded-2xl border border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian">
+                    <figure x-data="{ imageLoaded: false }" x-init="imageLoaded = $refs.photo.complete" class="relative aspect-[16/10] overflow-hidden bg-[#EDE4D8] dark:bg-obsidian-elevated">
+                        <div x-show="!imageLoaded" x-cloak class="tw-skeleton absolute inset-0"></div>
+                        <img x-ref="photo" @load="imageLoaded = true" @error="imageLoaded = true" src="https://images.unsplash.com/photo-1783115259399-3a5a3e0e4592?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900" srcset="https://images.unsplash.com/photo-1783115259399-3a5a3e0e4592?auto=format&amp;fit=crop&amp;fm=webp&amp;q=75&amp;w=480 480w, https://images.unsplash.com/photo-1783115259399-3a5a3e0e4592?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900 900w" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" width="900" height="560" alt="Laptop spreadsheet used for online store inventory and business data" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-full h-full object-cover">
+                    </figure>
+                    <div class="p-5">
+                        <a href="{{ route('tools.category', ['category' => 'data']) }}" class="group flex items-center justify-between gap-3 text-lg font-semibold text-obsidian dark:text-alabaster">CSV &amp; spreadsheet work <span class="text-coco-500 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span></a>
+                        <p class="mt-1 text-sm leading-6 text-coco-600 dark:text-coco-300">View tables or convert rows to JSON, Markdown, and SQL.</p>
+                        <a href="https://unsplash.com/photos/hands-typing-on-a-laptop-displaying-a-data-spreadsheet-9fZuqBYlV1w" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center text-xs text-coco-500 underline underline-offset-2">Photo by Gorilla ROI on Unsplash</a>
+                    </div>
+                </article>
+
+                <article class="overflow-hidden rounded-2xl border border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian">
+                    <figure x-data="{ imageLoaded: false }" x-init="imageLoaded = $refs.photo.complete" class="relative aspect-[16/10] overflow-hidden bg-[#EDE4D8] dark:bg-obsidian-elevated">
+                        <div x-show="!imageLoaded" x-cloak class="tw-skeleton absolute inset-0"></div>
+                        <img x-ref="photo" @load="imageLoaded = true" @error="imageLoaded = true" src="https://images.unsplash.com/photo-1762427354397-854a52e0ded7?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900" srcset="https://images.unsplash.com/photo-1762427354397-854a52e0ded7?auto=format&amp;fit=crop&amp;fm=webp&amp;q=75&amp;w=480 480w, https://images.unsplash.com/photo-1762427354397-854a52e0ded7?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900 900w" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" width="900" height="560" alt="Work desk with a calculator, charts, and planning notes" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-full h-full object-cover">
+                    </figure>
+                    <div class="p-5">
+                        <a href="{{ route('tools.category', ['category' => 'calculator']) }}" class="group flex items-center justify-between gap-3 text-lg font-semibold text-obsidian dark:text-alabaster">Calculators &amp; planning <span class="text-coco-500 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span></a>
+                        <p class="mt-1 text-sm leading-6 text-coco-600 dark:text-coco-300">Work through loan, budget, tax, and everyday number checks.</p>
+                        <a href="https://unsplash.com/photos/desk-with-calculator-charts-and-pencil-dspKrJYp644" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center text-xs text-coco-500 underline underline-offset-2">Photo by Cht Gsml on Unsplash</a>
+                    </div>
+                </article>
+
+                <article class="overflow-hidden rounded-2xl border border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian">
+                    <figure x-data="{ imageLoaded: false }" x-init="imageLoaded = $refs.photo.complete" class="relative aspect-[16/10] overflow-hidden bg-[#EDE4D8] dark:bg-obsidian-elevated">
+                        <div x-show="!imageLoaded" x-cloak class="tw-skeleton absolute inset-0"></div>
+                        <img x-ref="photo" @load="imageLoaded = true" @error="imageLoaded = true" src="https://images.unsplash.com/photo-1791197738079-d25b54cd42dc?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900" srcset="https://images.unsplash.com/photo-1791197738079-d25b54cd42dc?auto=format&amp;fit=crop&amp;fm=webp&amp;q=75&amp;w=480 480w, https://images.unsplash.com/photo-1791197738079-d25b54cd42dc?auto=format&amp;fit=crop&amp;fm=webp&amp;q=78&amp;w=900 900w" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" width="900" height="560" alt="Laptop and tablet displaying image editing software" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="relative z-10 w-full h-full object-cover">
+                    </figure>
+                    <div class="p-5">
+                        <a href="{{ route('tools.category', ['category' => 'image']) }}" class="group flex items-center justify-between gap-3 text-lg font-semibold text-obsidian dark:text-alabaster">Images &amp; PDFs <span class="text-coco-500 transition-transform group-hover:translate-x-1" aria-hidden="true">&rarr;</span></a>
+                        <p class="mt-1 text-sm leading-6 text-coco-600 dark:text-coco-300">Compress, resize, convert, and combine visual files.</p>
+                        <a href="https://unsplash.com/photos/laptop-with-photo-editing-workspace-K8LBiiWuoA8" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center text-xs text-coco-500 underline underline-offset-2">Photo by Rodrigo Rodrigues on Unsplash</a>
+                    </div>
+                </article>
+            </div>
         </div>
     </section>
 
@@ -190,12 +263,18 @@
 
     <section id="how-it-works" class="scroll-mt-24 bg-[#F2ECE4] dark:bg-obsidian-soft border-y border-coco-200/70 dark:border-obsidian-border" aria-labelledby="how-title">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20">
-            <div class="max-w-2xl"><p class="text-sm font-semibold text-coco-700 dark:text-coco-300">Simple by design</p><h2 id="how-title" class="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">From question to done.</h2><p class="mt-4 text-lg leading-7 text-coco-700 dark:text-coco-200">No long setup. Pick the job, follow the tool’s steps, and review your result before using it.</p></div>
-            <ol class="mt-9 grid md:grid-cols-3 gap-5">
-                <li class="rounded-2xl bg-white dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border p-6"><span class="font-serif text-4xl text-coco-500">01</span><h3 class="mt-4 text-xl font-semibold text-obsidian dark:text-alabaster">Choose a task</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Browse a category or search by the thing you need to finish.</p></li>
-                <li class="rounded-2xl bg-white dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border p-6"><span class="font-serif text-4xl text-coco-500">02</span><h3 class="mt-4 text-xl font-semibold text-obsidian dark:text-alabaster">Use the focused tool</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Enter the details the tool asks for and follow its on-page instructions.</p></li>
-                <li class="rounded-2xl bg-white dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border p-6"><span class="font-serif text-4xl text-coco-500">03</span><h3 class="mt-4 text-xl font-semibold text-obsidian dark:text-alabaster">Review your result</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Check the output and any limits before you download or apply it.</p></li>
+            <div class="max-w-2xl"><p class="text-sm font-semibold text-coco-700 dark:text-coco-300">A clear path through each tool</p><h2 id="how-title" class="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">Find it. Try it. Check it.</h2><p class="mt-4 text-lg leading-7 text-coco-700 dark:text-coco-200">Each tool page explains its job, the information it needs, and what you can do with the result.</p></div>
+            <ol class="mt-9 grid sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+                <li class="border-t-2 border-coco-400 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">FIND</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Start with the task</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Search by a goal like “check a website” or browse categories.</p></li>
+                <li class="border-t-2 border-coco-300 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">ENTER</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Add the needed details</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Paste text or a public URL, enter figures, or choose a file when requested.</p></li>
+                <li class="border-t-2 border-coco-500 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">RUN</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Let the tool process it</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Some jobs run in your browser; others need server or external service processing.</p></li>
+                <li class="border-t-2 border-[#4A3525] dark:border-coco-300 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">REVIEW</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Choose what to do next</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Check the output and tool limits before copying, downloading, or applying it.</p></li>
             </ol>
+            <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-coco-800 dark:text-coco-200">
+                <a href="{{ route('tools.seo.audit') }}" class="min-h-11 inline-flex items-center underline underline-offset-4">Try a live page audit</a>
+                <a href="{{ route('tools.studio', ['slug' => 'sql-create-table']) }}" class="min-h-11 inline-flex items-center underline underline-offset-4">Build a SQL table</a>
+                <a href="{{ route('tools.calc.emi') }}" class="min-h-11 inline-flex items-center underline underline-offset-4">Calculate a loan payment</a>
+            </div>
         </div>
     </section>
 

@@ -1,6 +1,6 @@
 {
   "node_modules/canvg/lib/index.es.js": {
-    "file": "assets/index.es-BL9v2N8J.js",
+    "file": "assets/index.es-B4Tw172s.js",
     "name": "index.es",
     "src": "node_modules/canvg/lib/index.es.js",
     "isDynamicEntry": true,
@@ -21,12 +21,12 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-DWjEue8B.css",
+    "file": "assets/app-eVpLi24y.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-B_RZm9ID.js",
+    "file": "assets/app-t415aT60.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

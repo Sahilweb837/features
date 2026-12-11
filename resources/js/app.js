@@ -11,9 +11,10 @@ document.addEventListener('alpine:init', () => {
     Alpine.store('theme', {
         dark: (() => {
             try {
-                return localStorage.getItem('tw_theme') !== 'light';
+                const savedTheme = localStorage.getItem('tw_theme');
+                return savedTheme ? savedTheme === 'dark' : document.documentElement.dataset.defaultTheme === 'dark';
             } catch {
-                return true;
+                return document.documentElement.dataset.defaultTheme === 'dark';
             }
         })(),
         init() {
@@ -31,6 +32,8 @@ document.addEventListener('alpine:init', () => {
         apply() {
             document.documentElement.classList.toggle('dark', this.dark);
             document.documentElement.style.colorScheme = this.dark ? 'dark' : 'light';
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            if (themeColor) themeColor.content = this.dark ? '#181512' : '#FCFBF8';
         },
     });
 });

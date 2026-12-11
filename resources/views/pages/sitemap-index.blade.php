@@ -3,7 +3,7 @@
 @foreach($sitemaps as $sm)
     <sitemap>
         <loc>{{ $sm['loc'] }}</loc>
-        <lastmod>{{ $sm['lastmod'] }}</lastmod>
+        @if(!empty($sm['lastmod']))<lastmod>{{ $sm['lastmod'] }}</lastmod>@endif
     </sitemap>
 @endforeach
 </sitemapindex>

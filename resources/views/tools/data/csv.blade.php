@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'CSV & Excel Sheet Viewer — ToolsWallet')
+@section('title', 'CSV & TSV File Viewer — ToolsWallet')
 @section('breadcrumb', 'CSV & Data › Sheet Viewer')
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-8 py-10" x-data="csvViewerStudio()">
     <div class="mb-8">
         <span class="font-mono text-[11px] uppercase tracking-widest text-coco-500">CSV &amp; Data Studio</span>
-        <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">CSV &amp; Excel Sheet Viewer</h1>
-        <p class="text-sm text-coco-600 dark:text-coco-300 mt-2">Upload a <code class="font-mono">.csv</code> or <code class="font-mono">.tsv</code> file (or paste spreadsheet data) to search, sort columns, and export JSON or Markdown.</p>
+        <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">CSV &amp; TSV File Viewer</h1>
+        <p class="text-sm text-coco-600 dark:text-coco-300 mt-2">Open a <code class="font-mono">.csv</code> or <code class="font-mono">.tsv</code> text file, or paste rows to search, sort, and export filtered data as CSV or JSON. Native Excel workbooks are not supported.</p>
     </div>
 
     <div class="studio-card p-6 mb-6 space-y-4">
