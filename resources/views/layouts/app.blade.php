@@ -29,7 +29,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
-    <meta name="theme-color" content="{{ request()->routeIs('home') ? '#FCFBF8' : '#181512' }}">
+    <meta name="theme-color" content="{{ request()->routeIs('home') ? '#F5E9D8' : '#241A14' }}">
     <script>
         try {
             const savedTheme = localStorage.getItem('tw_theme');
@@ -151,12 +151,12 @@
             100% { background-position: 200% 0; }
         }
         .tw-skeleton {
-            background: linear-gradient(110deg, #EDE4D8 20%, #FBF7F1 42%, #E6D8C8 64%, #F5EEE5 82%);
+            background: linear-gradient(110deg, #E9D7C1 20%, #FCF7EF 42%, #F5E9D8 64%, #EEDCC6 82%);
             background-size: 200% 100%;
             animation: tw-shimmer 1.4s infinite linear;
         }
         html.dark .tw-skeleton {
-            background: linear-gradient(110deg, #201C18 20%, #352B23 42%, #28211B 64%, #30271F 82%);
+            background: linear-gradient(110deg, #241A14 20%, #3E2C23 42%, #30231C 64%, #594236 82%);
             background-size: 200% 100%;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -164,25 +164,25 @@
         }
         .studio-card {
             background-color: rgba(255, 255, 255, 0.94);
-            box-shadow: 0 1px 12px -4px rgba(74, 53, 37, 0.08);
+            box-shadow: 0 1px 12px -4px rgba(62, 44, 35, 0.08);
         }
         html.dark .studio-card {
             background-color: rgba(24, 22, 20, 0.94);
             box-shadow: none;
         }
         .studio-btn-primary {
-            background-color: #4A3525;
+            background-color: #217EAA;
             color: #FFFFFF;
         }
         .studio-btn-primary:hover {
-            background-color: #573D2B;
+            background-color: #2FA4D7;
         }
         html.dark .studio-btn-primary {
-            background-color: #C8A98E;
-            color: #0E0D0C;
+            background-color: #A9DDF1;
+            color: #241A14;
         }
         html.dark .studio-btn-primary:hover {
-            background-color: #DBCBB9;
+            background-color: #2FA4D7;
         }
     </style>
 
@@ -242,11 +242,11 @@
     @endphp
 
     @if(request()->routeIs('home'))
-        <div class="w-full min-h-screen flex flex-col bg-[#FCFBF8] dark:bg-obsidian">
-            <header class="sticky top-0 z-40 border-b border-coco-200/80 dark:border-obsidian-border bg-[#FCFBF8]/95 dark:bg-obsidian/95 backdrop-blur-sm">
+        <div class="w-full min-h-screen flex flex-col bg-alabaster dark:bg-obsidian">
+            <header class="sticky top-0 z-40 border-b border-coco-200/80 dark:border-obsidian-border bg-alabaster/95 dark:bg-obsidian/95 backdrop-blur-sm">
                 <div class="max-w-7xl mx-auto min-h-16 px-4 sm:px-6 xl:px-10 flex items-center justify-between gap-4">
                     <a href="{{ route('home') }}" class="inline-flex items-center gap-3 shrink-0" aria-label="ToolsWallet home">
-                        <span class="w-10 h-10 rounded-xl bg-[#4A3525] text-white flex items-center justify-center">
+                        <span class="w-10 h-10 rounded-xl bg-brandblue-dark text-white flex items-center justify-center">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
                         </span>
                         <span class="font-serif text-2xl font-semibold tracking-tight text-obsidian dark:text-alabaster">ToolsWallet</span>
@@ -342,7 +342,7 @@
             <!-- Brand Header -->
             <div class="h-14 px-5 flex items-center justify-between shrink-0 border-b border-coco-200/50 dark:border-obsidian-border">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <span class="w-8 h-8 rounded-lg bg-[#181512] dark:bg-coco-300 text-alabaster-pure dark:text-obsidian flex items-center justify-center shadow-xs">
+                    <span class="w-8 h-8 rounded-lg bg-brandblue-dark dark:bg-brandblue-light text-alabaster-pure dark:text-obsidian flex items-center justify-center shadow-xs">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <rect x="3" y="3" width="7" height="7" rx="1.5"/>
                             <rect x="14" y="3" width="7" height="7" rx="1.5"/>
@@ -459,7 +459,7 @@
     <!-- Main Workspace Column -->
     <div class="relative z-10 flex-1 min-w-0 flex flex-col">
         <!-- Top Breadcrumb Header -->
-        <header class="sticky top-0 z-30 h-14 border-b border-coco-200/70 dark:border-obsidian-border bg-[#FCFBF8]/90 dark:bg-obsidian/90 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
+        <header class="sticky top-0 z-30 h-14 border-b border-coco-200/70 dark:border-obsidian-border bg-alabaster/90 dark:bg-obsidian/90 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 text-xs text-coco-500 dark:text-coco-300">
                 <button @click="toggleSidebar()" type="button" aria-label="Toggle navigation" aria-controls="workspace-sidebar" :aria-expanded="mobileNav || sidebarOpen" class="min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-coco-200/80 dark:border-obsidian-border text-obsidian dark:text-alabaster hover:bg-coco-50 dark:hover:bg-obsidian-soft transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
@@ -480,7 +480,7 @@
                 @endguest
 
                 <button @click="$store.theme.toggle()" type="button" aria-label="Toggle dark/light theme"
-                        class="min-h-11 min-w-11 rounded-lg bg-[#181512] dark:bg-coco-300 text-alabaster-pure dark:text-obsidian flex items-center justify-center hover:bg-coco-800 dark:hover:bg-coco-200 transition">
+                        class="min-h-11 min-w-11 rounded-lg bg-brandblue-dark dark:bg-brandblue-light text-alabaster-pure dark:text-obsidian flex items-center justify-center hover:bg-brandblue dark:hover:bg-brandblue transition">
                     <svg x-show="!$store.theme.dark" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     <svg x-show="$store.theme.dark" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
                 </button>
