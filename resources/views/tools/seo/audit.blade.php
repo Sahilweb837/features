@@ -218,6 +218,15 @@
     </template>
 </div>
 
+<section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10" aria-labelledby="audit-faq-title">
+    <h2 id="audit-faq-title" class="font-serif text-3xl text-obsidian dark:text-alabaster mb-5">Website SEO audit questions</h2>
+    <div class="space-y-3">
+        <details class="studio-card rounded-xl p-5"><summary class="font-semibold cursor-pointer">What does this website SEO audit check?</summary><p class="mt-3 text-sm text-coco-700 dark:text-coco-300">It checks a public page for detectable title and description tags, headings, canonical, robots directives, links, images, and performance data when available. Results depend on what the page exposes to the audit.</p></details>
+        <details class="studio-card rounded-xl p-5"><summary class="font-semibold cursor-pointer">Does an audit score guarantee better rankings?</summary><p class="mt-3 text-sm text-coco-700 dark:text-coco-300">No. The report helps identify issues to review; it does not predict rankings or guarantee search traffic.</p></details>
+        <details class="studio-card rounded-xl p-5"><summary class="font-semibold cursor-pointer">Does it replace Google Search Console or a paid SEO suite?</summary><p class="mt-3 text-sm text-coco-700 dark:text-coco-300">No. Use Google Search Console for site-specific indexing and search performance data. This audit does not include keyword-volume data, rank tracking, or a backlink index.</p></details>
+    </div>
+</section>
+
 @push('scripts')
 <script>
 function seoAuditStudio() {

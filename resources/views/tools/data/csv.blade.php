@@ -61,6 +61,15 @@
     </div>
 </div>
 
+<section id="faq" class="max-w-6xl mx-auto px-4 sm:px-8 pb-10" aria-labelledby="csv-faq-title">
+    <h2 id="csv-faq-title" class="font-serif text-3xl text-obsidian dark:text-alabaster mb-5">CSV and TSV viewer questions</h2>
+    <div class="space-y-3">
+        <details class="studio-card rounded-xl p-5"><summary class="font-semibold cursor-pointer">Which file types does the viewer accept?</summary><p class="mt-3 text-sm text-coco-700 dark:text-coco-300">The file picker accepts CSV, TSV, and TXT text files. It does not open native Excel XLS or XLSX workbooks.</p></details>
+        <details class="studio-card rounded-xl p-5"><summary class="font-semibold cursor-pointer">How do I search and sort rows?</summary><p class="mt-3 text-sm text-coco-700 dark:text-coco-300">Load or paste delimited text, type in Search Rows to filter, and select a column heading to sort. Export the displayed rows as CSV or JSON.</p></details>
+        <details class="studio-card rounded-xl p-5"><summary class="font-semibold cursor-pointer">Does the viewer upload my file?</summary><p class="mt-3 text-sm text-coco-700 dark:text-coco-300">The selected text file is read with the browser FileReader API on this page. Review the privacy policy before entering sensitive data.</p></details>
+    </div>
+</section>
+
 @push('scripts')
 <script>
 function csvViewerStudio() {
