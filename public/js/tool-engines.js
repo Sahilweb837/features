@@ -16,6 +16,8 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
         params: {},
         timerRef: null,
         timerSec: 1500,
+        timerRunning: false,
+        completedSessions: 0,
 
         init() {
             this.seedDefaults();
@@ -258,6 +260,8 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     { key: 'fg', label: 'Text color', type: 'color' },
                     { key: 'bg', label: 'Background color', type: 'color' },
                 ],
+                pomodoro: [{ key: 'minutes', label: 'Focus length (minutes)', type: 'number' }],
+                countdown: [{ key: 'minutes', label: 'Countdown length (minutes)', type: 'number' }],
                 regex: [{ key: 'pattern', label: 'Regex Pattern', type: 'text' }, { key: 'flags', label: 'Flags', type: 'text' }],
                 cron: [{ key: 'expr', label: 'Cron (5 fields)', type: 'text' }],
                 uuid: [{ key: 'count', label: 'Quantity', type: 'number' }],
@@ -779,7 +783,8 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     const val = Function('"use strict";return (' + safe + ')')();
                     this.output = `Result: ${val}`;
                 } else if (m === 'pomodoro' || m === 'countdown' || m === 'stopwatch') {
-                    this.output = `Ready (${m}). Click Run/Refresh to generate a session timestamp: ${new Date().toLocaleTimeString()}`;
+                    if (!this.timerRunning) this.resetTimer();
+                    this.statusText = m === 'pomodoro' ? 'Focus timer ready' : (m === 'countdown' ? 'Countdown ready' : 'Stopwatch ready');
                 } else if (m === 'random') {
                     const lines = this.input.split(/\r?\n/).filter(Boolean);
                     const pick = lines.length ? lines[Math.floor(Math.random() * lines.length)] : '';
@@ -1092,6 +1097,43 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
 
         esc(s) {
             return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        },
+        formatTimer() {
+            const minutes = Math.floor(this.timerSec / 60).toString().padStart(2, '0');
+            const seconds = (this.timerSec % 60).toString().padStart(2, '0');
+            return `${minutes}:${seconds}`;
+        },
+        resetTimer() {
+            if (this.timerRef) clearInterval(this.timerRef);
+            this.timerRef = null;
+            this.timerRunning = false;
+            this.timerSec = this.mode === 'stopwatch' ? 0 : Math.max(1, Number(this.params.minutes) || (this.mode === 'pomodoro' ? 25 : 5)) * 60;
+        },
+        startTimer() {
+            if (this.timerRunning) return;
+            if (this.mode !== 'stopwatch' && this.timerSec <= 0) this.resetTimer();
+            this.timerRunning = true;
+            this.timerRef = setInterval(() => {
+                if (this.mode === 'stopwatch') {
+                    this.timerSec += 1;
+                    return;
+                }
+                if (this.timerSec > 0) {
+                    this.timerSec -= 1;
+                    return;
+                }
+                clearInterval(this.timerRef);
+                this.timerRef = null;
+                this.timerRunning = false;
+                if (this.mode === 'pomodoro') this.completedSessions += 1;
+                this.statusText = this.mode === 'pomodoro' ? 'Focus session complete' : 'Countdown complete';
+            }, 1000);
+        },
+        pauseTimer() {
+            if (this.timerRef) clearInterval(this.timerRef);
+            this.timerRef = null;
+            this.timerRunning = false;
+            this.statusText = 'Timer paused';
         },
         copyOutput() {
             navigator.clipboard.writeText(this.output);

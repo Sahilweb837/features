@@ -110,9 +110,24 @@
             </div>
         </template>
 
+        <section x-show="['pomodoro', 'countdown', 'stopwatch'].includes(mode)" x-cloak aria-label="Timer controls" class="rounded-2xl border border-coco-200 dark:border-obsidian-border bg-coco-50 dark:bg-obsidian p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-wider text-coco-500" x-text="mode === 'pomodoro' ? 'Focus session' : (mode === 'countdown' ? 'Countdown' : 'Stopwatch')"></p>
+                    <p class="mt-2 font-mono text-5xl sm:text-6xl font-semibold tabular-nums text-obsidian dark:text-alabaster" role="timer" aria-live="off" x-text="formatTimer()"></p>
+                    <p class="mt-2 text-sm text-coco-600 dark:text-coco-300" x-show="mode === 'pomodoro'" x-text="completedSessions + ' completed focus sessions'"></p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" x-show="!timerRunning" @click="startTimer()" class="studio-btn-primary">Start</button>
+                    <button type="button" x-show="timerRunning" @click="pauseTimer()" class="studio-btn-secondary">Pause</button>
+                    <button type="button" @click="resetTimer()" class="studio-btn-secondary">Reset</button>
+                </div>
+            </div>
+        </section>
+
         <!-- Action Bar -->
         <div class="flex flex-wrap items-center gap-2.5">
-            <button type="button" @click="run(true)" class="studio-btn-primary text-xs">Run / Refresh</button>
+            <button type="button" x-show="!['pomodoro', 'countdown', 'stopwatch'].includes(mode)" @click="run(true)" class="studio-btn-primary text-xs">Run / Refresh</button>
             <button type="button" x-show="output !== ''" @click="copyOutput()" class="studio-btn-secondary text-xs" x-text="copied ? 'Copied!' : 'Copy Output'"></button>
             <button type="button" x-show="downloadUrl !== '' || output !== ''" @click="downloadResult()" class="studio-btn-secondary text-xs">Download</button>
             <span x-show="statusText" x-text="statusText" class="ml-auto font-mono text-xs text-coco-500"></span>
