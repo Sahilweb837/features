@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\SystemSetting;
 use App\Models\Tool;
 use App\Models\ToolUsageLog;
+use App\Services\ToolCatalogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -17,19 +19,45 @@ class HomeController extends Controller
         $totalRuns = 0;
         $tagline = 'Precision digital utilities crafted in Black, White & Coco.';
 
-        if (Schema::hasTable('tools')) {
-            $tools = Tool::query()
-                ->when(! $request->user()?->isAdmin(), fn ($q) => $q->where('is_active', true))
-                ->orderBy('sort_order')
-                ->get();
+        try {
+            if (Schema::hasTable('tools')) {
+                $tools = Tool::query()
+                    ->when(! $request->user()?->isAdmin(), fn ($q) => $q->where('is_active', true))
+                    ->orderBy('sort_order')
+                    ->get();
+            }
+
+            if (Schema::hasTable('tool_usage_logs')) {
+                $totalRuns = ToolUsageLog::count();
+            }
+        } catch (\Throwable $error) {
+            Log::error('Homepage catalog lookup failed; rendering the static tool catalog.', [
+                'exception' => $error::class,
+                'message' => $error->getMessage(),
+            ]);
+            $tools = collect(ToolCatalogService::all())
+                ->values()
+                ->map(fn (array $item, int $index) => new Tool([
+                    'slug' => $item['slug'],
+                    'name' => $item['name'],
+                    'category' => $item['category'],
+                    'description' => $item['description'],
+                    'route_name' => $item['route_name'],
+                    'is_active' => true,
+                    'is_featured' => $item['is_featured'],
+                    'usage_count' => 0,
+                    'sort_order' => $index + 1,
+                ]));
         }
 
-        if (Schema::hasTable('tool_usage_logs')) {
-            $totalRuns = ToolUsageLog::count();
-        }
-
-        if (Schema::hasTable('system_settings')) {
-            $tagline = SystemSetting::getValue('site_tagline', $tagline);
+        try {
+            if (Schema::hasTable('system_settings')) {
+                $tagline = SystemSetting::getValue('site_tagline', $tagline);
+            }
+        } catch (\Throwable $error) {
+            Log::warning('Homepage is using its default tagline because settings are unavailable.', [
+                'exception' => $error::class,
+            ]);
         }
 
         $grouped = $tools->groupBy('category');

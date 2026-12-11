@@ -219,9 +219,26 @@
       @keydown.window.escape="paletteOpen = false; mobileNav = false; landingMenuOpen = false">
 
     @php
-        $allActiveTools = \Illuminate\Support\Facades\Schema::hasTable('tools')
-            ? \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get()
-            : collect();
+        $allActiveTools = collect(\App\Services\ToolCatalogService::all())
+            ->values()
+            ->map(fn ($item, $index) => new \App\Models\Tool([
+                'slug' => $item['slug'],
+                'name' => $item['name'],
+                'category' => $item['category'],
+                'description' => $item['description'],
+                'route_name' => $item['route_name'],
+                'is_active' => true,
+                'is_featured' => $item['is_featured'],
+                'usage_count' => 0,
+                'sort_order' => $index + 1,
+            ]));
+        try {
+            if (\Illuminate\Support\Facades\Schema::hasTable('tools')) {
+                $allActiveTools = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get();
+            }
+        } catch (\Throwable $error) {
+            report($error);
+        }
     @endphp
 
     @if(request()->routeIs('home'))
