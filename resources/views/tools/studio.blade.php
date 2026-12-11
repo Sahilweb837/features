@@ -74,8 +74,11 @@
         <!-- Dynamic Parameters / Controls -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4" x-show="controls().length > 0">
             <template x-for="ctrl in controls()" :key="ctrl.key">
-                <div>
+                <div :class="ctrl.type === 'textarea' ? 'md:col-span-3' : ''">
                     <label class="block text-xs font-mono uppercase text-coco-500 mb-1.5" x-text="ctrl.label"></label>
+                    <template x-if="ctrl.type === 'textarea'">
+                        <textarea x-model="params[ctrl.key]" @input="run()" rows="5" :placeholder="ctrl.placeholder || ''" class="studio-input text-sm font-mono leading-relaxed"></textarea>
+                    </template>
                     <template x-if="ctrl.type === 'select'">
                         <select x-model="params[ctrl.key]" @change="run()" class="studio-input text-xs font-mono">
                             <template x-for="opt in ctrl.options" :key="opt">
@@ -83,12 +86,13 @@
                             </template>
                         </select>
                     </template>
-                    <template x-if="ctrl.type !== 'select'">
+                    <template x-if="ctrl.type !== 'select' && ctrl.type !== 'textarea'">
                         <input x-model="params[ctrl.key]" @input="run()" :type="ctrl.type" :placeholder="ctrl.placeholder || ''" class="studio-input text-xs font-mono">
                     </template>
                 </div>
             </template>
         </div>
+        <p x-show="mode === 'sql_create'" class="text-sm text-coco-600 dark:text-coco-300">One column per line. Supported types include INT, BIGINT, VARCHAR(n), DECIMAL(p,s), TEXT, BOOLEAN, DATE, TIMESTAMP, JSON, and UUID. This creates SQL text only; it does not connect to a database.</p>
 
         <!-- Primary Input / Secondary Input (for diff, find/replace, hmac, contrast, etc.) -->
         <template x-if="needsTextInput()">

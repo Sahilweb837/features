@@ -121,6 +121,7 @@ class PageSpeedInsightsService
                     'value' => $id === 'CUMULATIVE_LAYOUT_SHIFT_SCORE'
                         ? number_format(((float) ($metric['percentile'] ?? 0)) / 1000, 3)
                         : ($metric['percentile'] ?? null),
+                    'unit' => $id === 'CUMULATIVE_LAYOUT_SHIFT_SCORE' ? '' : 'ms',
                     'category' => $metric['category'] ?? null,
                 ];
             }

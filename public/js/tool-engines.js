@@ -40,6 +40,11 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 svg_clean: {},
 
                 csv_sql: { table: 'users' },
+                sql_create: {
+                    table: 'products',
+                    dialect: 'mysql',
+                    columns: 'id BIGINT PRIMARY KEY\nname VARCHAR(120) NOT NULL\nprice DECIMAL(10,2) NOT NULL DEFAULT 0\ncreated_at TIMESTAMP NULL',
+                },
                 regex: { pattern: '\\b[A-Z][a-z]+\\b', flags: 'g' },
                 cron: { expr: '*/15 * * * *' },
                 uuid: { count: 10 },
@@ -199,7 +204,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 'gstin', 'aadhaar', 'ifsc', 'og_tags', 'local_schema', 'redirect_301', 'webp_convert',
                 'exif_strip', 'watermark', 'rotate_flip', 'passport_photo', 'ssy', 'epf', 'nps',
                 'in_tax', 'hra_calc', 'gratuity', 'upi_qr', 'pincode', 'us_sales_tax', 'us_salary',
-                'us_mortgage', 'us_401k', 'us_1099', 'us_zip'].includes(this.mode);
+                'us_mortgage', 'us_401k', 'us_1099', 'us_zip', 'sql_create'].includes(this.mode);
         },
         needsSecondInput() { return ['diff', 'checksum'].includes(this.mode); },
         inputLabel() { return this.mode === 'checksum' ? 'Hash A' : (this.mode === 'diff' ? 'Original Text' : 'Input'); },
@@ -229,6 +234,11 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 resizer: [{ key: 'width', label: 'Width (px)', type: 'number' }, { key: 'height', label: 'Height (px)', type: 'number' }],
                 filter: [{ key: 'effect', label: 'Filter', type: 'select', options: ['grayscale', 'sepia', 'invert', 'contrast'] }],
                 csv_sql: [{ key: 'table', label: 'Table Name', type: 'text' }],
+                sql_create: [
+                    { key: 'table', label: 'Table name', type: 'text', placeholder: 'products' },
+                    { key: 'dialect', label: 'SQL dialect', type: 'select', options: ['mysql', 'postgresql', 'sqlite'] },
+                    { key: 'columns', label: 'Columns (one per line)', type: 'textarea', placeholder: 'id BIGINT PRIMARY KEY\nname VARCHAR(120) NOT NULL' },
+                ],
                 regex: [{ key: 'pattern', label: 'Regex Pattern', type: 'text' }, { key: 'flags', label: 'Flags', type: 'text' }],
                 cron: [{ key: 'expr', label: 'Cron (5 fields)', type: 'text' }],
                 uuid: [{ key: 'count', label: 'Quantity', type: 'number' }],
@@ -516,6 +526,27 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     this.output = `UTC:   ${d.toUTCString()}\nISO:   ${d.toISOString()}\nLocal: ${d.toLocaleString()}`;
                 } else if (m === 'sql_format') {
                     this.output = this.input.replace(/\b(SELECT|FROM|WHERE|JOIN|LEFT JOIN|ORDER BY|GROUP BY|LIMIT)\b/gi, '\n$1').trim();
+                } else if (m === 'sql_create') {
+                    const table = (p.table || '').trim();
+                    const identifier = /^[A-Za-z_][A-Za-z0-9_]*$/;
+                    const type = '(?:BIGINT|INTEGER|INT|SMALLINT|VARCHAR\\(\\d+\\)|CHAR\\(\\d+\\)|TEXT|BOOLEAN|DATE|TIMESTAMP|DECIMAL\\(\\d+,\\s*\\d+\\)|NUMERIC\\(\\d+,\\s*\\d+\\)|JSON|UUID)';
+                    const constraint = "(?:NOT NULL|NULL|UNIQUE|PRIMARY KEY|DEFAULT (?:'[^'\\n]*'|-?\\d+(?:\\.\\d+)?|TRUE|FALSE|NULL))";
+                    const columnPattern = new RegExp('^([A-Za-z_][A-Za-z0-9_]*)\\s+' + type + '(?:\\s+' + constraint + ')*$', 'i');
+                    const columns = (p.columns || '').split(/\r?\n/).map(line => line.trim().replace(/,$/, '')).filter(Boolean);
+                    if (!identifier.test(table)) throw new Error('Use a simple table name with letters, numbers, and underscores.');
+                    if (!columns.length) throw new Error('Add at least one column definition.');
+                    if (columns.length > 40) throw new Error('Use no more than 40 columns per table.');
+                    const seenColumns = new Set();
+                    const quote = p.dialect === 'mysql' ? '`' : '"';
+                    const safeColumns = columns.map(line => {
+                        const match = line.match(columnPattern);
+                        if (!match) throw new Error('Use a supported type and simple constraints for each column.');
+                        const name = match[1];
+                        if (seenColumns.has(name.toLowerCase())) throw new Error('Column names must be unique.');
+                        seenColumns.add(name.toLowerCase());
+                        return quote + name + quote + line.slice(name.length);
+                    });
+                    this.output = `CREATE TABLE ${quote}${table}${quote} (\n  ${safeColumns.join(',\n  ')}\n);`;
                 } else if (m === 'css_minify') {
                     this.output = this.input.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/\s*([{}:;,])\s*/g, '$1').trim();
                 } else if (m === 'js_minify') {

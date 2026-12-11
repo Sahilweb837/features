@@ -107,6 +107,7 @@ class ToolCatalogService
             self::studio('uuid-generator', 'UUID v4 Batch Generator', 'developer', 'Generate cryptographically random RFC 4122 UUID v4 identifiers in bulk.', 'dev_suite', 'uuid'),
             self::studio('epoch-converter', 'Unix Timestamp Converter', 'developer', 'Convert Unix epoch seconds/milliseconds to ISO 8601 and local dates.', 'dev_suite', 'epoch'),
             self::studio('sql-formatter', 'SQL Query Formatter', 'developer', 'Format raw SQL SELECT, JOIN, WHERE, and GROUP BY queries for readability.', 'dev_suite', 'sql_format'),
+            self::studio('sql-create-table', 'SQL CREATE TABLE Builder', 'developer', 'Generate validated CREATE TABLE statements for MySQL, PostgreSQL, or SQLite from readable column definitions.', 'dev_suite', 'sql_create'),
             self::studio('css-minifier', 'CSS Minifier & Cleaner', 'developer', 'Remove comments and whitespace from stylesheets to reduce bundle size.', 'dev_suite', 'css_minify'),
             self::studio('js-minifier', 'JS Comment & Space Stripper', 'developer', 'Compact simple JavaScript snippets by stripping comments and extra whitespace.', 'dev_suite', 'js_minify'),
             self::studio('html-minifier', 'HTML Minifier', 'developer', 'Collapse redundant whitespace and comments from HTML templates.', 'dev_suite', 'html_minify'),

@@ -90,7 +90,7 @@
                                     <template x-for="metric in report.pagespeed.field_data.metrics" :key="metric.label">
                                         <div class="rounded-xl bg-coco-50 dark:bg-obsidian p-3">
                                             <p class="text-xs text-coco-600 dark:text-coco-300" x-text="metric.label"></p>
-                                            <p class="mt-1 font-mono text-lg font-semibold text-obsidian dark:text-alabaster" x-text="metric.value"></p>
+                                            <p class="mt-1 font-mono text-lg font-semibold text-obsidian dark:text-alabaster" x-text="metric.value + (metric.unit ? ' ' + metric.unit : '')"></p>
                                             <p class="text-xs text-coco-500 dark:text-coco-300" x-text="metric.category || ''"></p>
                                         </div>
                                     </template>

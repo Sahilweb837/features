@@ -30,6 +30,17 @@
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
     <meta name="theme-color" content="#181512">
+    <script>
+        try {
+            const savedTheme = localStorage.getItem('tw_theme');
+            const useDarkTheme = savedTheme !== 'light';
+            document.documentElement.classList.toggle('dark', useDarkTheme);
+            document.documentElement.style.colorScheme = useDarkTheme ? 'dark' : 'light';
+        } catch {
+            document.documentElement.classList.add('dark');
+            document.documentElement.style.colorScheme = 'dark';
+        }
+    </script>
     <title>{{ $__resolvedTitle }}</title>
     <meta name="description" content="@yield('meta_description', $__defaultDesc)">
     <meta name="keywords" content="@yield('meta_keywords', $__defaultKeys)">
