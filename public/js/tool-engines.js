@@ -112,7 +112,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 redirect_301: { server: 'Apache (.htaccess)', oldPath: '/old-page', newUrl: 'https://example.com/new-page' },
                 webp_convert: { quality: 82 },
                 exif_strip: { format: 'image/jpeg', quality: 92 },
-                watermark: { text: 'ToolsWallet', opacity: 0.45, size: 28, position: 'Bottom Right' },
+                watermark: { text: 'ToolsWallet', color: '#FFFFFF', opacity: 0.45, size: 28, position: 'Bottom Right' },
                 rotate_flip: { angle: '90', flip: 'None' },
                 passport_photo: { preset: 'India Passport (35x45mm @300dpi)' },
                 pdf_estimator: { pageSize: 'A4 (210x297mm)', fontSize: 12, spacing: '1.5' },
@@ -151,7 +151,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 jwt: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IlRvb2xzV2FsbGV0IiwiaWF0IjoxNTE2MjM5MDIyfQ.signature',
                 regex: 'ToolsWallet builds Fast SEO and Image Tools in Laravel.',
                 sql_format: 'select id, name, category from tools where is_active = 1 order by sort_order asc',
-                css_minify: '/* Coco theme */\n.card {\n  background: #FCFBF8;\n  color: #181512;\n}',
+                css_minify: '/* ToolsWallet palette */\n.card {\n  background: #F5E9D8;\n  color: #3E2C23;\n}',
                 js_minify: '// Greeting\nfunction hello(name) {\n  return "Hi " + name;\n}',
                 html_minify: '<!-- Header -->\n<div class="box">\n  <p>ToolsWallet</p>\n</div>',
                 ua_parser: navigator.userAgent,
@@ -177,7 +177,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 binary: 'Coco',
                 morse: 'SOS TOOLS',
                 prefix_suffix: "seo-audit\nsitemap-generator\nrobots-txt",
-                svg_clean: '<!-- icon -->\n<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4A3525" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>',
+                svg_clean: '<!-- icon -->\n<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2FA4D7" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>',
                 random: "Alice\nBob\nCharlie\nDiana",
                 scratchpad: localStorage.getItem('tw_scratchpad') || 'Quick notes saved automatically in your browser...',
                 gpa: "Data Structures, 4, 9\nAlgorithms, 4, 8\nDBMS, 3, 10",
@@ -334,7 +334,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 ],
                 webp_convert: [{ key: 'quality', label: 'WebP Quality (1-100)', type: 'number' }],
                 exif_strip: [{ key: 'format', label: 'Output Format', type: 'select', options: ['image/jpeg', 'image/png', 'image/webp'] }, { key: 'quality', label: 'Quality (1-100)', type: 'number' }],
-                watermark: [{ key: 'text', label: 'Watermark Text', type: 'text' }, { key: 'size', label: 'Font Size (px)', type: 'number' }, { key: 'opacity', label: 'Opacity (0.1-1)', type: 'number' }, { key: 'position', label: 'Position', type: 'select', options: ['Bottom Right', 'Center', 'Bottom Left', 'Top Right'] }],
+                watermark: [{ key: 'text', label: 'Watermark Text', type: 'text' }, { key: 'color', label: 'Text color', type: 'color' }, { key: 'size', label: 'Font Size (px)', type: 'number' }, { key: 'opacity', label: 'Opacity (0.1-1)', type: 'number' }, { key: 'position', label: 'Position', type: 'select', options: ['Bottom Right', 'Center', 'Bottom Left', 'Top Right'] }],
                 rotate_flip: [{ key: 'angle', label: 'Rotate Angle', type: 'select', options: ['0', '90', '180', '270'] }, { key: 'flip', label: 'Flip', type: 'select', options: ['None', 'Horizontal', 'Vertical'] }],
                 passport_photo: [{ key: 'preset', label: 'Photo Standard', type: 'select', options: ['India Passport (35x45mm @300dpi)', 'US Passport (2x2 in @300dpi)', 'PAN Card (25x35mm @300dpi)'] }],
                 pdf_estimator: [{ key: 'pageSize', label: 'Paper Size', type: 'select', options: ['A4 (210x297mm)', 'US Letter (8.5x11in)', 'Legal (8.5x14in)'] }, { key: 'fontSize', label: 'Font Size (pt)', type: 'number' }, { key: 'spacing', label: 'Line Spacing', type: 'select', options: ['1.0', '1.15', '1.5', '2.0'] }],
@@ -359,6 +359,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
         onFile(e) {
             const file = e.target.files[0];
             if (!file) return;
+            this.imageFile = file;
             const reader = new FileReader();
             reader.onload = (ev) => {
                 if (this.mode === 'img_base64') {
@@ -411,7 +412,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                             ctx.save();
                             ctx.globalAlpha = Math.min(1, Math.max(0.05, Number(this.params.opacity) || 0.45));
                             ctx.font = `bold ${fs}px sans-serif`;
-                            ctx.fillStyle = '#FFFFFF';
+                            ctx.fillStyle = /^#[\da-f]{6}$/i.test(this.params.color || '') ? this.params.color : '#FFFFFF';
                             ctx.strokeStyle = 'rgba(0,0,0,0.45)';
                             ctx.lineWidth = 2;
                             const pos = this.params.position || 'Bottom Right';
@@ -434,6 +435,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     img.src = ev.target.result;
                 }
             };
+            reader.onerror = () => { this.error = 'The image could not be read. Try another image file.'; };
             reader.readAsDataURL(file);
         },
 
@@ -442,9 +444,47 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
             this.previewHtml = '';
             const m = this.mode;
             const p = this.params;
+            const parseColor = (value) => {
+                let hex = String(value || '').trim().replace(/^#/, '');
+                if (/^[\da-f]{3}$/i.test(hex)) hex = [...hex].map((part) => part + part).join('');
+                if (!/^[\da-f]{6}$/i.test(hex)) throw new Error('Choose a valid six-digit HEX color.');
+                hex = hex.toUpperCase();
+                return { hex: `#${hex}`, rgb: [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) };
+            };
+            const rgbToHsl = ([r8, g8, b8]) => {
+                const [r, g, b] = [r8, g8, b8].map((v) => v / 255);
+                const max = Math.max(r, g, b), min = Math.min(r, g, b), delta = max - min;
+                let h = 0, s = 0;
+                const l = (max + min) / 2;
+                if (delta) {
+                    s = delta / (1 - Math.abs(2 * l - 1));
+                    if (max === r) h = ((g - b) / delta) % 6;
+                    else if (max === g) h = (b - r) / delta + 2;
+                    else h = (r - g) / delta + 4;
+                    h *= 60;
+                    if (h < 0) h += 360;
+                }
+                return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+            };
+            const hslToRgb = (h, s, l) => {
+                h = ((h % 360) + 360) % 360;
+                s /= 100; l /= 100;
+                const c = (1 - Math.abs(2 * l - 1)) * s;
+                const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+                const m0 = l - c / 2;
+                const sector = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+                return sector.map((v) => Math.round((v + m0) * 255));
+            };
+            const formatColor = (rgb) => {
+                const hex = `#${rgb.map((v) => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+                const hsl = rgbToHsl(rgb);
+                return { hex, rgb, hsl, rgbText: `rgb(${rgb.join(', ')})`, hslText: `hsl(${hsl[0]} ${hsl[1]}% ${hsl[2]}%)` };
+            };
 
             try {
-                if (m === 'serp') {
+                if (this.imageFile && ['resizer', 'filter', 'img_base64', 'favicon', 'webp_convert', 'exif_strip', 'watermark', 'rotate_flip', 'passport_photo'].includes(m)) {
+                    this.onFile({ target: { files: [this.imageFile] } });
+                } else if (m === 'serp') {
                     this.previewHtml = `<div class="max-w-xl"><div class="text-xs text-coco-500 font-mono">${this.esc(p.url)}</div><div class="text-lg font-semibold text-[#1a0dab]">${this.esc(p.title)}</div><div class="text-xs text-coco-700 mt-1">${this.esc(p.desc)}</div></div>`;
                     this.output = `Title (${(p.title || '').length}/60): ${p.title}\nDescription (${(p.desc || '').length}/160): ${p.desc}`;
                 } else if (m === 'utm') {
@@ -572,21 +612,46 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     this.output = this.input.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
                 } else if (m === 'html_minify') {
                     this.output = this.input.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').trim();
-                } else if (m === 'color') {
-                    const hex = (p.hex || '#4A3525').replace('#', '');
-                    const n = parseInt(hex.length === 3 ? hex.split('').map(c => c + c).join('') : hex, 16);
-                    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-                    this.previewHtml = `<div class="h-14 rounded-lg border border-coco-200" style="background:#${hex}"></div>`;
-                    this.output = `HEX: #${hex.toUpperCase()}\nRGB: rgb(${r}, ${g}, ${b})`;
+                } else if (m === 'color' || m === 'color_pick') {
+                    const color = formatColor(parseColor(p.hex).rgb);
+                    this.previewHtml = `<div class="flex items-center gap-4"><span class="w-16 h-16 shrink-0 rounded-lg border border-black/10" style="background:${color.hex}"></span><div><strong>${color.hex}</strong><p class="text-sm mt-1">${color.rgbText}</p><p class="text-sm">${color.hslText}</p></div></div>`;
+                    this.output = `HEX: ${color.hex}\nRGB: ${color.rgbText}\nHSL: ${color.hslText}`;
+                } else if (m === 'palette') {
+                    const base = formatColor(parseColor(p.hex).rgb);
+                    const [hue, saturation, lightness] = base.hsl;
+                    const harmony = p.harmony || 'Complementary';
+                    const offsets = {
+                        Complementary: [0, 180, 30, 210, 330, 150, 15, 195],
+                        Analogous: [-40, -25, -10, 0, 10, 25, 40, 55],
+                        Triadic: [0, 120, 240, 30, 150, 270, 60, 180],
+                        Monochromatic: [0, 0, 0, 0, 0, 0, 0, 0],
+                    }[harmony] || [0, 180, 30, 210, 330, 150, 15, 195];
+                    const count = Math.max(3, Math.min(8, Number(p.count) || 5));
+                    const colors = Array.from({ length: count }, (_, index) => {
+                        const light = harmony === 'Monochromatic'
+                            ? [24, 34, 44, 54, 64, 74, 84, 94][index]
+                            : Math.max(22, Math.min(82, lightness + [0, -14, 14, -7, 7, -21, 21, 28][index]));
+                        return formatColor(hslToRgb(hue + offsets[index], Math.max(28, saturation), light));
+                    });
+                    this.previewHtml = `<div><div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${colors.map((color) => `<div class="overflow-hidden rounded-lg border border-black/10"><div class="h-20" style="background:${color.hex}"></div><div class="bg-white dark:bg-obsidian-soft px-2 py-2 text-xs font-mono">${color.hex}</div></div>`).join('')}</div><p class="mt-3 text-xs text-coco-600 dark:text-coco-300">${harmony} palette from ${base.hex}</p></div>`;
+                    this.output = colors.map((color) => color.hex).join('\n');
+                } else if (m === 'color_mix') {
+                    const first = parseColor(p.first).rgb;
+                    const second = parseColor(p.second).rgb;
+                    const ratio = Math.max(0, Math.min(100, Number(p.ratio) || 0)) / 100;
+                    const mixed = formatColor(first.map((value, index) => Math.round(value * (1 - ratio) + second[index] * ratio)));
+                    this.previewHtml = `<div class="flex items-center gap-4"><span class="w-16 h-16 shrink-0 rounded-lg border border-black/10" style="background:${mixed.hex}"></span><div><strong>${mixed.hex}</strong><p class="text-sm mt-1">${mixed.rgbText}</p><p class="text-sm">${mixed.hslText}</p></div></div>`;
+                    this.output = `Mix: ${Math.round(ratio * 100)}% second color\nHEX: ${mixed.hex}\nRGB: ${mixed.rgbText}\nHSL: ${mixed.hslText}`;
                 } else if (m === 'contrast') {
-                    const lum = (h) => {
-                        const c = h.replace('#', '');
-                        const rgb = [0, 2, 4].map(i => parseInt(c.substr(i, 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+                    const lum = (value) => {
+                        const rgb = parseColor(value).rgb.map((channel) => channel / 255).map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
                         return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
                     };
-                    const l1 = lum(p.fg || '#181512'), l2 = lum(p.bg || '#FCFBF8');
+                    const fg = parseColor(p.fg || '#3E2C23').hex;
+                    const bg = parseColor(p.bg || '#F5E9D8').hex;
+                    const l1 = lum(fg), l2 = lum(bg);
                     const ratio = ((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)).toFixed(2);
-                    this.previewHtml = `<div class="p-4 rounded-lg font-semibold" style="color:${p.fg};background:${p.bg}">Sample Contrast Text (${ratio}:1)</div>`;
+                    this.previewHtml = `<div class="p-4 rounded-lg font-semibold" style="color:${fg};background:${bg}">Sample Contrast Text (${ratio}:1)</div>`;
                     this.output = `Contrast Ratio: ${ratio}:1\nWCAG AA Normal: ${ratio >= 4.5 ? 'PASS' : 'FAIL'}\nWCAG AAA Normal: ${ratio >= 7 ? 'PASS' : 'FAIL'}`;
                 } else if (m === 'http_status') {
                     const codes = ['200 OK', '201 Created', '301 Moved Permanently', '302 Found', '400 Bad Request', '401 Unauthorized', '403 Forbidden', '404 Not Found', '429 Too Many Requests', '500 Internal Server Error', '502 Bad Gateway', '503 Service Unavailable'];

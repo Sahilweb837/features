@@ -369,7 +369,7 @@
                     <a href="{{ route('pages.all_tools') }}"
                        class="flex min-h-11 items-center justify-between px-3 py-1.5 rounded-lg text-sm transition text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60">
                         <span class="flex items-center gap-2.5">
-                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('home') && $activeCat === 'all' ? 'bg-[#4A3525]' : 'bg-coco-300' }}"></span>
+                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('home') && $activeCat === 'all' ? 'bg-[#217EAA]' : 'bg-coco-300' }}"></span>
                             <span>All tools</span>
                         </span>
                         <span class="font-mono text-[10px] text-coco-400">{{ $sidebarTools->flatten()->count() }}</span>
@@ -390,7 +390,7 @@
                         <div>
                             <div class="flex items-center justify-between rounded-lg transition {{ $isCatActive ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
                                 <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="flex min-h-11 flex-1 items-center gap-2.5 px-3 py-1.5 text-sm min-w-0">
-                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isCatActive ? 'bg-[#4A3525]' : 'bg-coco-300' }}"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isCatActive ? 'bg-[#217EAA]' : 'bg-coco-300' }}"></span>
                                     <span class="truncate">{{ $catLabel }}</span>
                                 </a>
                                 <button type="button"
@@ -428,7 +428,7 @@
             @auth
                 <div class="flex items-center justify-between gap-2">
                     <a href="{{ route('dashboard') }}" class="flex min-h-11 items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-full bg-[#4A3525] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">
+                        <span class="w-8 h-8 rounded-full bg-[#217EAA] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </span>
                         <div class="min-w-0">
@@ -444,7 +444,7 @@
             @else
                 <div class="flex items-center justify-between gap-2">
                     <a href="{{ route('login') }}" class="flex min-h-11 items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-full bg-[#4A3525] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">T</span>
+                        <span class="w-8 h-8 rounded-full bg-[#217EAA] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">T</span>
                         <div class="min-w-0">
                             <div class="text-xs font-semibold text-obsidian dark:text-alabaster">ToolsWallet</div>
                             <div class="text-[11px] text-coco-500">Personal workspace</div>

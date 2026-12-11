@@ -7,7 +7,7 @@
     <div class="mb-8">
         <span class="font-mono text-xs uppercase tracking-widest text-coco-600 dark:text-coco-300">Utility Studio</span>
         <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">QR Code Studio</h1>
-        <p class="text-sm text-coco-600 dark:text-coco-300 mt-2">Generate crisp QR codes in Obsidian, Coco, or classic monochrome palettes.</p>
+        <p class="text-sm text-coco-600 dark:text-coco-300 mt-2">Generate crisp QR codes using the ToolsWallet blue, orange, or classic monochrome palettes.</p>
     </div>
 
     <div class="studio-card p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
@@ -19,9 +19,9 @@
             <div>
                 <label class="block text-xs font-mono uppercase text-coco-500 mb-1.5">Palette</label>
                 <div class="flex gap-2">
-                    <button type="button" @click="fg='#0E0D0C'; bg='#FFFFFF'; render()" class="studio-btn-secondary !py-1.5 text-xs">Obsidian</button>
-                    <button type="button" @click="fg='#4A3525'; bg='#FAF8F5'; render()" class="studio-btn-secondary !py-1.5 text-xs">Coco</button>
-                    <button type="button" @click="fg='#FFFFFF'; bg='#0E0D0C'; render()" class="studio-btn-secondary !py-1.5 text-xs">Inverted</button>
+                    <button type="button" @click="fg='#3E2C23'; bg='#F5E9D8'; render()" class="studio-btn-secondary !py-1.5 text-xs">Brown</button>
+                    <button type="button" @click="fg='#217EAA'; bg='#FFF9F1'; render()" class="studio-btn-secondary !py-1.5 text-xs">Blue</button>
+                    <button type="button" @click="fg='#B44D1B'; bg='#F5E9D8'; render()" class="studio-btn-secondary !py-1.5 text-xs">Orange</button>
                 </div>
             </div>
             <button type="button" @click="downloadPng" class="studio-btn-primary w-full">Download PNG</button>
@@ -42,8 +42,8 @@ window.QRCodeLib = QRCode;
 function qrStudio() {
     return {
         text: 'https://toolswallet.local',
-        fg: '#4A3525',
-        bg: '#FAF8F5',
+        fg: '#217EAA',
+        bg: '#FFF9F1',
         init() {
             setTimeout(() => this.render(), 100);
         },

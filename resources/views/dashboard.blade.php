@@ -5,8 +5,8 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-    <section class="relative overflow-hidden rounded-3xl border border-coco-200/80 dark:border-obsidian-border bg-gradient-to-br from-[#F5EEE5] via-[#FCFBF8] to-white dark:from-obsidian-soft dark:via-obsidian dark:to-obsidian-elevated p-6 sm:p-9 lg:p-11">
-        <div aria-hidden="true" class="absolute -right-12 -top-16 h-64 w-64 rounded-full bg-[#DCC8B3]/35 blur-3xl"></div>
+    <section class="relative overflow-hidden rounded-3xl border border-coco-200/80 dark:border-obsidian-border bg-gradient-to-br from-[#EEDCC6] via-[#F5E9D8] to-[#FFF9F1] dark:from-obsidian-soft dark:via-obsidian dark:to-obsidian-elevated p-6 sm:p-9 lg:p-11">
+        <div aria-hidden="true" class="absolute -right-12 -top-16 h-64 w-64 rounded-full bg-brandblue-light/20"></div>
         <div class="relative max-w-3xl">
             <p class="font-mono text-xs uppercase tracking-[0.18em] text-coco-600 dark:text-coco-300">Your workspace</p>
             <h1 class="mt-3 font-serif text-4xl sm:text-5xl lg:text-6xl leading-tight text-obsidian dark:text-alabaster">Welcome back, {{ $user->name }}</h1>
