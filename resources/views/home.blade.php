@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'ToolsWallet (2026) — ' . $tools->count() . '+ Free SEO, Image, PDF, USA & India Tools')
-@section('meta_description', '✓ Use ' . $tools->count() . '+ free online SEO audit, image & PDF tools, USA tax & mortgage calculators, and India GST, income tax & UPI tools. Instant, private, no signup.')
+@section('title', 'Free Online SEO, Image, PDF & Calculation Tools | ToolsWallet')
+@section('meta_description', 'Use practical free tools for SEO audits, image conversion, PDFs, calculations, and everyday tasks. Clear steps, browser-friendly workflows, and no account required for most tools.')
 @section('canonical', route('home'))
 @section('breadcrumb', request('category') ? ucfirst(request('category')) : 'All tools')
 
@@ -69,10 +69,10 @@
                     <span>COCO &amp; WHITE STUDIO &middot; {{ $tools->count() }}+ FREE TOOLS</span>
                 </div>
                 <h1 class="font-serif text-5xl sm:text-6xl font-bold tracking-tight text-obsidian dark:text-alabaster leading-[1.08]">
-                    A sharper toolkit.
+                    Useful tools. Clear results.
                 </h1>
                 <p class="mt-3 text-base sm:text-lg text-coco-600 dark:text-coco-300 max-w-2xl leading-relaxed">
-                    {{ $tagline }} Built for the details that make work feel finished.
+                    {{ $tagline }} Find an SEO checker, image or PDF utility, calculator, or writing tool and get straight to the task.
                 </p>
             </div>
 
@@ -80,7 +80,8 @@
                 <svg class="w-4 h-4 text-coco-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                     <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
                 </svg>
-                <input x-model="search" type="text" placeholder="Search 169+ tools..." class="studio-input !pl-10 !py-3 text-sm">
+                <label class="sr-only" for="tool-search">Search tools</label>
+                <input id="tool-search" x-model="search" type="search" placeholder="Search {{ $tools->count() }} tools..." class="studio-input !pl-10 !py-3 text-sm">
             </div>
         </div>
 
@@ -127,6 +128,53 @@
             </div>
         </section>
     @endif
+
+    <section class="grid gap-5 lg:grid-cols-[1.15fr_.85fr] mb-10" aria-labelledby="seo-workbench-title">
+        <div class="studio-card p-6 sm:p-8">
+            <h2 id="seo-workbench-title" class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian dark:text-alabaster">A practical SEO workbench</h2>
+            <p class="mt-3 max-w-2xl text-sm leading-6 text-coco-600 dark:text-coco-300">Check the page you control, inspect its crawl and index signals, then make a focused update. These tools report observable page evidence; they do not promise rankings.</p>
+            <div class="mt-5 flex flex-wrap gap-3">
+                <a href="{{ route('tools.seo.audit') }}" class="studio-btn-primary">Run a page audit</a>
+                <a href="{{ route('tools.seo.sitemap') }}" class="studio-btn-secondary">Build a sitemap</a>
+                <a href="{{ route('pages.directory') }}" class="studio-btn-secondary">Browse all tools</a>
+            </div>
+        </div>
+        <div class="bg-[#F5F1EA] dark:bg-obsidian-soft rounded-2xl border border-coco-200/70 dark:border-obsidian-border p-6 sm:p-8">
+            <h2 class="font-serif text-xl font-semibold text-obsidian dark:text-alabaster">A useful first pass</h2>
+            <ol class="mt-3 space-y-2 text-sm leading-6 text-coco-600 dark:text-coco-300 list-decimal list-inside">
+                <li>Confirm the page returns the intended status and can be crawled.</li>
+                <li>Review its title, description, canonical, headings, and image text.</li>
+                <li>Fix the highest-impact issue, then check the rendered page again.</li>
+            </ol>
+            <a href="{{ route('seo.howto', ['slug' => 'how-to-seo-audit']) }}" class="inline-block mt-4 text-sm font-semibold text-coco-700 dark:text-coco-300 hover:underline">Read the SEO audit guide &rarr;</a>
+        </div>
+    </section>
+
+    <section class="mb-10" aria-labelledby="seo-next-steps-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4">
+            <div>
+                <h2 id="seo-next-steps-title" class="font-serif text-2xl font-semibold text-obsidian dark:text-alabaster">Continue with the page details</h2>
+                <p class="mt-1 text-sm text-coco-600 dark:text-coco-300">Use the tool that matches the change you need to make.</p>
+            </div>
+            <a href="{{ route('tools.category', ['category' => 'seo']) }}" class="text-sm font-medium text-coco-700 dark:text-coco-300 hover:underline">All SEO tools &rarr;</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            @foreach([
+                ['robots-txt', 'Set crawler rules', 'Draft allow and disallow directives for pages you manage.'],
+                ['meta-tags', 'Write page metadata', 'Prepare a title and description, then review social sharing tags.'],
+                ['schema-jsonld', 'Describe page content', 'Generate structured data from facts visible on the page.'],
+                ['hreflang-generator', 'Connect language versions', 'Draft locale annotations for equivalent translated pages.'],
+            ] as [$slug, $label, $description])
+                @php $seoTool = $tools->firstWhere('slug', $slug); @endphp
+                @if($seoTool)
+                    <a href="{{ $seoTool->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $seoTool->slug]) : route($seoTool->route_name) }}" class="bg-alabaster-pure dark:bg-obsidian-soft border border-coco-200/70 dark:border-obsidian-border rounded-xl p-4 hover:border-coco-400 dark:hover:border-coco-300 transition">
+                        <h3 class="font-semibold text-sm text-obsidian dark:text-alabaster">{{ $label }} <span aria-hidden="true">&rarr;</span></h3>
+                        <p class="mt-1.5 text-sm leading-5 text-coco-600 dark:text-coco-300">{{ $description }}</p>
+                    </a>
+                @endif
+            @endforeach
+        </div>
+    </section>
 
     <!-- Grouped Category Sections (2-column clean horizontal cards) -->
     <div class="space-y-10">
@@ -201,8 +249,7 @@
     <!-- Bottom Status Footer + Site Links -->
     <div class="mt-14 pt-6 border-t border-coco-200/70 dark:border-obsidian-border flex flex-wrap items-center justify-between gap-3 text-xs text-coco-500 dark:text-coco-300">
         <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-sage"></span>
-            <span>A focused collection for everyday SEO, typing, image, and calculation work</span>
+            <span>A directory of SEO, media, writing, and calculation tools</span>
         </div>
         <div class="flex flex-wrap items-center gap-4">
             <a href="{{ route('pages.about') }}" class="hover:underline">About</a>

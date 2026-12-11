@@ -11,13 +11,13 @@
             <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">Platform Telemetry &amp; Security</h1>
         </div>
         <div class="flex items-center gap-2 font-mono text-xs text-coco-500">
-            <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
-            <span>LIVE SQL SYNC &middot; <span x-text="stats.server_time"></span></span>
+            <span class="w-2 h-2 rounded-full bg-sage"></span>
+            <span>Refreshes every 5 seconds &middot; <span x-text="stats.server_time"></span></span>
         </div>
     </div>
 
     <!-- Real-Time KPI Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-4">
         <div class="studio-card p-5">
             <span class="font-mono text-[11px] uppercase text-coco-500">Total Users</span>
             <div class="font-mono text-3xl font-bold mt-1 tabular-nums" x-text="stats.total_users"></div>
@@ -26,7 +26,12 @@
         <div class="studio-card p-5">
             <span class="font-mono text-[11px] uppercase text-coco-500">Live Visitors (5m)</span>
             <div class="font-mono text-3xl font-bold text-sage mt-1 tabular-nums" x-text="stats.realtime_visitors_5m ?? 0"></div>
-            <div class="text-[11px] text-coco-500 font-mono mt-1"><span x-text="stats.views_today ?? 0"></span> views today</div>
+            <div class="text-[11px] text-coco-500 font-mono mt-1">Distinct sessions in five minutes</div>
+        </div>
+        <div class="studio-card p-5">
+            <span class="font-mono text-[11px] uppercase text-coco-500">Page Views Today</span>
+            <div class="font-mono text-3xl font-bold mt-1 tabular-nums" x-text="stats.views_today ?? 0"></div>
+            <div class="text-[11px] text-coco-500 font-mono mt-1"><span x-text="stats.total_views ?? 0"></span> recorded all time</div>
         </div>
         <div class="studio-card p-5">
             <span class="font-mono text-[11px] uppercase text-coco-500">Runs Today</span>
@@ -44,6 +49,36 @@
             <div class="text-[11px] text-coco-500 font-mono mt-1">Audits / Typing</div>
         </div>
     </div>
+
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5" aria-labelledby="page-insights-title">
+        <div class="studio-card p-6 lg:col-span-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <h2 id="page-insights-title" class="font-serif text-2xl">Most viewed pages</h2>
+                <span class="text-xs text-coco-500">Recorded page views, last 7 days</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead><tr class="text-left text-xs uppercase text-coco-500 border-b border-coco-200 dark:border-obsidian-border"><th class="py-2">Path</th><th class="py-2 text-right">Views</th></tr></thead>
+                    <tbody class="divide-y divide-coco-100 dark:divide-obsidian-border">
+                        <template x-for="page in (stats.top_pages || [])" :key="page.path">
+                            <tr><td class="py-2.5 font-mono text-xs break-all" x-text="page.path"></td><td class="py-2.5 text-right tabular-nums" x-text="page.views"></td></tr>
+                        </template>
+                        <template x-if="!(stats.top_pages || []).length"><tr><td colspan="2" class="py-4 text-sm text-coco-500">No page views recorded yet. Public page visits appear here after the first request.</td></tr></template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="studio-card p-6">
+            <h2 class="font-serif text-2xl mb-1">Referrers</h2>
+            <p class="text-xs text-coco-500 mb-3">Source host, last 7 days</p>
+            <ul class="divide-y divide-coco-100 dark:divide-obsidian-border">
+                <template x-for="source in (stats.top_sources || [])" :key="source.referrer_host">
+                    <li class="flex justify-between gap-3 py-2 text-sm"><span class="truncate" x-text="source.referrer_host || 'Direct'"></span><span class="font-mono tabular-nums" x-text="source.views"></span></li>
+                </template>
+                <template x-if="!(stats.top_sources || []).length"><li class="py-3 text-sm text-coco-500">No referral sources recorded yet.</li></template>
+            </ul>
+        </div>
+    </section>
 
     <!-- Live Activity + Global Settings -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -45,7 +45,6 @@ class TrackPageVisitMiddleware
                     'session_id' => $request->hasSession() ? $request->session()->getId() : null,
                     'path' => '/' . ltrim($request->path(), '/'),
                     'referrer_host' => mb_substr($refHost, 0, 120),
-                    'referrer_url' => $ref !== '' ? mb_substr($ref, 0, 500) : null,
                     'device_type' => $device,
                     'ip_hash' => hash('sha256', ($request->ip() ?? '0.0.0.0') . config('app.key')),
                     'user_agent' => mb_substr($ua, 0, 255),

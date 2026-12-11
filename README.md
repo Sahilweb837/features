@@ -1,66 +1,36 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ToolsWallet
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+ToolsWallet is a Laravel directory of browser and server powered utilities for SEO, images, PDFs, video processing, calculations, and everyday work. The homepage groups tools by task, and dedicated guide pages explain supported workflows.
 
-## About Laravel
+## Local setup
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Requirements: PHP and Composer, Node.js and npm, and a database supported by Laravel.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+```powershell
+Copy-Item .env.example .env
+composer install
+php artisan key:generate
+npm ci
+```
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Set `APP_URL`, database settings, and a private admin email/password in `.env` before seeding. The admin password must be at least 12 characters and include upper and lowercase letters, a number, and a symbol. If no `ADMIN_PASSWORD` is set, the seeder does not create a default administrator.
 
-## Learning Laravel
+```powershell
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Open `/` for the tool directory and `/login` for account access. Admin accounts use the email configured by `ADMIN_EMAIL`; there is no shared default admin password. To promote an existing account or rotate its credentials, run `php artisan admin:password person@example.com`; the command prompts for the password without echoing it and confirms it before saving.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## SEO and site content
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+The site includes a page audit, sitemap generator, robots.txt builder, metadata studio, HTTP inspector, structured data tools, and step-by-step guides. The sitemap index is served at `/sitemap.xml`; canonical, robots, and page metadata are rendered by the shared Blade layout. Audit results are observations from a fetched page and do not predict or guarantee search rankings.
 
-## Laravel Sponsors
+Use the admin dashboard to review recorded page views, five-minute distinct sessions, top pages, referrer hosts, device categories, tool runs, and video jobs. Page analytics store the referring host rather than the full referrer URL.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Video processing
 
-### Premium Partners
+Uploads are processed by the configured FFmpeg service and returned through temporary, session-owned download links. Configure FFmpeg and the video upload limits for your server. URL-based media access is limited to media you own, have permission to use, or that is public domain; supported platform APIs require their own credentials. Do not treat a third-party “free download API” as authorization to bypass platform controls.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+If `VIDEO_QUEUE_MODE=queue` is enabled, run a Laravel queue worker. Set a short temporary-file lifetime and schedule cleanup for production deployments.

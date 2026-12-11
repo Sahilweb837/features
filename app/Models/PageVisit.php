@@ -12,7 +12,6 @@ class PageVisit extends Model
         'session_id',
         'path',
         'referrer_host',
-        'referrer_url',
         'device_type',
         'ip_hash',
         'user_agent',

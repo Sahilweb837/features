@@ -210,11 +210,8 @@ INSERT INTO `system_settings` (`key`, `value`, `type`) VALUES
 ('site_tagline', 'Precision digital utilities crafted in Black, White & Coco.', 'string');
 
 -- ----------------------------------------------------------------------------
--- 7. Seeded Users & Tools
+-- 7. Seeded Tools (administrator accounts must be provisioned with ADMIN_PASSWORD)
 -- ----------------------------------------------------------------------------
-INSERT INTO `users` (`name`, `email`, `password`, `role`, `status`, `created_at`, `updated_at`) VALUES
-('ToolsWallet Admin', 'admin@toolswallet.local', '$2y$12$mWLD9YjfZ20RDu6bZja52Ozd11uHcWLtUJmVMkX1bRSLu7CiNL4um', 'admin', 'active', NOW(), NOW());
-
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('seo-audit', 'Website SEO Audit', 'seo', 'Deep on-page SEO health check: meta tags, headings, alt tags, canonical, OG tags, speed & fixes.', 'tools.seo.audit', 1, 1, 15, 0, 1);
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('sitemap-generator', 'XML Sitemap Generator', 'seo', 'Crawl same-origin links safely and generate a search-engine-ready sitemap.xml file.', 'tools.seo.sitemap', 1, 1, 10, 0, 2);
 INSERT INTO `tools` (`slug`, `name`, `category`, `description`, `route_name`, `is_active`, `is_featured`, `rate_limit_per_min`, `usage_count`, `sort_order`) VALUES ('robots-txt', 'Robots.txt Generator', 'seo', 'Build and validate crawler rules for Googlebot, Bingbot, GPTBot, and custom paths.', 'tools.seo.robots', 1, 0, 60, 0, 3);
@@ -453,7 +450,6 @@ CREATE TABLE `page_visits` (
     `session_id` VARCHAR(120) NULL,
     `path` VARCHAR(255) NOT NULL,
     `referrer_host` VARCHAR(120) NOT NULL DEFAULT 'Direct',
-    `referrer_url` VARCHAR(500) NULL,
     `device_type` VARCHAR(20) NOT NULL DEFAULT 'Desktop',
     `ip_hash` VARCHAR(64) NULL,
     `user_agent` VARCHAR(255) NULL,

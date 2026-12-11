@@ -8,38 +8,36 @@ use App\Models\User;
 use App\Services\ToolCatalogService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminEmail = env('ADMIN_EMAIL', 'admin@toolswallet.local');
-        $adminPassword = env('ADMIN_PASSWORD', 'admin123');
+        $adminPassword = (string) env('ADMIN_PASSWORD', '');
+        if ($adminPassword !== '') {
+            $adminEmail = strtolower(trim((string) env('ADMIN_EMAIL', 'admin@toolswallet.local')));
+            if (! filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+                throw new \RuntimeException('ADMIN_EMAIL must be a valid email address.');
+            }
 
-        $admin = User::updateOrCreate(
-            ['email' => $adminEmail],
-            [
-                'name' => 'ToolsWallet Admin',
-                'password' => Hash::make($adminPassword),
-                'email_verified_at' => now(),
-            ]
-        );
-        $admin->role = 'admin';
-        $admin->status = 'active';
-        $admin->save();
+            $passwordRule = Password::min(12)->mixedCase()->numbers()->symbols();
+            if (! $passwordRule->passes('password', $adminPassword)) {
+                throw new \RuntimeException('ADMIN_PASSWORD must be at least 12 characters and include upper/lowercase letters, a number, and a symbol.');
+            }
 
-        $user = User::updateOrCreate(
-            ['email' => 'user@toolswallet.local'],
-            [
-                'name' => 'Demo Member',
-                'password' => Hash::make('User@ToolsWallet2026!'),
-                'email_verified_at' => now(),
-            ]
-        );
-        $user->role = 'user';
-        $user->status = 'active';
-        $user->save();
+            $admin = User::updateOrCreate(
+                ['email' => $adminEmail],
+                [
+                    'name' => 'ToolsWallet Admin',
+                    'password' => Hash::make($adminPassword),
+                    'email_verified_at' => now(),
+                ]
+            );
+            $admin->role = 'admin';
+            $admin->status = 'active';
+            $admin->save();
+        }
 
         $order = 1;
         foreach (ToolCatalogService::all() as $item) {
