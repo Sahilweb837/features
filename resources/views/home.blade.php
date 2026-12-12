@@ -122,24 +122,18 @@
     <section class="task-paths" aria-labelledby="paths-title">
         <h2 id="paths-title">What are you working on?</h2>
         <div class="task-path-grid">
-            <article>
-                <h3>Prepare a photo set</h3>
-                <p>Change the file format, then shrink a batch of images for upload.</p>
+            <x-task-card image="photos" title="Prepare a photo set" description="Change the file format, then shrink a batch of images for upload.">
                 <a href="{{ route('tools.image.convert') }}">Convert an image &rarr;</a>
                 <a href="{{ route('tools.image.batch') }}">Compress a batch &rarr;</a>
-            </article>
-            <article>
-                <h3>Publish a document</h3>
-                <p>Package scanned pages or a plain-text draft into a shareable PDF.</p>
+            </x-task-card>
+            <x-task-card image="documents" title="Publish a document" description="Package scanned pages or a plain-text draft into a shareable PDF.">
                 <a href="{{ route('tools.pdf.images') }}">Combine images into a PDF &rarr;</a>
                 <a href="{{ route('tools.pdf.text') }}">Turn text into a PDF &rarr;</a>
-            </article>
-            <article>
-                <h3>Inspect a data file</h3>
-                <p>Read a CSV as a table or expand a compact JSON response.</p>
+            </x-task-card>
+            <x-task-card image="data" title="Inspect a data file" description="Read a CSV as a table or expand a compact JSON response.">
                 <a href="{{ route('tools.data.csv') }}">View a CSV &rarr;</a>
                 <a href="{{ route('tools.utility.json') }}">Format JSON &rarr;</a>
-            </article>
+            </x-task-card>
         </div>
     </section>
     <section id="quick-counter" class="quick-counter" aria-labelledby="counter-title" x-data="{ draft: '' }">
