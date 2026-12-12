@@ -1,7 +1,7 @@
 <header class="public-header border-b border-coco-200 bg-white dark:bg-obsidian dark:border-obsidian-border">
     <div class="public-header-inner">
         <a href="{{ route('home') }}" class="public-brand">
-            <img src="{{ asset('images/toolswallet-logo.png') }}" width="640" height="170" alt="ToolsWallet home">
+            <img src="{{ asset('images/toolswallet-emerald.png') }}" width="629" height="163" alt="ToolsWallet home">
         </a>
         <nav aria-label="Main navigation" class="public-menu">
             <a href="{{ route('home') }}#tools">Tools</a>

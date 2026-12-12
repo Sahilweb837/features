@@ -53,7 +53,8 @@
     gap: 1rem;
 }
 .public-brand, .public-menu, .public-actions { display: flex; align-items: center; }
-.public-brand img { display: block; width: clamp(8rem, 16vw, 11rem); height: auto; background: white; border-radius: .3rem; }
+.public-brand img { display: block; width: clamp(8rem, 16vw, 11rem); height: auto; }
+.dark .public-brand img { filter: brightness(0) invert(94%) sepia(14%) saturate(500%) hue-rotate(82deg); }
 .public-menu { gap: clamp(.85rem, 2.5vw, 2rem); }
 .public-menu a, .public-theme { display: inline-flex; align-items: center; min-height: 44px; }
 .public-menu a { font-size: .9rem; font-weight: 600; }
