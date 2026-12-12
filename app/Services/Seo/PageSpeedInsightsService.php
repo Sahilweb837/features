@@ -2,6 +2,8 @@
 
 namespace App\Services\Seo;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -10,6 +12,41 @@ class PageSpeedInsightsService
     private const ENDPOINT = 'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
 
     public function analyze(string $url, string $strategy = 'mobile'): array
+    {
+        $reportKey = 'pagespeed:report:' . hash('sha256', $strategy . '|' . $url);
+        $quotaKey = 'pagespeed:quota:' . hash('sha256', (string) config('services.pagespeed.api_key'));
+        $cached = Cache::get($reportKey);
+        if ($cached && $cached['checked_at'] > now()->subHours(6)->timestamp) {
+            return $cached['report'] + ['cached_at' => $cached['checked_at']];
+        }
+
+        $notice = Cache::get($quotaKey);
+        if (! $notice) {
+            $lock = Cache::lock($reportKey . ':running', 120);
+            if ($lock->get()) {
+                try {
+                    $report = $this->fetchReport($url, $strategy, $quotaKey);
+                    Cache::put($reportKey, ['report' => $report, 'checked_at' => now()->timestamp], now()->addDays(7));
+                    return $report;
+                } catch (ConnectionException) {
+                    $notice = 'Google PageSpeed could not be reached. Try again later.';
+                } catch (RuntimeException $error) {
+                    $notice = $error->getMessage();
+                } finally {
+                    $lock->release();
+                }
+            } else {
+                $notice = 'A PageSpeed test for this page and device is already running. Check again shortly.';
+            }
+        }
+
+        if ($cached) {
+            return $cached['report'] + ['cached_at' => $cached['checked_at'], 'notice' => $notice];
+        }
+        throw new RuntimeException($notice);
+    }
+
+    private function fetchReport(string $url, string $strategy, string $quotaKey): array
     {
         $query = [
             'url=' . rawurlencode($url),
@@ -32,8 +69,18 @@ class PageSpeedInsightsService
             ->get(self::ENDPOINT . '?' . implode('&', $query));
 
         if (! $response->successful()) {
-            $message = $response->json('error.message') ?: 'Google PageSpeed could not complete this test.';
-            throw new RuntimeException('PageSpeed Insights: ' . $message);
+            $error = strtolower((string) $response->json('error.message'));
+            $daily = str_contains($error, 'queries per day') || $response->json('error.errors.0.reason') === 'dailyLimitExceeded';
+            if ($daily || $response->status() === 429) {
+                $message = $daily
+                    ? 'Google PageSpeed has reached its daily query limit. Fresh Lighthouse results will be available after quota is restored.'
+                    : 'Google PageSpeed is rate-limiting requests. Try again later.';
+                $delay = (int) $response->header('Retry-After');
+                Cache::put($quotaKey, $message, $delay > 0 ? $delay : ($daily ? 3600 : 60));
+                throw new RuntimeException($message);
+            }
+
+            throw new RuntimeException('Google PageSpeed could not complete this test.');
         }
 
         $lighthouse = $response->json('lighthouseResult');

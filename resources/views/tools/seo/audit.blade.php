@@ -22,7 +22,7 @@
                 </select>
             </label>
             <button type="submit" :disabled="loading" class="studio-btn-primary shrink-0">
-                <span x-show="!loading">Run live test</span>
+                <span x-show="!loading">Run audit</span>
                 <span x-show="loading">Testing in Lighthouse…</span>
             </button>
         </form>
@@ -35,7 +35,6 @@
             <div class="studio-card p-5 sm:p-6">
                 <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                     <div>
-                        <p class="font-mono text-xs uppercase tracking-widest text-coco-500">Live Lighthouse report</p>
                         <h2 class="mt-1 font-serif text-2xl sm:text-3xl text-obsidian dark:text-alabaster" x-text="report.pagespeed?.error ? 'Page checks completed' : 'PageSpeed results' "></h2>
                         <p class="mt-1 text-sm text-coco-600 dark:text-coco-300 break-all" x-text="report.pagespeed?.final_url || report.url"></p>
                     </div>
@@ -43,6 +42,9 @@
                 </div>
                 <template x-if="report.pagespeed?.error">
                     <p class="mt-4 rounded-xl border border-amberwarm/30 bg-amberwarm/10 p-4 text-sm text-coco-800 dark:text-coco-100" x-text="report.pagespeed.error"></p>
+                </template>
+                <template x-if="report.pagespeed?.cached_at">
+                    <p class="mt-4 text-sm" x-text="[report.pagespeed.notice, 'Showing the PageSpeed report saved ' + new Date(report.pagespeed.cached_at * 1000).toLocaleString() + '.'].filter(Boolean).join(' ')"></p>
                 </template>
                 <template x-if="report.pagespeed && !report.pagespeed.error">
                     <div class="mt-5 space-y-5">
