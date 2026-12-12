@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
-    <section class="relative overflow-hidden rounded-3xl border border-coco-200/80 dark:border-obsidian-border bg-gradient-to-br from-[#EEDCC6] via-[#F5E9D8] to-[#FFF9F1] dark:from-obsidian-soft dark:via-obsidian dark:to-obsidian-elevated p-6 sm:p-9 lg:p-11">
+    <section class="relative overflow-hidden rounded-3xl border border-coco-200/80 dark:border-obsidian-border bg-gradient-to-br from-alabaster-muted via-coco-50 to-white dark:from-obsidian-soft dark:via-obsidian dark:to-obsidian-elevated p-6 sm:p-9 lg:p-11">
         <div aria-hidden="true" class="absolute -right-12 -top-16 h-64 w-64 rounded-full bg-brandblue-light/20"></div>
         <div class="relative max-w-3xl">
             <p class="font-mono text-xs uppercase tracking-[0.18em] text-coco-600 dark:text-coco-300">Your workspace</p>
@@ -42,7 +42,7 @@
                         <time class="shrink-0 text-xs text-coco-500 dark:text-coco-300" datetime="{{ $log->created_at?->toIso8601String() }}">{{ $log->created_at?->diffForHumans() }}</time>
                     </div>
                 @empty
-                    <div class="rounded-xl bg-[#F7F3ED] dark:bg-obsidian-elevated/70 p-4 text-sm leading-relaxed text-coco-700 dark:text-coco-200">Your tool runs will show up here when you use an account-enabled tool.</div>
+                    <div class="rounded-xl bg-coco-50 dark:bg-obsidian-elevated/70 p-4 text-sm leading-relaxed text-coco-700 dark:text-coco-200">Your tool runs will show up here when you use an account-enabled tool.</div>
                 @endforelse
             </article>
 
@@ -63,7 +63,7 @@
                         </div>
                     </div>
                 @empty
-                    <div class="rounded-xl bg-[#F7F3ED] dark:bg-obsidian-elevated/70 p-4 text-sm leading-relaxed text-coco-700 dark:text-coco-200">Run an audit to review page titles, crawl signals, and other SEO findings.</div>
+                    <div class="rounded-xl bg-coco-50 dark:bg-obsidian-elevated/70 p-4 text-sm leading-relaxed text-coco-700 dark:text-coco-200">Run an audit to review page titles, crawl signals, and other SEO findings.</div>
                 @endforelse
                 <a href="{{ route('tools.seo.audit') }}" class="mt-4 min-h-11 inline-flex items-center text-sm font-semibold text-coco-800 dark:text-coco-200 hover:underline">Run an SEO audit →</a>
             </article>
@@ -82,7 +82,7 @@
                         <p class="shrink-0 text-right font-mono text-sm"><strong>{{ $result->wpm }} WPM</strong><span class="block text-xs text-coco-500 dark:text-coco-300">{{ $result->accuracy }}% accuracy</span></p>
                     </div>
                 @empty
-                    <div class="rounded-xl bg-[#F7F3ED] dark:bg-obsidian-elevated/70 p-4 text-sm leading-relaxed text-coco-700 dark:text-coco-200">Complete a typing test to see your saved results here.</div>
+                    <div class="rounded-xl bg-coco-50 dark:bg-obsidian-elevated/70 p-4 text-sm leading-relaxed text-coco-700 dark:text-coco-200">Complete a typing test to see your saved results here.</div>
                 @endforelse
                 <a href="{{ route('tools.typing.english') }}" class="mt-4 min-h-11 inline-flex items-center text-sm font-semibold text-coco-800 dark:text-coco-200 hover:underline">Practice typing →</a>
             </article>

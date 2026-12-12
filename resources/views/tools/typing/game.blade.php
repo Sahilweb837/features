@@ -41,7 +41,7 @@
     <div class="studio-card p-8 text-center space-y-6">
         <div class="flex flex-wrap justify-center gap-2">
             <template x-for="(w, idx) in queue.slice(0, 6)" :key="idx">
-                <span :class="idx === 0 ? 'bg-[#217EAA] text-alabaster-pure scale-105 shadow-sm' : 'bg-coco-50 dark:bg-obsidian text-coco-600 dark:text-coco-300 border border-coco-200/70 dark:border-obsidian-border'"
+                <span :class="idx === 0 ? 'bg-brandblue-dark text-alabaster-pure scale-105 shadow-sm' : 'bg-coco-50 dark:bg-obsidian text-coco-600 dark:text-coco-300 border border-coco-200/70 dark:border-obsidian-border'"
                       class="px-4 py-2 rounded-xl font-mono text-base sm:text-lg transition" x-text="w"></span>
             </template>
         </div>

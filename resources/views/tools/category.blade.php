@@ -35,14 +35,17 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-10">
-    <div>
-        <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase tracking-widest text-coco-500 flex items-center gap-2">
-            <a href="{{ route('home') }}" class="hover:underline">Home</a>
-            <span>/</span>
-            <span>{{ $categoryLabel }}</span>
-        </nav>
-        <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-2">{{ $categoryLabel }}</h1>
-        <p class="text-sm text-coco-600 dark:text-coco-300 mt-2 max-w-2xl">{{ $pageDesc }}</p>
+    <div class="category-intro">
+        <div>
+            <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase tracking-widest text-coco-500 flex items-center gap-2">
+                <a href="{{ route('home') }}" class="hover:underline">Home</a>
+                <span>/</span>
+                <span>{{ $categoryLabel }}</span>
+            </nav>
+            <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-2">{{ $categoryLabel }}</h1>
+            <p class="text-sm text-coco-600 dark:text-coco-300 mt-2 max-w-2xl">{{ $pageDesc }}</p>
+        </div>
+        <img src="{{ asset('images/toolkit-layers.svg') }}" width="420" height="340" alt="">
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

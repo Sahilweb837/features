@@ -33,7 +33,7 @@
 
         <section>
             <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster mb-2">Analytics and external services</h2>
-            <p>The site includes Google Tag Manager and Google AdSense scripts. Those services may receive browser and device information when their scripts load, subject to your browser settings and the vendors’ own policies. Homepage photos load on demand in WebP format from the Unsplash image CDN; the browser sends the CDN ordinary connection information such as its IP address, while the image requests suppress the referrer header. Some tools can also connect to third-party platforms when their integrations are configured. The app’s visit records do not constitute a complete count of every visitor; browser blocking, consent settings, and network conditions can affect measurement.</p>
+            <p>The site includes Google Tag Manager and Google AdSense scripts. Those services may receive browser and device information when their scripts load, subject to your browser settings and the vendors’ own policies. Some tools can also connect to third-party platforms when their integrations are configured. The app’s visit records do not constitute a complete count of every visitor; browser blocking, consent settings, and network conditions can affect measurement.</p>
         </section>
 
         <section>

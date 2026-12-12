@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 340" fill="none">
+  <defs>
+    <linearGradient id="mint" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f1ffdc"/><stop offset="1" stop-color="#8ef2ae"/></linearGradient>
+    <g id="tile"><path d="M72 178 207 103Q211 101 215 103L348 177V190L216 265Q211 268 206 265L72 190Z" fill="#3aa572" stroke="#176545" stroke-width="1.6"/><path d="m72 178 134 75q5 3 10 0l132-76-133-74q-4-2-8 0Z" fill="url(#mint)" stroke="#176545" stroke-width="1.6"/></g>
+  </defs>
+  <g stroke="#78ad8b" stroke-dasharray="3 5" opacity=".7"><path d="m16 239 173 97 214-119M18 187l179 101 204-117M211 8v318"/></g>
+  <use href="#tile" transform="translate(0 44)"/>
+  <use href="#tile" transform="translate(0 11)"/>
+  <use href="#tile" transform="translate(0 -22)"/>
+  <g transform="matrix(.98 .55 -.98 .55 211 81)" stroke="#145d3b" stroke-width="2">
+    <rect x="12" y="12" width="113" height="113" rx="12" fill="#e7ffdc"/>
+    <g fill="#1d8050"><rect x="28" y="28" width="33" height="33" rx="6"/><rect x="76" y="28" width="33" height="33" rx="6"/><rect x="28" y="76" width="33" height="33" rx="6"/><rect x="76" y="76" width="33" height="33" rx="6"/></g>
+    <path d="M37 45h15m-7-8v15m39-7h16M37 89h16m-16 7h16m32 4 15-15" stroke="#ceffd4" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+  <g stroke="#438764" stroke-width="1.5"><path d="M45 98h10m-5-5v10m299-28h10m-5-5v10M353 258h10m-5-5v10"/><circle cx="94" cy="81" r="3"/><circle cx="323" cy="44" r="2"/></g>
+</svg>

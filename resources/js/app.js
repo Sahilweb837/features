@@ -31,7 +31,7 @@ document.addEventListener('alpine:init', () => {
             document.documentElement.classList.toggle('dark', this.dark);
             document.documentElement.style.colorScheme = this.dark ? 'dark' : 'light';
             const themeColor = document.querySelector('meta[name="theme-color"]');
-            if (themeColor) themeColor.content = this.dark ? '#241A14' : '#F5E9D8';
+            if (themeColor) themeColor.content = this.dark ? '#10231c' : '#f1f7f3';
         },
     });
 });

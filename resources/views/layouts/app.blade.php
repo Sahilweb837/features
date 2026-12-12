@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-default-theme="{{ request()->routeIs('home') ? 'light' : 'dark' }}" x-data x-init="$store.theme.init()">
+<html lang="en" data-default-theme="light" x-data x-init="$store.theme.init()">
 <head>
     @php
         $__routeTool = \App\Services\ToolCatalogService::findByRouteName(
@@ -29,7 +29,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
-    <meta name="theme-color" content="{{ request()->routeIs('home') ? '#F5E9D8' : '#241A14' }}">
+    <meta name="theme-color" content="#ffffff">
     <script>
         try {
             const savedTheme = localStorage.getItem('tw_theme');
@@ -55,7 +55,7 @@
     <meta property="og:url" content="{{ $__rawCanonical }}">
 
     @if(request()->routeIs('home'))
-        <meta property="og:image" content="{{ asset('images/toolswallet-workspace-hero.png') }}">
+        <meta property="og:image" content="{{ asset('images/toolkit-studio.jpg') }}">
         <meta property="og:image:width" content="1536">
         <meta property="og:image:height" content="1024">
     @endif
@@ -64,7 +64,7 @@
     <meta name="twitter:title" content="{{ $__resolvedTitle }}">
     <meta name="twitter:description" content="@yield('meta_description', $__defaultDesc)">
     @if(request()->routeIs('home'))
-        <meta name="twitter:image" content="{{ asset('images/toolswallet-workspace-hero.png') }}">
+        <meta name="twitter:image" content="{{ asset('images/toolkit-studio.jpg') }}">
     @endif
 
     @if(request()->routeIs('home'))
@@ -131,60 +131,6 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <style>
-        [x-cloak] { display: none !important; }
-        .tw-grid-bg {
-            background-image:
-                linear-gradient(to right, rgba(111, 78, 55, 0.055) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(111, 78, 55, 0.055) 1px, transparent 1px);
-            background-size: 36px 36px;
-            mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 45%, transparent 100%);
-            -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 45%, transparent 100%);
-        }
-        html.dark .tw-grid-bg {
-            background-image:
-                linear-gradient(to right, rgba(200, 169, 142, 0.065) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(200, 169, 142, 0.065) 1px, transparent 1px);
-        }
-        @keyframes tw-shimmer {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
-        }
-        .tw-skeleton {
-            background: linear-gradient(110deg, #E9D7C1 20%, #FCF7EF 42%, #F5E9D8 64%, #EEDCC6 82%);
-            background-size: 200% 100%;
-            animation: tw-shimmer 1.4s infinite linear;
-        }
-        html.dark .tw-skeleton {
-            background: linear-gradient(110deg, #241A14 20%, #3E2C23 42%, #30231C 64%, #594236 82%);
-            background-size: 200% 100%;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .tw-skeleton { animation: none; }
-        }
-        .studio-card {
-            background-color: rgba(255, 255, 255, 0.94);
-            box-shadow: 0 1px 12px -4px rgba(62, 44, 35, 0.08);
-        }
-        html.dark .studio-card {
-            background-color: rgba(24, 22, 20, 0.94);
-            box-shadow: none;
-        }
-        .studio-btn-primary {
-            background-color: #217EAA;
-            color: #FFFFFF;
-        }
-        .studio-btn-primary:hover {
-            background-color: #2FA4D7;
-        }
-        html.dark .studio-btn-primary {
-            background-color: #A9DDF1;
-            color: #241A14;
-        }
-        html.dark .studio-btn-primary:hover {
-            background-color: #2FA4D7;
-        }
-    </style>
 
     <!-- Google AdSense -->
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8277380491109901"
@@ -203,7 +149,7 @@
           paletteOpen: false,
           paletteQuery: '',
           mobileNav: false,
-          landingMenuOpen: false,
+
           sidebarOpen: true,
           openCat: '{{ in_array((string) request('category', ''), array_keys(\App\Services\ToolCatalogService::categories()), true) ? request('category') : '' }}',
           toggleSidebar() {
@@ -216,7 +162,7 @@
       }"
       @keydown.window.ctrl.k.prevent="paletteOpen = !paletteOpen"
       @keydown.window.meta.k.prevent="paletteOpen = !paletteOpen"
-      @keydown.window.escape="paletteOpen = false; mobileNav = false; landingMenuOpen = false">
+      @keydown.window.escape="paletteOpen = false; mobileNav = false">
 
     @php
         $allActiveTools = collect(\App\Services\ToolCatalogService::all())
@@ -240,85 +186,6 @@
             report($error);
         }
     @endphp
-
-    @if(request()->routeIs('home'))
-        <div class="w-full min-h-screen flex flex-col bg-alabaster dark:bg-obsidian">
-            <header class="sticky top-0 z-40 border-b border-coco-200/80 dark:border-obsidian-border bg-alabaster/95 dark:bg-obsidian/95 backdrop-blur-sm">
-                <div class="max-w-7xl mx-auto min-h-16 px-4 sm:px-6 xl:px-10 flex items-center justify-between gap-4">
-                    <a href="{{ route('home') }}" class="inline-flex items-center gap-3 shrink-0" aria-label="ToolsWallet home">
-                        <span class="w-10 h-10 rounded-xl bg-brandblue-dark text-white flex items-center justify-center">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                        </span>
-                        <span class="font-serif text-2xl font-semibold tracking-tight text-obsidian dark:text-alabaster">ToolsWallet</span>
-                    </a>
-
-                    <nav class="hidden lg:flex items-center gap-1" aria-label="Main navigation">
-                        <a href="#tools" class="min-h-11 inline-flex items-center px-4 rounded-lg text-sm font-medium text-coco-700 dark:text-coco-200 hover:bg-coco-100 dark:hover:bg-obsidian-elevated">Explore tools</a>
-                        <a href="#how-it-works" class="min-h-11 inline-flex items-center px-4 rounded-lg text-sm font-medium text-coco-700 dark:text-coco-200 hover:bg-coco-100 dark:hover:bg-obsidian-elevated">How it works</a>
-                        <a href="#faq" class="min-h-11 inline-flex items-center px-4 rounded-lg text-sm font-medium text-coco-700 dark:text-coco-200 hover:bg-coco-100 dark:hover:bg-obsidian-elevated">FAQ</a>
-                    </nav>
-
-                    <div class="hidden lg:flex items-center gap-2">
-                        @auth
-                            <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="studio-btn-secondary">Workspace</a>
-                        @else
-                            <a href="{{ route('login') }}" class="min-h-11 inline-flex items-center px-4 text-sm font-semibold text-coco-800 dark:text-coco-200 hover:underline">Sign in</a>
-                            <a href="{{ route('register') }}" class="studio-btn-primary">Create an account</a>
-                        @endauth
-                    </div>
-
-                    <button @click="$store.theme.toggle()" type="button" aria-label="Toggle dark or light theme" class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft text-coco-800 dark:text-coco-100 hover:bg-coco-100 dark:hover:bg-obsidian-elevated">
-                        <svg x-show="!$store.theme.dark" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                        <svg x-show="$store.theme.dark" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-                    </button>
-
-                    <button type="button" @click="landingMenuOpen = !landingMenuOpen" :aria-expanded="landingMenuOpen" aria-controls="landing-mobile-menu" aria-label="Toggle main menu" class="lg:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-coco-200 dark:border-obsidian-border text-coco-800 dark:text-coco-100">
-                        <svg x-show="!landingMenuOpen" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                        <svg x-show="landingMenuOpen" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-                    </button>
-                </div>
-
-                <nav id="landing-mobile-menu" x-show="landingMenuOpen" x-cloak class="lg:hidden border-t border-coco-200/80 dark:border-obsidian-border px-4 py-3" aria-label="Mobile navigation">
-                    <div class="max-w-7xl mx-auto flex flex-col">
-                        <a @click="landingMenuOpen = false" href="#tools" class="min-h-12 inline-flex items-center px-3 text-base font-medium">Explore tools</a>
-                        <a @click="landingMenuOpen = false" href="#how-it-works" class="min-h-12 inline-flex items-center px-3 text-base font-medium">How it works</a>
-                        <a @click="landingMenuOpen = false" href="#faq" class="min-h-12 inline-flex items-center px-3 text-base font-medium">FAQ</a>
-                        @auth
-                            <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" class="min-h-12 inline-flex items-center px-3 text-base font-semibold">Open workspace</a>
-                        @else
-                            <div class="grid grid-cols-2 gap-2 pt-2">
-                                <a href="{{ route('login') }}" class="studio-btn-secondary">Sign in</a>
-                                <a href="{{ route('register') }}" class="studio-btn-primary">Join free</a>
-                            </div>
-                        @endauth
-                    </div>
-                </nav>
-            </header>
-
-            <main class="flex-1">
-                @if(session('status'))
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 pt-5"><div class="rounded-xl border border-sage/30 bg-sage/10 px-4 py-3 text-base text-sage dark:text-emerald-300">{{ session('status') }}</div></div>
-                @endif
-                @if($errors->any())
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 pt-5"><div class="rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-base text-terracotta dark:text-red-300">{{ $errors->first() }}</div></div>
-                @endif
-                @yield('content')
-            </main>
-
-            <footer class="mt-auto border-t border-coco-200/80 dark:border-obsidian-border px-4 sm:px-6 xl:px-10 py-6">
-                <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-coco-600 dark:text-coco-300">
-                    <p>ToolsWallet · {{ $allActiveTools->count() }}+ online tools for useful everyday work</p>
-                    <nav class="flex flex-wrap gap-x-4 gap-y-1" aria-label="Footer navigation">
-                        <a class="min-h-11 inline-flex items-center hover:underline" href="{{ route('pages.about') }}">About</a>
-                        <a class="min-h-11 inline-flex items-center hover:underline" href="{{ route('pages.contact') }}">Contact</a>
-                        <a class="min-h-11 inline-flex items-center hover:underline" href="{{ route('pages.privacy') }}">Privacy</a>
-                        <a class="min-h-11 inline-flex items-center hover:underline" href="{{ route('pages.terms') }}">Terms</a>
-                        <a class="min-h-11 inline-flex items-center hover:underline" href="{{ route('sitemap.xml') }}">Sitemap</a>
-                    </nav>
-                </div>
-            </footer>
-        </div>
-    @else
 
     @php
         $activeCat = request('category', 'all');
@@ -350,7 +217,7 @@
                             <rect x="14" y="14" width="7" height="7" rx="1.5"/>
                         </svg>
                     </span>
-                    <span class="font-serif text-xl font-semibold tracking-tight text-obsidian dark:text-alabaster">ToolsWallet</span>
+                    <span class="font-sans text-xl font-bold tracking-tight text-obsidian dark:text-alabaster">ToolsWallet</span>
                 </a>
                 <button @click="mobileNav = false" type="button" aria-label="Close navigation" class="lg:hidden min-h-11 min-w-11 flex items-center justify-center rounded-lg text-coco-600 hover:bg-coco-100 dark:text-coco-300 dark:hover:bg-obsidian-elevated">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -362,21 +229,21 @@
                 <div class="px-3 mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-coco-400 dark:text-coco-300/60">Workspace</div>
                 <nav class="space-y-1">
                     <a href="{{ route('home') }}"
-                       class="flex min-h-11 items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition {{ request()->routeIs('home') ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
+                       class="flex min-h-11 items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition {{ request()->routeIs('home') ? 'bg-[#dff5e7] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#eaf5ee] dark:hover:bg-obsidian-elevated/60' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
                         <span>Home</span>
                     </a>
                     <a href="{{ route('pages.all_tools') }}"
-                       class="flex min-h-11 items-center justify-between px-3 py-1.5 rounded-lg text-sm transition text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60">
+                       class="flex min-h-11 items-center justify-between px-3 py-1.5 rounded-lg text-sm transition text-coco-700 dark:text-coco-200 hover:bg-[#eaf5ee] dark:hover:bg-obsidian-elevated/60">
                         <span class="flex items-center gap-2.5">
-                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('home') && $activeCat === 'all' ? 'bg-[#217EAA]' : 'bg-coco-300' }}"></span>
+                            <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('home') && $activeCat === 'all' ? 'bg-[#126f47]' : 'bg-coco-300' }}"></span>
                             <span>All tools</span>
                         </span>
                         <span class="font-mono text-[10px] text-coco-400">{{ $sidebarTools->flatten()->count() }}</span>
                     </a>
                     @auth
                         <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}"
-                           class="flex min-h-11 items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition {{ request()->routeIs('dashboard') || request()->routeIs('admin.dashboard') ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
+                           class="flex min-h-11 items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition {{ request()->routeIs('dashboard') || request()->routeIs('admin.dashboard') ? 'bg-[#dff5e7] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#eaf5ee] dark:hover:bg-obsidian-elevated/60' }}">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>
                             <span>{{ auth()->user()->isAdmin() ? 'Admin dashboard' : 'My dashboard' }}</span>
                         </a>
@@ -388,9 +255,9 @@
                             $isCatActive = request()->routeIs('home') && $activeCat === $catKey;
                         @endphp
                         <div>
-                            <div class="flex items-center justify-between rounded-lg transition {{ $isCatActive ? 'bg-[#EFEAE2] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/60' }}">
+                            <div class="flex items-center justify-between rounded-lg transition {{ $isCatActive ? 'bg-[#dff5e7] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#eaf5ee] dark:hover:bg-obsidian-elevated/60' }}">
                                 <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="flex min-h-11 flex-1 items-center gap-2.5 px-3 py-1.5 text-sm min-w-0">
-                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isCatActive ? 'bg-[#217EAA]' : 'bg-coco-300' }}"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isCatActive ? 'bg-[#126f47]' : 'bg-coco-300' }}"></span>
                                     <span class="truncate">{{ $catLabel }}</span>
                                 </a>
                                 <button type="button"
@@ -407,7 +274,7 @@
                             <div x-show="openCat === '{{ $catKey }}'" x-transition class="mt-1 ml-4 pl-2.5 border-l border-coco-200/80 dark:border-obsidian-border space-y-0.5" style="display:none;">
                                 @foreach($catTools->take(8) as $st)
                                     <a href="{{ \App\Services\ToolCatalogService::urlForSlug($st->slug) }}"
-                                       class="flex min-h-10 items-center px-2 py-1 rounded-md text-sm text-coco-600 dark:text-coco-300 hover:text-obsidian dark:hover:text-alabaster hover:bg-[#F3EFE8] dark:hover:bg-obsidian-elevated/50 truncate">
+                                       class="flex min-h-10 items-center px-2 py-1 rounded-md text-sm text-coco-600 dark:text-coco-300 hover:text-obsidian dark:hover:text-alabaster hover:bg-[#eaf5ee] dark:hover:bg-obsidian-elevated/50 truncate">
                                         {{ $st->name }}
                                     </a>
                                 @endforeach
@@ -428,7 +295,7 @@
             @auth
                 <div class="flex items-center justify-between gap-2">
                     <a href="{{ route('dashboard') }}" class="flex min-h-11 items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-full bg-[#217EAA] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">
+                        <span class="w-8 h-8 rounded-full bg-[#126f47] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </span>
                         <div class="min-w-0">
@@ -444,7 +311,7 @@
             @else
                 <div class="flex items-center justify-between gap-2">
                     <a href="{{ route('login') }}" class="flex min-h-11 items-center gap-2.5 min-w-0">
-                        <span class="w-8 h-8 rounded-full bg-[#217EAA] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">T</span>
+                        <span class="w-8 h-8 rounded-full bg-[#126f47] text-alabaster-pure flex items-center justify-center text-xs font-semibold shrink-0">T</span>
                         <div class="min-w-0">
                             <div class="text-xs font-semibold text-obsidian dark:text-alabaster">ToolsWallet</div>
                             <div class="text-[11px] text-coco-500">Personal workspace</div>
@@ -459,7 +326,7 @@
     <!-- Main Workspace Column -->
     <div class="relative z-10 flex-1 min-w-0 flex flex-col">
         <!-- Top Breadcrumb Header -->
-        <header class="sticky top-0 z-30 h-14 border-b border-coco-200/70 dark:border-obsidian-border bg-alabaster/90 dark:bg-obsidian/90 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
+        <header class="sticky top-0 z-30 h-14 border-b border-coco-200/70 dark:border-obsidian-border bg-white/95 dark:bg-obsidian/95 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 text-xs text-coco-500 dark:text-coco-300">
                 <button @click="toggleSidebar()" type="button" aria-label="Toggle navigation" aria-controls="workspace-sidebar" :aria-expanded="mobileNav || sidebarOpen" class="min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-coco-200/80 dark:border-obsidian-border text-obsidian dark:text-alabaster hover:bg-coco-50 dark:hover:bg-obsidian-soft transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
@@ -488,7 +355,7 @@
         </header>
 
         <!-- Main Page Content -->
-        <main class="flex-1">
+        <main class="workspace-content flex-1">
             @if(session('status'))
                 <div class="max-w-6xl mx-auto px-4 sm:px-8 pt-5">
                     <div class="rounded-xl border border-sage/30 bg-sage/10 px-4 py-3 text-sm text-sage dark:text-emerald-300">
@@ -544,7 +411,7 @@
             </div>
         </div>
     </div>
-    @endif
+
 
     @stack('scripts')
 </body>
