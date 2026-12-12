@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 300" fill="none" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="case" x2="1" y2="1"><stop stop-color="#d5fbd7"/><stop offset="1" stop-color="#81d99f"/></linearGradient>
+    <pattern id="graph" width="24" height="18" patternUnits="userSpaceOnUse"><path d="M0 18V0h24" stroke="#9ed8ac" stroke-width="1"/></pattern>
+  </defs>
+  <g stroke="#75b88d" stroke-dasharray="3 5"><path d="m26 218 155 76 211-87M47 171l154 76 179-74M212 12v254"/></g>
+  <g stroke="#216843" stroke-width="2">
+    <path d="m57 209 202-85 106 53v11l-202 85-106-53Z" fill="#43a76e"/>
+    <path d="m57 209 202-85 106 53-202 85Z" fill="url(#case)"/>
+    <path d="m108 194 12-129 187-45 9 6-13 132-184 47Z" fill="#4ca976"/>
+    <g transform="matrix(1 -.245 -.09 1 120 65)">
+      <rect width="187" height="131" rx="8" fill="url(#case)"/>
+      <rect x="10" y="10" width="167" height="108" rx="4" fill="#efffe9"/>
+      <path d="M11 30h165"/>
+      <g fill="#26734e" stroke="none"><circle cx="21" cy="20" r="2.4"/><circle cx="30" cy="20" r="2.4"/><circle cx="39" cy="20" r="2.4"/></g>
+      <rect x="19" y="40" width="148" height="66" fill="url(#graph)" stroke="none"/>
+      <path d="m22 96 29-26 23 10 30-30 18 11 40-21" stroke="#188755" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="162" cy="40" r="5" fill="#adf39f"/>
+    </g>
+    <path d="m140 222 88-36 26 12-90 37Z" fill="#e9ffe5"/>
+    <path d="m151 221 76-31m-67 35 76-31" stroke-width="1.4"/>
+  </g>
+  <path d="M66 96h12m-6-6v12m264 26h10m-5-5v10" stroke="#548d68" stroke-width="1.5"/>
+</svg>

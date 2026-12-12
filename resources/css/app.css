@@ -181,5 +181,6 @@
 .category-intro img { width: clamp(7rem, 17vw, 13rem); height: auto; }
 .dark .category-intro { background: linear-gradient(105deg, #192e25, #203b30); border-color: #395448; }
 @media (max-width: 600px) {
-    .category-intro img { display: none; }
+    .category-intro { flex-direction: column; align-items: stretch; }
+    .category-intro img { align-self: center; width: 9rem; }
 }

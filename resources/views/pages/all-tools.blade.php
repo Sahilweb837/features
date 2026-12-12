@@ -8,7 +8,7 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-8 py-10 space-y-10">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div class="category-intro">
         <div>
             <span class="font-mono text-[11px] uppercase tracking-widest text-coco-500">Complete Tools Index</span>
             <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">All {{ $totalTools }}+ Free Online Tools</h1>
@@ -16,11 +16,12 @@
                 Direct access to every utility and its dedicated step-by-step HTML How-To guide. Also browse
                 <a href="{{ route('pages.directory') }}" class="underline font-medium">{{ number_format($totalPresets) }}+ preset guides</a>.
             </p>
-        </div>
-        <div class="flex flex-wrap gap-2">
+            <div class="mt-4 flex flex-wrap gap-2">
             <a href="{{ route('tools.image.compress') }}" class="studio-btn-primary text-xs">Image Compressor</a>
             <a href="{{ route('seo.howto', ['slug' => 'how-to-compress-image-online']) }}" class="studio-btn-secondary text-xs">How to Compress Image</a>
+            </div>
         </div>
+        <img src="{{ asset('images/tools-index.svg') }}" width="420" height="300" alt="">
     </div>
 
     @foreach($categories as $catKey => $catLabel)
