@@ -103,22 +103,28 @@
 
     <section class="lab-launch" aria-labelledby="launch-title">
         <div class="launch-heading">
-            <h2 id="launch-title">Quick launch</h2>
+            <h2 id="launch-title">Inside the tool studio</h2>
             <a href="#tools">Explore all tools <span aria-hidden="true">&rarr;</span></a>
         </div>
-        <div class="lab-shortcuts">
-            @foreach([
-                ['seo', 'SEO & Webmaster', 'Audit pages and inspect metadata.', 'M4 19V9m6 10V5m6 14v-7m4 7H2'],
-                ['developer', 'Developer tools', 'Format code and transform data.', 'm8 7-5 5 5 5m8-10 5 5-5 5m-3-14-3 18'],
-                ['image', 'Image & PDF', 'Resize images and convert files.', 'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M16 8h1'],
-                ['calculator', 'Calculators', 'Work out payments, tax, and percentages.', 'M5 2h14v20H5z M8 6h8 M8 11h2m4 0h2m-8 4h2m4 0h2'],
-            ] as [$key, $label, $description, $icon])
-                <a href="{{ route('tools.category', ['category' => $key]) }}">
-                    <span class="lab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{{ $icon }}"/></svg></span>
-                    <span aria-hidden="true" class="lab-arrow">&nearr;</span>
-                    <strong>{{ $label }}</strong><span>{{ $description }}</span>
-                </a>
-            @endforeach
+        <div class="feature-grid">
+            <a class="feature-tile feature-audit" href="{{ route('tools.seo.audit') }}">
+                <img src="{{ asset('images/workspace-activity.svg') }}" width="420" height="300" alt="">
+                <h3>Website SEO audit <span aria-hidden="true">&nearr;</span></h3>
+                <p>Check a page’s headings, metadata, and links.</p>
+            </a>
+            <a class="feature-tile feature-code" href="{{ route('tools.utility.json') }}">
+                <div><h3>JSON formatter <span aria-hidden="true">&nearr;</span></h3>
+                <p>Turn a compact payload into readable code.</p></div>
+                <pre aria-hidden="true">{
+  "format": "json",
+  "indent": 2
+}</pre>
+            </a>
+            <a class="feature-tile feature-image" href="{{ route('tools.image.compress') }}">
+                <div><h3>Image compressor <span aria-hidden="true">&nearr;</span></h3>
+                <p>Make an image smaller before sharing it.</p></div>
+                <img src="{{ asset('images/toolkit-studio.jpg') }}" width="112" height="82" loading="lazy" alt="">
+            </a>
         </div>
     </section>
     <section id="tools" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20" aria-labelledby="tools-title">
