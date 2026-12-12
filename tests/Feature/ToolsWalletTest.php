@@ -43,7 +43,7 @@ class ToolsWalletTest extends TestCase
         $core->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
         $core->registerXPathNamespace('i', 'http://www.google.com/schemas/sitemap-image/1.1');
         $images = $core->xpath('/s:urlset/s:url[s:loc="https://toolswallet.example/"]/i:image/i:loc');
-        $this->assertCount(4, $images);
+        $this->assertCount(5, $images);
         foreach ($images as $image) {
             $this->assertSame('toolswallet.example', parse_url((string) $image, PHP_URL_HOST));
             $this->assertFileExists(public_path(ltrim(parse_url((string) $image, PHP_URL_PATH), '/')));

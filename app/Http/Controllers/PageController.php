@@ -95,7 +95,7 @@ class PageController extends Controller
                     fn (string $name) => config('app.asset_url')
                         ? asset('images/'.$name)
                         : CanonicalUrl::for(url('images/'.$name)),
-                    ['tool-organizer.jpg', 'task-photos.jpg', 'task-documents.jpg', 'task-data.jpg']
+                    ['studio-desktop.jpg', 'studio-swatches.jpg', 'task-photos.jpg', 'task-documents.jpg', 'task-data.jpg']
                 ),
             ],
             ['loc' => route('pages.all_tools'), 'priority' => '0.9', 'changefreq' => 'weekly'],

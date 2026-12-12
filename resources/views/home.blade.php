@@ -83,15 +83,15 @@
 }">
     <section class="lab-hero" aria-labelledby="landing-title">
         <div class="lab-intro">
-            <h1 id="landing-title">Your everyday<br><em>toolkit.</em></h1>
-            <p>From the first draft to the final upload, find tools for writing, images, code, and everything you publish.</p>
+            <h1 id="landing-title">Your everyday <em>toolkit.</em></h1>
+            <p>Polish a photo, format a file, or check a website. Pick a tool and get straight to work.</p>
             <div class="hero-actions">
                 <a href="#tools" class="hero-primary">Browse tools <span aria-hidden="true">&rarr;</span></a>
                 <a href="#quick-counter">Try a tool <span aria-hidden="true">&darr;</span></a>
             </div>
             <div class="hero-totals"><strong>{{ number_format($tools->count()) }}</strong> tools <span aria-hidden="true">&middot;</span> <strong>{{ $grouped->count() }}</strong> categories</div>
         </div>
-        <img class="organizer-art" src="{{ asset('images/tool-organizer.jpg') }}" width="1536" height="1024" fetchpriority="high" alt="A green acrylic organizer holding image, code, and document cards.">
+        <img class="organizer-art" src="{{ asset('images/studio-desktop.jpg') }}" width="2172" height="724" fetchpriority="high" alt="Mint desktop computer and translucent green swatches on a studio desk.">
     </section>
     <section class="lab-launch" aria-labelledby="launch-title">
         <div class="launch-heading">
@@ -117,6 +117,18 @@
                 <p>Make an image smaller before sharing it.</p></div>
                 <img src="{{ asset('images/toolkit-studio.jpg') }}" width="112" height="82" loading="lazy" alt="">
             </a>
+        </div>
+    </section>
+    <section class="color-studio" aria-labelledby="color-title">
+        <img src="{{ asset('images/studio-swatches.jpg') }}" width="1536" height="1024" loading="lazy" alt="Emerald, seafoam, and amber swatches beside a paper color wheel.">
+        <div>
+            <h2 id="color-title">The color studio</h2>
+            <p>Start with a shade you like. Find its color values, mix a second shade, or build a palette for your next design.</p>
+            <ul>
+                @foreach(['color-picker' => 'Pick a color', 'color-mixer' => 'Mix two colors', 'color-palette-generator' => 'Generate a palette'] as $slug => $label)
+                    <li><a href="{{ route('tools.studio', ['slug' => $slug]) }}">{{ $label }} <span aria-hidden="true">&nearr;</span></a></li>
+                @endforeach
+            </ul>
         </div>
     </section>
     <section class="task-paths" aria-labelledby="paths-title">
@@ -197,6 +209,21 @@
         </div>
     </section>
 
+    <section class="task-paths photo-guides" aria-labelledby="photo-guides-title">
+        <h2 id="photo-guides-title">Photo editing guides</h2>
+        <div class="task-path-grid">
+            @foreach([
+                ['how-to-compress-jpg-without-losing-quality', 'Compress a JPG', 'Choose a quality setting that keeps fine details readable.'],
+                ['how-to-reduce-image-size-in-kb-for-exams', 'Meet an upload limit', 'Resize an application photo to fit a form’s file size limit.'],
+                ['how-to-convert-images-to-webp-for-seo', 'Convert photos to WebP', 'Prepare lighter images for a website and check the result.'],
+            ] as [$slug, $title, $description])
+                <article>
+                    <h3><a href="{{ route('seo.howto', ['slug' => $slug]) }}">{{ $title }} <span aria-hidden="true">&rarr;</span></a></h3>
+                    <p>{{ $description }}</p>
+                </article>
+            @endforeach
+        </div>
+    </section>
     <section id="how-it-works" class="scroll-mt-24 bg-[#e3f4e9] dark:bg-obsidian-soft border-y border-coco-200/70 dark:border-obsidian-border" aria-labelledby="how-title">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20">
             <div class="max-w-2xl"><h2 id="how-title" class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">How it works</h2><p class="mt-4 text-lg leading-7 text-coco-700 dark:text-coco-200">Each tool page explains what to enter and how to use the result.</p></div>
