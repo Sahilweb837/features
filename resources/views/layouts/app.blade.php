@@ -55,7 +55,7 @@
     <meta property="og:url" content="{{ $__rawCanonical }}">
 
     @if(request()->routeIs('home'))
-        <meta property="og:image" content="{{ asset('images/toolkit-studio.jpg') }}">
+        <meta property="og:image" content="{{ asset('images/tool-organizer.jpg') }}">
         <meta property="og:image:width" content="1536">
         <meta property="og:image:height" content="1024">
     @endif
@@ -64,7 +64,7 @@
     <meta name="twitter:title" content="{{ $__resolvedTitle }}">
     <meta name="twitter:description" content="@yield('meta_description', $__defaultDesc)">
     @if(request()->routeIs('home'))
-        <meta name="twitter:image" content="{{ asset('images/toolkit-studio.jpg') }}">
+        <meta name="twitter:image" content="{{ asset('images/tool-organizer.jpg') }}">
     @endif
 
     @if(request()->routeIs('home'))

@@ -92,7 +92,7 @@
     border-bottom: 1px solid var(--hero-line);
     background-color: var(--hero-surface);
     padding-block: clamp(2.5rem, 5vw, 5rem);
-    background-image: radial-gradient(ellipse at 90% 60%, #71cd8d22, transparent 60%);
+    background-image: radial-gradient(ellipse at 80% 55%, #8de8a830, transparent 56%);
 }
 .lab-intro h1 {
     font-size: clamp(3.2rem, 5.8vw, 6.7rem);
@@ -108,26 +108,6 @@
 .lab-search svg, .lab-icon svg { width: 1.25rem; height: 1.25rem; }
 .lab-search input { width: 0; flex: 1; background: transparent; outline: none; font-size: .88rem; }
 .lab-search button { border-radius: .55rem; width: 2.75rem; height: 2.75rem; color: white; background: #146f47; font-size: 1.35rem; }
-.studio-blueprint {
-    overflow: hidden;
-    border: 1px solid #98c7a3;
-    border-radius: 1.25rem;
-    background-color: #def3de;
-    background-image: linear-gradient(#69a87a24 1px, transparent 1px), linear-gradient(90deg, #69a87a24 1px, transparent 1px);
-    background-size: 22px 22px;
-}
-.lab-art { width: 100%; height: clamp(13rem, 23vw, 22rem); object-fit: contain; }
-.blueprint-caption {
-    display: flex;
-    justify-content: space-between;
-    gap: .75rem;
-    padding: .85rem 1.25rem;
-    background: #104e35;
-    color: #d1eddb;
-    font-size: .85rem;
-}
-.blueprint-caption strong { color: white; font-variant-numeric: tabular-nums; font-size: 1.15rem; }
-.blueprint-caption a:hover, .launch-heading a:hover { text-decoration: underline; }
 .launch-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .launch-heading a { font-size: .85rem; font-weight: 600; color: var(--hero-muted); }
 .lab-launch { padding-block: 2rem; background: var(--hero-surface); border-bottom: 1px solid var(--hero-line); }
@@ -150,10 +130,8 @@
 }
 @media (max-width: 700px) {
     .lab-hero { grid-template-columns: 1fr; padding-top: 2rem; }
-    .lab-art { height: 12rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-    .lab-art { animation: toolkit-arrive .7s ease-out both; }
     @keyframes toolkit-arrive { from { opacity: 0; transform: translateY(10px); } }
 }
 
@@ -209,4 +187,51 @@
 @media (max-width: 600px) {
     .category-intro { flex-direction: column; align-items: stretch; }
     .category-intro img { align-self: center; width: 9rem; }
+}
+
+.hero-actions, .hero-totals, .directory-heading {
+    display: flex;
+    align-items: center;
+}
+.hero-actions { flex-wrap: wrap; gap: 1.25rem; margin-top: 1.8rem; }
+.hero-actions a { display: inline-flex; align-items: center; gap: .65rem; min-height: 44px; font-size: .92rem; font-weight: 650; }
+.hero-actions a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.hero-primary { background: #126f47; color: white; border-radius: .65rem; padding: .75rem 1.2rem; }
+.hero-totals { gap: .4rem; color: var(--hero-muted); margin-top: 1.25rem; font-size: .85rem; }
+.hero-totals span { margin-inline: .2rem; }
+.directory-heading { justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.directory-heading h2 { font-size: clamp(2rem, 4vw, 3.6rem); line-height: 1.05; letter-spacing: -.06em; font-weight: 650; }
+.directory-heading .lab-search { margin: 0; width: min(100%, 25rem); }
+.directory-layout { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); align-items: start; gap: clamp(1rem, 3vw, 3rem); }
+.directory-sidebar { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; border: 1px solid var(--hero-line); border-radius: 1rem; padding: .75rem; }
+.directory-sidebar h3 { padding: .5rem .65rem .85rem; font-weight: 700; }
+.directory-filters button { display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: 100%; min-height: 44px; padding: .5rem .65rem; border-radius: .5rem; text-align: left; font-size: .9rem; }
+.directory-filters button:hover { text-decoration: underline; }
+.directory-filters button[aria-pressed="true"] { color: #075331; font-weight: 650; background: #dcf6e5; }
+.directory-filters span { font-variant-numeric: tabular-nums; font-size: .75rem; }
+.tool-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .85rem; }
+@media (max-width: 760px) {
+    .directory-layout { grid-template-columns: minmax(0, 1fr); }
+    .directory-sidebar { position: static; max-height: none; }
+    .directory-filters { display: flex; overflow-x: auto; gap: .4rem; }
+    .directory-filters button { flex: none; width: auto; }
+}
+.organizer-art { width: 100%; height: auto; border-radius: 1.3rem; border: 1px solid var(--hero-line); box-shadow: 0 16px 45px -32px #124d32; }
+.lab-intro h1 { font-size: clamp(3.5rem, 6.7vw, 6.6rem); }
+.task-paths, .quick-counter { max-width: 80rem; margin-inline: auto; padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 4rem); }
+.task-paths h2, .quick-counter h2 { font-size: clamp(2rem, 3.5vw, 3.3rem); font-weight: 650; line-height: 1.08; letter-spacing: -.055em; }
+.task-path-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: clamp(1rem,3vw,3rem); margin-top: 2rem; }
+.task-path-grid article { border-top: 2px solid #57a879; padding-top: 1rem; }
+.task-path-grid h3 { font-size: 1.25rem; font-weight: 650; letter-spacing: -.035em; }
+.task-path-grid p, .quick-counter p { margin: .65rem 0 1rem; color: var(--hero-muted); line-height: 1.6; }
+.task-path-grid a, .quick-counter a { display: table; font-weight: 600; padding-block: .45rem; text-decoration: underline; text-decoration-color: #77a78c; text-underline-offset: .28rem; }
+.quick-counter { display: grid; align-items: center; grid-template-columns: .85fr 1.15fr; gap: clamp(1.5rem,6vw,6rem); background-color: #114b34; color: white; background-image: linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px); background-size: 24px 24px; }
+.quick-counter p { color: #d4eddf; max-width: 31rem; }
+.counter-editor { display: grid; border-radius: 1rem; padding: 1rem 1.25rem; background: var(--hero-surface); color: var(--hero-ink); }
+.counter-editor label { font-size: .85rem; font-weight: 650; }
+.counter-editor textarea { width: 100%; resize: vertical; margin: .7rem 0; padding: .65rem; border: 1px solid var(--hero-line); border-radius: .5rem; background: var(--hero-surface); }
+.counter-editor output { display: flex; flex-wrap: wrap; gap: 1.2rem; color: var(--hero-muted); font-size: .88rem; }
+.counter-editor b { color: var(--hero-ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+    .task-path-grid, .quick-counter { grid-template-columns: minmax(0, 1fr); }
 }

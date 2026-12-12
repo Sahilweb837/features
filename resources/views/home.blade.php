@@ -83,22 +83,15 @@
 }">
     <section class="lab-hero" aria-labelledby="landing-title">
         <div class="lab-intro">
-            <h1 id="landing-title">Everyday work.<br><em>Better tools.</em></h1>
-            <p>Audit a website, compress an image, or format a file. Find the right tool for the job and use it in your browser.</p>
+            <h1 id="landing-title">Your everyday<br><em>toolkit.</em></h1>
+            <p>From the first draft to the final upload, find tools for writing, images, code, and everything you publish.</p>
             <div class="hero-actions">
                 <a href="#tools" class="hero-primary">Browse tools <span aria-hidden="true">&rarr;</span></a>
-                <a href="#launch-title">Explore highlights <span aria-hidden="true">&darr;</span></a>
+                <a href="#quick-counter">Try a tool <span aria-hidden="true">&darr;</span></a>
             </div>
             <div class="hero-totals"><strong>{{ number_format($tools->count()) }}</strong> tools <span aria-hidden="true">&middot;</span> <strong>{{ $grouped->count() }}</strong> categories</div>
         </div>
-        <div class="studio-blueprint">
-            <svg class="blueprint-lines" viewBox="0 0 480 320" preserveAspectRatio="none" aria-hidden="true">
-                <g fill="none" stroke="currentColor" stroke-dasharray="4 5"><path d="M0 65H108L220 160H480M0 250H110L240 150L342 65H480M242 160L342 250H480"/></g>
-            </svg>
-            <img class="lab-art" src="{{ asset('images/toolkit-layers.svg') }}" width="420" height="340" alt="">
-            <a class="blueprint-link blueprint-json" href="{{ route('tools.utility.json') }}"><b aria-hidden="true">{ }</b> JSON formatter</a>
-            <a class="blueprint-link blueprint-image" href="{{ route('tools.image.compress') }}"><b aria-hidden="true">&#9639;</b> Image compressor</a>
-        </div>
+        <img class="organizer-art" src="{{ asset('images/tool-organizer.jpg') }}" width="1536" height="1024" fetchpriority="high" alt="A green acrylic organizer holding image, code, and document cards.">
     </section>
     <section class="lab-launch" aria-labelledby="launch-title">
         <div class="launch-heading">
@@ -124,6 +117,41 @@
                 <p>Make an image smaller before sharing it.</p></div>
                 <img src="{{ asset('images/toolkit-studio.jpg') }}" width="112" height="82" loading="lazy" alt="">
             </a>
+        </div>
+    </section>
+    <section class="task-paths" aria-labelledby="paths-title">
+        <h2 id="paths-title">What are you working on?</h2>
+        <div class="task-path-grid">
+            <article>
+                <h3>Prepare a photo set</h3>
+                <p>Change the file format, then shrink a batch of images for upload.</p>
+                <a href="{{ route('tools.image.convert') }}">Convert an image &rarr;</a>
+                <a href="{{ route('tools.image.batch') }}">Compress a batch &rarr;</a>
+            </article>
+            <article>
+                <h3>Publish a document</h3>
+                <p>Package scanned pages or a plain-text draft into a shareable PDF.</p>
+                <a href="{{ route('tools.pdf.images') }}">Combine images into a PDF &rarr;</a>
+                <a href="{{ route('tools.pdf.text') }}">Turn text into a PDF &rarr;</a>
+            </article>
+            <article>
+                <h3>Inspect a data file</h3>
+                <p>Read a CSV as a table or expand a compact JSON response.</p>
+                <a href="{{ route('tools.data.csv') }}">View a CSV &rarr;</a>
+                <a href="{{ route('tools.utility.json') }}">Format JSON &rarr;</a>
+            </article>
+        </div>
+    </section>
+    <section id="quick-counter" class="quick-counter" aria-labelledby="counter-title" x-data="{ draft: '' }">
+        <div>
+            <h2 id="counter-title">Count as you write.</h2>
+            <p>Paste a headline or a paragraph for a live word and character count.</p>
+            <a href="{{ route('tools.utility.words') }}">Open the full text analyzer &rarr;</a>
+        </div>
+        <div class="counter-editor">
+            <label for="quick-draft">Your text</label>
+            <textarea id="quick-draft" rows="3" x-model="draft" placeholder="Start typing here…"></textarea>
+            <output for="quick-draft" aria-live="off"><span><b x-text="draft.trim() ? draft.trim().split(/\s+/).length : 0">0</b> words</span><span><b x-text="draft.length">0</b> characters</span></output>
         </div>
     </section>
     <section id="tools" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20" aria-labelledby="tools-title">
