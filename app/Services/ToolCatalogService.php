@@ -139,6 +139,8 @@ class ToolCatalogService
 
             // ================= TEXT & WRITING (18) =================
             self::dedicated('word-counter', 'Word & Text Analyzer', 'text', 'Real-time word count, character count, sentence density, and reading time estimator.', 'tools.utility.words', true, 120),
+            self::studio('speech-timer', 'Speech Time Estimator', 'text', 'Estimate the length of a script at your speaking pace in words per minute.', 'text_suite', 'speech_time'),
+            self::studio('sentence-length', 'Sentence Length Checker', 'text', 'Count words in each sentence and find long passages to revise.', 'text_suite', 'sentence_length'),
             self::dedicated('lorem-generator', 'Lorem Ipsum Generator', 'text', 'Generate clean placeholder paragraphs, sentences, or HTML blocks for UI mockups.', 'tools.utility.lorem', false, 120),
             self::dedicated('case-converter', 'Case Converter & Cleaner', 'text', 'Transform text to Title Case, camelCase, snake_case, kebab-case, and strip duplicates.', 'tools.utility.case', false, 120),
             self::studio('line-sorter', 'Alphabetical Line Sorter', 'text', 'Sort lines A–Z, Z–A, numerically, or by line length.', 'text_suite', 'sort_lines'),

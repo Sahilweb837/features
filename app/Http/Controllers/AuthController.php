@@ -118,6 +118,8 @@ class AuthController extends Controller
         $recentAudits = $user->seoAudits()->latest('created_at')->limit(10)->get();
         $recentTyping = $user->typingResults()->latest('created_at')->limit(10)->get();
 
-        return view('dashboard', compact('user', 'recentLogs', 'recentAudits', 'recentTyping'));
+        $toolGroups = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get()->groupBy('category');
+
+        return view('dashboard', compact('user', 'recentLogs', 'recentAudits', 'recentTyping', 'toolGroups'));
     }
 }

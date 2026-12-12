@@ -26,6 +26,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
 
         seedDefaults() {
             const defaults = {
+                speech_time: { pace: 140 },
                 serp: { title: 'ToolsWallet — Precision Digital Utility Studio', url: 'https://toolswallet.local/tools/seo/audit', desc: 'Audit websites for SEO flaws, generate sitemaps, test typing speed, and compress 100 images at once.' },
                 utm: { url: 'https://toolswallet.local', source: 'newsletter', medium: 'email', campaign: 'launch_2026' },
                 canonical: { url: 'https://toolswallet.local/tools/seo/audit' },
@@ -219,6 +220,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
 
         controls() {
             const map = {
+                speech_time: [{ key: 'pace', label: 'Speaking pace (words per minute)', type: 'number' }],
                 serp: [
                     { key: 'title', label: 'Title', type: 'text' },
                     { key: 'url', label: 'URL', type: 'text' },
@@ -715,6 +717,22 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                         const arr = new Uint32Array(len); crypto.getRandomValues(arr);
                         return Array.from(arr, n => n % 10).join('');
                     }).join('\n');
+                } else if (m === 'speech_time' || m === 'sentence_length') {
+                    const countWords = text => (text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*/gu) || []).length;
+                    const count = countWords(this.input);
+                    if (!count) {
+                        this.output = 'Enter a passage to analyze.';
+                    } else if (m === 'speech_time') {
+                        const pace = Number(p.pace);
+                        if (!Number.isFinite(pace) || pace < 1) throw new Error('Enter a speaking pace of at least one word per minute.');
+                        const seconds = Math.ceil(count * 60 / pace);
+                        this.output = count + ' words · Estimated speaking time: ' + Math.floor(seconds / 60) + ' min ' + seconds % 60 + ' sec';
+                    } else {
+                        const sentences = typeof Intl.Segmenter === 'function'
+                            ? Array.from(new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(this.input), part => part.segment)
+                            : this.input.split(/[.!?।]+/u);
+                        this.output = sentences.filter(countWords).map(sentence => countWords(sentence) + ' words — ' + sentence.trim()).join('\n');
+                    }
                 } else if (m === 'sort_lines') {
                     this.output = this.input.split(/\r?\n/).sort((a, b) => a.localeCompare(b)).join('\n');
                 } else if (m === 'dedupe') {
@@ -962,6 +980,10 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     this.output = `Total Headings: ${matches.length}\nH1 Count: ${h1Count} ${h1Count === 1 ? '(Optimal)' : '(Recommend exactly 1 H1)'}\nSkipped Levels: ${skips}\n\n${lines.join('\n') || 'No <h1>-<h6> tags found.'}`;
                 } else if (m === 'readability') {
                     const words = (this.input.match(/\b[a-zA-Z0-9']+\b/g) || []);
+                    if (!words.length) {
+                        this.output = 'Enter an English passage to estimate its reading level.';
+                        return;
+                    }
                     const sentences = Math.max(1, (this.input.match(/[.!?]+/g) || []).length);
                     const syllables = words.reduce((s, w) => s + Math.max(1, (w.toLowerCase().replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').match(/[aeiouy]{1,2}/g) || []).length), 0);
                     const wCount = Math.max(1, words.length);

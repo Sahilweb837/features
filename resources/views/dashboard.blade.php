@@ -11,11 +11,29 @@
             <h1 class="mt-3 font-serif text-4xl sm:text-5xl lg:text-6xl leading-tight text-obsidian dark:text-alabaster">Welcome back, {{ $user->name }}</h1>
             <p class="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-coco-700 dark:text-coco-200">Pick up where you left off, or choose a tool to get something done.</p>
             <div class="mt-7 flex flex-wrap gap-3">
-                <a href="{{ route('home') }}#tools" class="studio-btn-primary">Explore all tools <span aria-hidden="true">→</span></a>
+                <a href="#dashboard-tools" class="studio-btn-primary">Explore all tools <span aria-hidden="true">↓</span></a>
                 <a href="{{ route('tools.seo.audit') }}" class="studio-btn-secondary">Start an SEO audit</a>
             </div>
         </div>
         <img src="{{ asset('images/workspace-activity.svg') }}" width="420" height="300" alt="">
+    </section>
+
+    <section id="dashboard-tools" class="scroll-mt-24 space-y-4" aria-labelledby="dashboard-tools-title">
+        <h2 id="dashboard-tools-title" class="font-serif text-3xl">All tools</h2>
+        <div class="grid gap-3 sm:grid-cols-2 items-start">
+            @forelse($toolGroups as $category => $items)
+                <details class="studio-card px-5">
+                    <summary class="cursor-pointer py-4 font-semibold">{{ \App\Services\ToolCatalogService::categories()[$category] ?? ucfirst($category) }} ({{ $items->count() }})</summary>
+                    <ul class="border-t pb-3">
+                        @foreach($items as $item)
+                            <li><a class="inline-flex min-h-11 items-center hover:underline" href="{{ \App\Services\ToolCatalogService::urlForSlug($item->slug) }}">{{ $item->name }}</a></li>
+                        @endforeach
+                    </ul>
+                </details>
+            @empty
+                <p>No tools are available yet.</p>
+            @endforelse
+        </div>
     </section>
 
     <section aria-labelledby="activity-heading" class="space-y-4">
