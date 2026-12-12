@@ -49,6 +49,7 @@
     --hero-line: #d5e5da;
     --hero-surface: #fff;
     color: var(--hero-ink);
+    background-color: var(--hero-surface);
 }
 .dark .landing-page {
     --hero-ink: #e8f7ec;
@@ -68,8 +69,8 @@
     align-items: center;
     border-bottom: 1px solid var(--hero-line);
     background-color: var(--hero-surface);
-    background-image: linear-gradient(90deg, transparent 35%, #75be890e), linear-gradient(#72af8314 1px, transparent 1px), linear-gradient(90deg,#72af8314 1px, transparent 1px);
-    background-size: auto, 26px 26px, 26px 26px;
+    padding-block: clamp(2.5rem, 5vw, 5rem);
+    background-image: radial-gradient(ellipse at 90% 60%, #71cd8d22, transparent 60%);
 }
 .lab-intro h1 {
     font-size: clamp(3.2rem, 5.8vw, 6.7rem);
@@ -85,12 +86,35 @@
 .lab-search svg, .lab-icon svg { width: 1.25rem; height: 1.25rem; }
 .lab-search input { width: 0; flex: 1; background: transparent; outline: none; font-size: .88rem; }
 .lab-search button { border-radius: .55rem; width: 2.75rem; height: 2.75rem; color: white; background: #146f47; font-size: 1.35rem; }
-.lab-art { width: 100%; height: auto; border-radius: 1.25rem; box-shadow: 0 12px 32px -18px #214e3c55; }
+.studio-blueprint {
+    overflow: hidden;
+    border: 1px solid #98c7a3;
+    border-radius: 1.25rem;
+    background-color: #def3de;
+    background-image: linear-gradient(#69a87a24 1px, transparent 1px), linear-gradient(90deg, #69a87a24 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+.lab-art { width: 100%; height: clamp(13rem, 23vw, 22rem); object-fit: contain; }
+.blueprint-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .85rem 1.25rem;
+    background: #104e35;
+    color: #d1eddb;
+    font-size: .85rem;
+}
+.blueprint-caption strong { color: white; font-variant-numeric: tabular-nums; font-size: 1.15rem; }
+.blueprint-caption a:hover, .launch-heading a:hover { text-decoration: underline; }
+.launch-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.launch-heading a { font-size: .85rem; font-weight: 600; color: var(--hero-muted); }
 .lab-launch { padding-block: 2rem; background: var(--hero-surface); border-bottom: 1px solid var(--hero-line); }
 .lab-launch h2 { font-size: 1.45rem; font-weight: 700; letter-spacing: -.045em; }
-.lab-shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; margin-top: 1rem; }
+.lab-shortcuts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 11rem),1fr)); gap: .85rem; margin-top: 1rem; }
 .lab-shortcuts a { padding: 1.2rem; border: 1px solid var(--hero-line); border-radius: .9rem; background: var(--hero-surface); }
 .lab-shortcuts a:hover, .lab-shortcuts a:focus-visible { border-color: #42825e; }
+.lab-shortcuts a:first-child { background: #104e35; color: white; border-color: #104e35; }
+.lab-shortcuts a:first-child :is(.lab-arrow, strong + span) { color: #c5e7cf; }
 .lab-icon { display: inline-grid; place-items: center; width: 2.65rem; height: 2.65rem; border-radius: .7rem; background: #dcf3e3; color: #20673f; }
 .lab-shortcuts a:nth-child(2) .lab-icon { background: #ecf5d9; color: #557523; }
 .lab-shortcuts a:nth-child(3) .lab-icon { background: #dff3ed; color: #276f62; }
@@ -99,8 +123,8 @@
 .lab-shortcuts strong + span { font-size: .85rem; color: var(--hero-muted); }
 @media (max-width: 700px) {
     .lab-hero { grid-template-columns: 1fr; padding-top: 2rem; }
-    .lab-art { max-height: 15rem; object-fit: cover; }
-    .lab-shortcuts { grid-template-columns: 1fr; }
+    .lab-art { height: 12rem; }
+    .lab-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: no-preference) {
     .lab-art { animation: toolkit-arrive .7s ease-out both; }
@@ -108,6 +132,17 @@
 }
 
 [x-cloak] { display: none !important; }
+.sidebar-section-title {
+    margin-inline: .75rem;
+    padding-block: 1.25rem .35rem;
+    border-top: 1px solid #81a78e40;
+    color: #527260;
+    font-size: .7rem;
+    font-weight: 650;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.dark .sidebar-section-title { color: #aec9b7; }
 .tw-grid-bg {
     --grid-line: #2574470d;
     background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);

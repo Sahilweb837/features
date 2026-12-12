@@ -204,7 +204,7 @@
                 mobileNav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                 sidebarOpen ? 'lg:w-64' : 'lg:w-0 lg:overflow-hidden lg:border-r-0'
            ]"
-           class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-coco-50/95 dark:bg-obsidian-soft/95 backdrop-blur-sm border-r border-coco-200/70 dark:border-obsidian-border flex flex-col justify-between transition-all duration-200">
+           class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 shrink-0 bg-white dark:bg-obsidian-soft border-r border-coco-200/70 dark:border-obsidian-border flex flex-col justify-between transition-all duration-200">
         <div class="flex-1 min-h-0 flex flex-col">
             <!-- Brand Header -->
             <div class="h-14 px-5 flex items-center justify-between shrink-0 border-b border-coco-200/50 dark:border-obsidian-border">
@@ -227,7 +227,7 @@
             <!-- Scrollable Workspace Dropdown Navigation -->
             <div class="px-3 pt-4 pb-4 overflow-y-auto flex-1">
                 <div class="px-3 mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-coco-400 dark:text-coco-300/60">Workspace</div>
-                <nav class="space-y-1">
+                <nav class="space-y-1" aria-label="Tool workspace">
                     <a href="{{ route('home') }}"
                        class="flex min-h-11 items-center gap-2.5 px-3 py-1.5 rounded-lg text-sm transition {{ request()->routeIs('home') ? 'bg-[#dff5e7] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#eaf5ee] dark:hover:bg-obsidian-elevated/60' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>
@@ -249,20 +249,23 @@
                         </a>
                     @endauth
 
+                    <div class="sidebar-section-title">Tool categories</div>
                     @foreach($navCategories as $catKey => $catLabel)
                         @php
                             $catTools = $sidebarTools->get($catKey, collect());
-                            $isCatActive = request()->routeIs('home') && $activeCat === $catKey;
+                            $isCatActive = (request()->routeIs('home') && $activeCat === $catKey)
+                                || (request()->routeIs('tools.category') && request()->route('category') === $catKey);
                         @endphp
                         <div>
                             <div class="flex items-center justify-between rounded-lg transition {{ $isCatActive ? 'bg-[#dff5e7] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-700 dark:text-coco-200 hover:bg-[#eaf5ee] dark:hover:bg-obsidian-elevated/60' }}">
                                 <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="flex min-h-11 flex-1 items-center gap-2.5 px-3 py-1.5 text-sm min-w-0">
-                                    <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $isCatActive ? 'bg-[#126f47]' : 'bg-coco-300' }}"></span>
+                                    <svg class="w-4 h-4 shrink-0 text-coco-600 dark:text-coco-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
                                     <span class="truncate">{{ $catLabel }}</span>
                                 </a>
                                 <button type="button"
                                         @click="openCat = (openCat === '{{ $catKey }}' ? '' : '{{ $catKey }}')"
                                         aria-label="Toggle {{ $catLabel }} dropdown"
+                                        :aria-expanded="openCat === '{{ $catKey }}'"
                                         class="min-h-11 min-w-11 flex items-center justify-center text-coco-500 hover:text-obsidian dark:hover:text-alabaster">
                                     <svg class="w-3.5 h-3.5 transition-transform duration-150" :class="openCat === '{{ $catKey }}' ? 'rotate-180' : ''" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path d="m6 9 6 6 6-6"/>

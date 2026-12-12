@@ -83,8 +83,8 @@
 }">
     <section class="lab-hero" aria-labelledby="landing-title">
         <div class="lab-intro">
-            <h1 id="landing-title">Your everyday<br><em>toolkit.</em></h1>
-            <p>Audit a website, format code, or convert a file. Find the right tool among {{ number_format($tools->count()) }} free utilities.</p>
+            <h1 id="landing-title">Your everyday<br><em>tool studio.</em></h1>
+            <p>Audit a website, format code, or convert a file. Pick a tool and get straight to work.</p>
             <form action="#tools" class="lab-search" @submit.prevent="document.getElementById('tools').scrollIntoView()">
                 <label for="tool-search" class="sr-only">Search tools by name or task</label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
@@ -92,16 +92,26 @@
                 <button type="submit" aria-label="Show matching tools">&rarr;</button>
             </form>
         </div>
-        <img class="lab-art" src="{{ asset('images/toolkit-studio.jpg') }}" width="1536" height="1024" fetchpriority="high" alt="An emerald desk organizer with a calculator, ruler, and graph paper">
+        <div class="studio-blueprint">
+            <img class="lab-art" src="{{ asset('images/toolkit-layers.svg') }}" width="420" height="340" alt="">
+            <div class="blueprint-caption">
+                <a href="#tools"><strong>{{ number_format($tools->count()) }}</strong> tools</a>
+                <span><strong>{{ $grouped->count() }}</strong> categories</span>
+            </div>
+        </div>
     </section>
 
     <section class="lab-launch" aria-labelledby="launch-title">
-        <h2 id="launch-title">Quick launch</h2>
+        <div class="launch-heading">
+            <h2 id="launch-title">Quick launch</h2>
+            <a href="#tools">Explore all tools <span aria-hidden="true">&rarr;</span></a>
+        </div>
         <div class="lab-shortcuts">
             @foreach([
                 ['seo', 'SEO & Webmaster', 'Audit pages and inspect metadata.', 'M4 19V9m6 10V5m6 14v-7m4 7H2'],
                 ['developer', 'Developer tools', 'Format code and transform data.', 'm8 7-5 5 5 5m8-10 5 5-5 5m-3-14-3 18'],
                 ['image', 'Image & PDF', 'Resize images and convert files.', 'M3 4h18v16H3z M3 16l6-6 5 5 3-3 4 4 M16 8h1'],
+                ['calculator', 'Calculators', 'Work out payments, tax, and percentages.', 'M5 2h14v20H5z M8 6h8 M8 11h2m4 0h2m-8 4h2m4 0h2'],
             ] as [$key, $label, $description, $icon])
                 <a href="{{ route('tools.category', ['category' => $key]) }}">
                     <span class="lab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="{{ $icon }}"/></svg></span>
