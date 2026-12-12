@@ -189,6 +189,7 @@
 
     @php
         $activeCat = request('category', 'all');
+        $publicNavigation = request()->routeIs('home', 'pages.about', 'pages.contact');
         $navCategories = \App\Services\ToolCatalogService::categories();
         $sidebarTools = $allActiveTools->groupBy('category');
     @endphp
@@ -196,6 +197,7 @@
     <!-- Modern Subtle SaaS Gridline Background -->
     <div aria-hidden="true" class="tw-grid-bg fixed inset-0 z-0 pointer-events-none"></div>
 
+    @unless($publicNavigation)
     <!-- Mobile Sidebar Backdrop -->
     <div x-show="mobileNav" @click="mobileNav = false" x-transition.opacity class="fixed inset-0 z-40 bg-obsidian/40 backdrop-blur-xs lg:hidden" style="display:none;"></div>
 
@@ -325,10 +327,13 @@
             @endauth
         </div>
     </aside>
+    @endunless
 
     <!-- Main Workspace Column -->
     <div class="relative z-10 flex-1 min-w-0 flex flex-col">
-        <!-- Top Breadcrumb Header -->
+        @if($publicNavigation)
+            @include('layouts.public-header')
+        @else
         <header class="sticky top-0 z-30 h-14 border-b border-coco-200/70 dark:border-obsidian-border bg-white/95 dark:bg-obsidian/95 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3 text-xs text-coco-500 dark:text-coco-300">
                 <button @click="toggleSidebar()" type="button" aria-label="Toggle navigation" aria-controls="workspace-sidebar" :aria-expanded="mobileNav || sidebarOpen" class="min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-coco-200/80 dark:border-obsidian-border text-obsidian dark:text-alabaster hover:bg-coco-50 dark:hover:bg-obsidian-soft transition">
@@ -356,6 +361,7 @@
                 </button>
             </div>
         </header>
+        @endif
 
         <!-- Main Page Content -->
         <main class="workspace-content flex-1">

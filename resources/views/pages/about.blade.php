@@ -10,7 +10,7 @@
 
     <div class="studio-card p-6 sm:p-8 space-y-5 text-sm text-coco-700 dark:text-coco-200 leading-relaxed">
         <p><strong>ToolsWallet</strong> brings together <strong>{{ $toolCount }}+ precision utilities</strong> across SEO auditing, batch image compression, PDF conversion, CSV/spreadsheet viewing, developer encoding, security hashing, typing tests (English &amp; Hindi), and financial calculators.</p>
-        <p>Use the sidebar to browse by category, or press <kbd class="px-1.5 py-0.5 rounded bg-coco-100 dark:bg-obsidian font-mono text-xs">Ctrl+K</kbd> to find a tool by name. Each tool has its own page that you can bookmark or share.</p>
+        <p><a class="underline" href="{{ route('home') }}#tools">Browse tools by category</a>, or press <kbd class="px-1.5 py-0.5 rounded bg-coco-100 dark:bg-obsidian font-mono text-xs">Ctrl+K</kbd> to find a tool by name. Each tool has its own page that you can bookmark or share.</p>
     </div>
 </div>
 @endsection

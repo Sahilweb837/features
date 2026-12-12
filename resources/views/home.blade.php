@@ -66,7 +66,7 @@
         ? $requestedCategory
         : 'all';
     $grouped = $tools->groupBy('category');
-    $featuredTools = $tools->where('is_featured', true)->take(6);
+
 @endphp
 
 <div class="landing-page" x-data="{
@@ -83,27 +83,26 @@
 }">
     <section class="lab-hero" aria-labelledby="landing-title">
         <div class="lab-intro">
-            <h1 id="landing-title">Your everyday<br><em>tool studio.</em></h1>
-            <p>Audit a website, format code, or convert a file. Pick a tool and get straight to work.</p>
-            <form action="#tools" class="lab-search" @submit.prevent="document.getElementById('tools').scrollIntoView()">
-                <label for="tool-search" class="sr-only">Search tools by name or task</label>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-                <input id="tool-search" type="search" x-model="search" placeholder="Search tools by name or task">
-                <button type="submit" aria-label="Show matching tools">&rarr;</button>
-            </form>
+            <h1 id="landing-title">Everyday work.<br><em>Better tools.</em></h1>
+            <p>Audit a website, compress an image, or format a file. Find the right tool for the job and use it in your browser.</p>
+            <div class="hero-actions">
+                <a href="#tools" class="hero-primary">Browse tools <span aria-hidden="true">&rarr;</span></a>
+                <a href="#launch-title">Explore highlights <span aria-hidden="true">&darr;</span></a>
+            </div>
+            <div class="hero-totals"><strong>{{ number_format($tools->count()) }}</strong> tools <span aria-hidden="true">&middot;</span> <strong>{{ $grouped->count() }}</strong> categories</div>
         </div>
         <div class="studio-blueprint">
+            <svg class="blueprint-lines" viewBox="0 0 480 320" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-dasharray="4 5"><path d="M0 65H108L220 160H480M0 250H110L240 150L342 65H480M242 160L342 250H480"/></g>
+            </svg>
             <img class="lab-art" src="{{ asset('images/toolkit-layers.svg') }}" width="420" height="340" alt="">
-            <div class="blueprint-caption">
-                <a href="#tools"><strong>{{ number_format($tools->count()) }}</strong> tools</a>
-                <span><strong>{{ $grouped->count() }}</strong> categories</span>
-            </div>
+            <a class="blueprint-link blueprint-json" href="{{ route('tools.utility.json') }}"><b aria-hidden="true">{ }</b> JSON formatter</a>
+            <a class="blueprint-link blueprint-image" href="{{ route('tools.image.compress') }}"><b aria-hidden="true">&#9639;</b> Image compressor</a>
         </div>
     </section>
-
     <section class="lab-launch" aria-labelledby="launch-title">
         <div class="launch-heading">
-            <h2 id="launch-title">Inside the tool studio</h2>
+            <h2 id="launch-title">Tool highlights</h2>
             <a href="#tools">Explore all tools <span aria-hidden="true">&rarr;</span></a>
         </div>
         <div class="feature-grid">
@@ -128,47 +127,37 @@
         </div>
     </section>
     <section id="tools" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20" aria-labelledby="tools-title">
-        <div class="max-w-2xl">
-            <p class="text-sm font-semibold text-coco-700 dark:text-coco-300">All categories</p>
-            <h2 id="tools-title" class="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">Tool directory</h2>
-            <p class="mt-4 text-lg leading-7 text-coco-600 dark:text-coco-300">Choose a category or search the catalog. Each card opens the actual tool and its instructions.</p>
+        <div class="directory-heading">
+            <h2 id="tools-title">Tool directory</h2>
+            <form action="#tools" class="lab-search" @submit.prevent="document.getElementById('tools').scrollIntoView()">
+                <label for="tool-search" class="sr-only">Search tools by name or task</label>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+                <input id="tool-search" type="search" x-model="search" placeholder="Search tools by name or task">
+                <button type="submit" aria-label="Show matching tools">&rarr;</button>
+            </form>
         </div>
-
-        <div class="mt-7 flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar sm:flex-wrap" role="group" aria-label="Filter tools by category">
-            <button type="button" @click="category = 'all'" :aria-pressed="category === 'all'" :class="category === 'all' ? 'bg-[#126f47] text-white dark:bg-coco-300 dark:text-obsidian' : 'bg-white dark:bg-obsidian-soft text-coco-800 dark:text-coco-100 border border-coco-200 dark:border-obsidian-border hover:border-coco-500'" class="min-h-11 shrink-0 rounded-full px-5 text-sm font-semibold transition">All tools</button>
-            @foreach($categoryMeta as $key => $label)
-                <button type="button" @click="category = '{{ $key }}'" :aria-pressed="category === '{{ $key }}'" :class="category === '{{ $key }}' ? 'bg-[#126f47] text-white dark:bg-coco-300 dark:text-obsidian' : 'bg-white dark:bg-obsidian-soft text-coco-800 dark:text-coco-100 border border-coco-200 dark:border-obsidian-border hover:border-coco-500'" class="min-h-11 shrink-0 rounded-full px-5 text-sm font-semibold transition">{{ $label }}</button>
-            @endforeach
-        </div>
-
-        @if($featuredTools->isNotEmpty())
-            <div x-show="category === 'all' && search === ''" class="mt-9">
-                <div class="flex items-baseline justify-between gap-4 mb-4">
-                    <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian dark:text-alabaster">Featured tools</h3>
-
-                </div>
-                <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                    @foreach($featuredTools as $tool)
-                        <a href="{{ \App\Services\ToolCatalogService::urlForSlug($tool->slug) }}" class="studio-card group min-h-28 p-5 flex items-center gap-4 hover:border-coco-400 dark:hover:border-coco-300">
-                            <span class="w-12 h-12 rounded-2xl bg-[#e3f4e9] dark:bg-obsidian flex items-center justify-center text-coco-800 dark:text-coco-200 text-lg font-serif" aria-hidden="true">{{ mb_substr($tool->name, 0, 1) }}</span>
-                            <span class="min-w-0 flex-1"><span class="block text-xs font-semibold text-coco-600 dark:text-coco-300">{{ $categoryMeta[$tool->category] ?? $tool->category }}</span><span class="mt-1 block text-lg font-semibold text-obsidian dark:text-alabaster group-hover:text-coco-700 dark:group-hover:text-coco-300">{{ $tool->name }}</span></span>
-                            <span class="text-coco-500 text-lg" aria-hidden="true">&rarr;</span>
-                        </a>
+        <div class="directory-layout">
+            <aside class="directory-sidebar" aria-label="Filter tools by category">
+                <h3>Categories</h3>
+                <div class="directory-filters">
+                    <button type="button" @click="category = 'all'" :aria-pressed="category === 'all'">All tools <span>{{ $tools->count() }}</span></button>
+                    @foreach($categoryMeta as $key => $label)
+                        @if($grouped->has($key))
+                            <button type="button" @click="category = '{{ $key }}'" :aria-pressed="category === '{{ $key }}'">{{ $label }} <span>{{ $grouped[$key]->count() }}</span></button>
+                        @endif
                     @endforeach
                 </div>
-            </div>
-        @endif
-
-        <div id="tool-listings" class="mt-12 space-y-12">
+            </aside>
+            <div id="tool-listings" class="space-y-12">
             @foreach($categoryMeta as $catKey => $catLabel)
                 @php $items = $grouped->get($catKey, collect()); @endphp
                 @if($items->isNotEmpty())
-                    <section x-show="category === 'all' || category === '{{ $catKey }}'" aria-label="{{ $catLabel }} tools">
+                    <section x-show="(category === 'all' || category === '{{ $catKey }}') && (!search.trim() || Array.from($el.querySelectorAll('[data-search-content]')).some(tool => tool.dataset.searchContent.includes(search.trim().toLowerCase())))" aria-label="{{ $catLabel }} tools">
                         <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
                             <div><p class="text-sm font-semibold text-coco-600 dark:text-coco-300">{{ str_pad((string) $items->count(), 2, '0', STR_PAD_LEFT) }} tools</p><h3 class="mt-1 font-serif text-3xl sm:text-4xl text-obsidian dark:text-alabaster">{{ $catLabel }}</h3></div>
                             <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="min-h-11 inline-flex items-center text-sm font-semibold text-coco-800 dark:text-coco-200 hover:underline">Open category &rarr;</a>
                         </div>
-                        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+                        <div class="tool-card-grid">
                             @foreach($items as $tool)
                                 <a href="{{ \App\Services\ToolCatalogService::urlForSlug($tool->slug) }}" data-tool-category="{{ $catKey }}" data-search-content="{{ strtolower($tool->name . ' ' . $tool->description . ' ' . $tool->category) }}" x-show="search.trim() === '' || $el.dataset.searchContent.includes(search.toLowerCase().trim())" class="bg-white dark:bg-obsidian-soft rounded-2xl border border-coco-200/80 dark:border-obsidian-border p-5 sm:p-6 min-h-36 flex flex-col justify-between gap-5 group hover:border-coco-400 dark:hover:border-coco-300 transition">
                                     <span class="flex items-start justify-between gap-3"><span class="min-w-0"><span class="block text-xl font-semibold leading-snug text-obsidian dark:text-alabaster group-hover:text-coco-700 dark:group-hover:text-coco-300">{{ $tool->name }}</span><span class="mt-2 block text-base leading-6 text-coco-600 dark:text-coco-300">{{ $tool->description }}</span></span><span class="w-10 h-10 rounded-xl bg-[#e3f4e9] dark:bg-obsidian flex items-center justify-center text-coco-800 dark:text-coco-200 shrink-0" aria-hidden="true"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></span>
@@ -183,11 +172,12 @@
                 No tools match “<span class="font-semibold" x-text="search"></span>” in this category. Try a shorter search or choose another category.
             </p>
         </div>
+        </div>
     </section>
 
     <section id="how-it-works" class="scroll-mt-24 bg-[#e3f4e9] dark:bg-obsidian-soft border-y border-coco-200/70 dark:border-obsidian-border" aria-labelledby="how-title">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20">
-            <div class="max-w-2xl"><p class="text-sm font-semibold text-coco-700 dark:text-coco-300">A clear path through each tool</p><h2 id="how-title" class="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">Find it. Try it. Check it.</h2><p class="mt-4 text-lg leading-7 text-coco-700 dark:text-coco-200">Each tool page explains its job, the information it needs, and what you can do with the result.</p></div>
+            <div class="max-w-2xl"><h2 id="how-title" class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">How it works</h2><p class="mt-4 text-lg leading-7 text-coco-700 dark:text-coco-200">Each tool page explains what to enter and how to use the result.</p></div>
             <ol class="mt-9 grid sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
                 <li class="border-t-2 border-coco-400 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">FIND</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Start with the task</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Search by a goal like “check a website” or browse categories.</p></li>
                 <li class="border-t-2 border-coco-300 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">ENTER</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Add the needed details</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Paste text or a public URL, enter figures, or choose a file when requested.</p></li>
