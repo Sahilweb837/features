@@ -12,16 +12,7 @@
         $__defaultDesc = $__routeSeo['description'] ?? 'Access 165+ free online SEO audit, image & PDF converters, USA tax & mortgage calculators, and India GST, income tax & UPI tools. Instant, privacy-first, no signup.';
         $__defaultKeys = $__routeSeo['keywords'] ?? 'seo tools, image compressor, pdf tools, usa tax calculator, india income tax calculator, toolswallet';
         $__resolvedTitle = $__routeSeo ? $__routeSeo['title'] : trim($__env->yieldContent('title', $__defaultTitle));
-        $__appUrl = rtrim((string) config('app.url'), '/');
-        $__rawCanonical = trim($__env->yieldContent('canonical', url()->current()));
-        if ($__appUrl !== '' && ! str_contains($__appUrl, 'localhost') && ! str_contains($__appUrl, '127.0.0.1')) {
-            $__parsedCan = parse_url($__rawCanonical);
-            $__canPath = ($__parsedCan['path'] ?? '/');
-            $__rawCanonical = $__appUrl . ($__canPath === '/' ? '' : rtrim($__canPath, '/'));
-            if ($__rawCanonical === $__appUrl) {
-                $__rawCanonical = $__appUrl . '/';
-            }
-        }
+        $__rawCanonical = \App\Services\CanonicalUrl::for(trim($__env->yieldContent('canonical', url()->current())));
     @endphp
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -189,7 +180,7 @@
 
     @php
         $activeCat = request('category', 'all');
-        $publicNavigation = request()->routeIs('home', 'pages.about', 'pages.contact');
+        $publicNavigation = request()->routeIs('home', 'pages.about', 'pages.contact', 'pages.sitemap');
         $navCategories = \App\Services\ToolCatalogService::categories();
         $sidebarTools = $allActiveTools->groupBy('category');
     @endphp
@@ -396,6 +387,7 @@
                 <a href="{{ route('pages.privacy') }}" class="min-h-11 inline-flex items-center hover:text-obsidian dark:hover:text-alabaster">Privacy Policy</a>
                 <a href="{{ route('pages.terms') }}" class="min-h-11 inline-flex items-center hover:text-obsidian dark:hover:text-alabaster">Terms</a>
                 <a href="{{ route('pages.contact') }}" class="min-h-11 inline-flex items-center hover:text-obsidian dark:hover:text-alabaster">Contact</a>
+                <a href="{{ route('pages.sitemap') }}" class="min-h-11 inline-flex items-center hover:text-obsidian dark:hover:text-alabaster">Sitemap</a>
                 <a href="{{ route('sitemap.xml') }}" class="min-h-11 inline-flex items-center hover:text-obsidian dark:hover:text-alabaster">Sitemap.xml</a>
             </div>
         </footer>

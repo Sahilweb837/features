@@ -2,7 +2,7 @@
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 @foreach($sitemaps as $sm)
     <sitemap>
-        <loc>{{ $sm['loc'] }}</loc>
+        <loc>{{ \App\Services\CanonicalUrl::for($sm['loc']) }}</loc>
         @if(!empty($sm['lastmod']))<lastmod>{{ $sm['lastmod'] }}</lastmod>@endif
     </sitemap>
 @endforeach

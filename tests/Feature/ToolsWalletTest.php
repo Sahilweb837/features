@@ -21,6 +21,38 @@ class ToolsWalletTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
+    public function test_sitemap_uses_the_public_origin_and_lists_homepage_images(): void
+    {
+        config(['app.url' => 'https://toolswallet.example', 'app.asset_url' => null]);
+
+        $index = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->getContent());
+        $index->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        $locations = array_map('strval', $index->xpath('/s:sitemapindex/s:sitemap/s:loc'));
+        $this->assertContains('https://toolswallet.example/sitemap-core.xml', $locations);
+
+        foreach (['tools', 'categories'] as $section) {
+            $path = '/sitemap-'.$section.'.xml';
+            $this->assertContains('https://toolswallet.example'.$path, $locations);
+            $sectionXml = simplexml_load_string($this->get($path)->assertOk()->getContent());
+            $sectionXml->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+            $this->assertNotEmpty($sectionXml->xpath('/s:urlset/s:url/s:loc'));
+            $this->get('/sitemap')->assertOk()->assertSee($path);
+        }
+
+        $core = simplexml_load_string($this->get('/sitemap-core.xml')->assertOk()->getContent());
+        $core->registerXPathNamespace('s', 'http://www.sitemaps.org/schemas/sitemap/0.9');
+        $core->registerXPathNamespace('i', 'http://www.google.com/schemas/sitemap-image/1.1');
+        $images = $core->xpath('/s:urlset/s:url[s:loc="https://toolswallet.example/"]/i:image/i:loc');
+        $this->assertCount(4, $images);
+        foreach ($images as $image) {
+            $this->assertSame('toolswallet.example', parse_url((string) $image, PHP_URL_HOST));
+            $this->assertFileExists(public_path(ltrim(parse_url((string) $image, PHP_URL_PATH), '/')));
+        }
+
+        $this->get('/robots.txt')->assertSee('Sitemap: https://toolswallet.example/sitemap.xml');
+        $this->get('/sitemap-guides-0.xml')->assertNotFound();
+    }
+
     public function test_all_public_pages_and_tools_render(): void
     {
         $routes = [

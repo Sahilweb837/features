@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tool;
+use App\Services\CanonicalUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -50,31 +51,55 @@ class PageController extends Controller
         return back()->with('status', 'Thank you, ' . $data['name'] . '. Your message has been received.');
     }
 
-    public function sitemap(): Response
+    private function sitemapSections(): array
     {
         $sitemaps = [
-            ['loc' => route('sitemap.core')],
-            ['loc' => route('sitemap.howto')],
+            ['label' => 'Main pages', 'loc' => route('sitemap.core')],
+            ['label' => 'Tool categories', 'loc' => route('sitemap.categories')],
+            ['label' => 'Active tools', 'loc' => route('sitemap.tools')],
+            ['label' => 'How-to guides', 'loc' => route('sitemap.howto')],
         ];
 
         $totalPages = \App\Services\ProgrammaticSeoService::totalSitemapPages(500);
         for ($i = 1; $i <= $totalPages; $i++) {
             $sitemaps[] = [
+                'label' => 'Tool guides, part '.$i,
                 'loc' => route('sitemap.guides', ['page' => $i]),
             ];
         }
 
-        $xml = view('pages.sitemap-index', compact('sitemaps'))->render();
+        return $sitemaps;
+    }
+
+    public function sitemapDirectory(): View
+    {
+        return view('pages.sitemap', ['sections' => $this->sitemapSections()]);
+    }
+
+    public function sitemap(): Response
+    {
+        $xml = view('pages.sitemap-index', ['sitemaps' => $this->sitemapSections()])->render();
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 
     public function sitemapCore(): Response
     {
-        $tools = Tool::where('is_active', true)->orderBy('sort_order')->get();
+
         $urls = [
-            ['loc' => route('home'), 'priority' => '1.0', 'changefreq' => 'daily'],
+            [
+                'loc' => route('home'),
+                'priority' => '1.0',
+                'changefreq' => 'daily',
+                'images' => array_map(
+                    fn (string $name) => config('app.asset_url')
+                        ? asset('images/'.$name)
+                        : CanonicalUrl::for(url('images/'.$name)),
+                    ['tool-organizer.jpg', 'task-photos.jpg', 'task-documents.jpg', 'task-data.jpg']
+                ),
+            ],
             ['loc' => route('pages.all_tools'), 'priority' => '0.9', 'changefreq' => 'weekly'],
+            ['loc' => route('pages.sitemap'), 'priority' => '0.6', 'changefreq' => 'weekly'],
             ['loc' => route('pages.directory'), 'priority' => '0.9', 'changefreq' => 'weekly'],
             ['loc' => route('pages.about'), 'priority' => '0.6', 'changefreq' => 'monthly'],
             ['loc' => route('pages.contact'), 'priority' => '0.6', 'changefreq' => 'monthly'],
@@ -83,7 +108,13 @@ class PageController extends Controller
             ['loc' => route('pages.semrush_alternative'), 'priority' => '0.8', 'changefreq' => 'monthly'],
         ];
 
-        $activeCategories = $tools->pluck('category')->unique()->all();
+        return $this->urlSet($urls);
+    }
+
+    public function sitemapCategories(): Response
+    {
+        $urls = [];
+        $activeCategories = Tool::where('is_active', true)->distinct()->pluck('category')->all();
         foreach (\App\Services\ToolCatalogService::categories() as $catKey => $catLabel) {
             if (! in_array($catKey, $activeCategories, true)) {
                 continue;
@@ -95,6 +126,13 @@ class PageController extends Controller
             ];
         }
 
+        return $this->urlSet($urls);
+    }
+
+    public function sitemapTools(): Response
+    {
+        $urls = [];
+        $tools = Tool::where('is_active', true)->orderBy('sort_order')->orderBy('slug')->get();
         foreach ($tools as $tool) {
             $loc = $tool->route_name === 'tools.studio'
                 ? route('tools.studio', ['slug' => $tool->slug])
@@ -108,9 +146,7 @@ class PageController extends Controller
             ];
         }
 
-        $xml = view('pages.sitemap-xml', compact('urls'))->render();
-
-        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return $this->urlSet($urls);
     }
 
     public function sitemapHowTo(): Response
@@ -121,13 +157,12 @@ class PageController extends Controller
             'changefreq' => 'weekly',
         ], array_values(\App\Services\HowToGuideService::all()));
 
-        $xml = view('pages.sitemap-xml', compact('urls'))->render();
-
-        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return $this->urlSet($urls);
     }
 
     public function sitemapGuides(int $page): Response
     {
+        abort_if($page < 1, 404);
         $items = \App\Services\ProgrammaticSeoService::paginate($page, 500);
         abort_if(empty($items), 404);
 
@@ -137,14 +172,19 @@ class PageController extends Controller
             'changefreq' => 'weekly',
         ], $items);
 
-        $xml = view('pages.sitemap-xml', compact('urls'))->render();
+        return $this->urlSet($urls);
+    }
 
-        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    private function urlSet(array $urls): Response
+    {
+        return response()->view('pages.sitemap-xml', compact('urls'), 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+        ]);
     }
 
     public function robots(): Response
     {
-        $sitemapUrl = route('sitemap.xml');
+        $sitemapUrl = CanonicalUrl::for(route('sitemap.xml'));
         $content = <<<TXT
 # ToolsWallet Robots Policy
 User-agent: GPTBot
