@@ -224,6 +224,7 @@ class AdminDashboardController extends Controller
         $realtimeVisitors5m = 0;
         $viewsToday = 0;
         $totalViews = 0;
+        $recentVisits = collect();
         $topSources = collect();
         $topPages = collect();
         $deviceBreakdown = collect();
@@ -234,6 +235,8 @@ class AdminDashboardController extends Controller
                 ->count('session_id');
             $viewsToday = PageVisit::where('created_at', '>=', now()->startOfDay())->count();
             $totalViews = PageVisit::count();
+            $recentVisits = PageVisit::latest('created_at')->orderByDesc('id')->limit(20)
+                ->get(['id', 'path', 'device_type', 'referrer_host', 'created_at']);
             $topSources = PageVisit::select('referrer_host', DB::raw('COUNT(*) as views'))
                 ->where('created_at', '>=', now()->subDays(7))
                 ->groupBy('referrer_host')
@@ -259,6 +262,7 @@ class AdminDashboardController extends Controller
             'realtime_visitors_5m' => $realtimeVisitors5m,
             'views_today' => $viewsToday,
             'total_views' => $totalViews,
+            'recent_visits' => $recentVisits,
             'top_sources' => $topSources,
             'top_pages' => $topPages,
             'device_breakdown' => $deviceBreakdown,

@@ -2,6 +2,8 @@
 
 return [
 
+    'admin_email' => strtolower(trim((string) env('ADMIN_EMAIL', 'admin@toolswallet.local'))),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

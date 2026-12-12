@@ -12,8 +12,8 @@
         <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
             @csrf
             <div>
-                <label class="block text-xs font-mono uppercase text-coco-600 dark:text-coco-300 mb-1.5">Email or Username</label>
-                <input type="text" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="studio-input">
+                <label for="login-email" class="block text-xs font-mono uppercase text-coco-600 dark:text-coco-300 mb-1.5">Email or admin username</label>
+                <input id="login-email" type="text" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="studio-input">
             </div>
 
             <div>

@@ -50,6 +50,26 @@
         </div>
     </div>
 
+    <section class="studio-card p-6">
+        <h2 class="font-serif text-2xl mb-3">Latest 20 page visits</h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead><tr><th>Time</th><th>Page</th><th>Device</th><th>Source</th></tr></thead>
+                <tbody>
+                    <template x-for="visit in stats.recent_visits" :key="visit.id">
+                        <tr>
+                            <td class="py-2" x-text="new Date(visit.created_at).toLocaleString()"></td>
+                            <td class="break-all" x-text="visit.path"></td>
+                            <td x-text="visit.device_type"></td>
+                            <td x-text="visit.referrer_host"></td>
+                        </tr>
+                    </template>
+                    <template x-if="!stats.recent_visits.length"><tr><td colspan="4" class="py-3">No page visits recorded yet.</td></tr></template>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-5" aria-labelledby="page-insights-title">
         <div class="studio-card p-6 lg:col-span-2">
             <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">

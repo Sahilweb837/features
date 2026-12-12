@@ -211,6 +211,18 @@ class ToolsWalletTest extends TestCase
         $this->actingAs($user)->get(route('tools.utility.qr'))->assertStatus(403);
     }
 
+    public function test_admin_telemetry_includes_recent_public_page_visits(): void
+    {
+        $this->get('/login')->assertOk();
+        $admin = User::where('email', config('auth.admin_email'))->firstOrFail();
+        $this->actingAs($admin)->getJson(route('admin.telemetry'))
+            ->assertOk()
+            ->assertJsonPath('recent_visits.0.path', '/login')
+            ->assertJsonPath('realtime_visitors_5m', 1)
+            ->assertJsonCount(1, 'recent_visits')
+            ->assertJsonMissingPath('recent_visits.0.session_id');
+    }
+
     public function test_admin_username_login_and_robots_ai_blocks(): void
     {
         $robots = $this->get(route('robots.txt'));

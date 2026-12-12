@@ -28,11 +28,14 @@ class AuthController extends Controller
         $loginIdentifier = strtolower(trim($data['email']));
 
         $credentials = [
-            'email' => $loginIdentifier,
+            'email' => $loginIdentifier === 'admin' ? config('auth.admin_email') : $loginIdentifier,
             'password' => $data['password'],
         ];
+        if ($loginIdentifier === 'admin') {
+            $credentials['role'] = 'admin';
+        }
 
-        $throttleKey = 'login:' . $loginIdentifier . '|' . $request->ip();
+        $throttleKey = 'login:' . $credentials['email'] . '|' . $request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);

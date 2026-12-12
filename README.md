@@ -13,7 +13,7 @@ php artisan key:generate
 npm ci
 ```
 
-Set `APP_URL`, database settings, and a private admin email/password in `.env` before seeding. The admin password must be at least 12 characters and include upper and lowercase letters, a number, and a symbol. If no `ADMIN_PASSWORD` is set, the seeder does not create a default administrator.
+Set `APP_URL`, database settings, and administrator credentials in `.env` before seeding. For the local demo, set `APP_ENV=local` and `ADMIN_PASSWORD=admin123`. For deployment, choose a private password of at least 12 characters with upper and lowercase letters, a number, and a symbol. Leaving `ADMIN_PASSWORD` empty skips administrator setup.
 
 ```powershell
 php artisan migrate --seed
@@ -21,7 +21,7 @@ npm run build
 php artisan serve
 ```
 
-Open `/` for the tool directory and `/login` for account access. Admin accounts use the email configured by `ADMIN_EMAIL`; there is no shared default admin password. To promote an existing account or rotate its credentials, run `php artisan admin:password person@example.com`; the command prompts for the password without echoing it and confirms it before saving.
+Open `/` for the tool directory and `/login` for account access. The seeded administrator can sign in with `admin` or the email configured by `ADMIN_EMAIL`. Other administrators sign in with their own email.
 
 ## SEO and site content
 
