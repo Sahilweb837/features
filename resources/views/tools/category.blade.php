@@ -45,8 +45,33 @@
             <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-2">{{ $categoryLabel }}</h1>
             <p class="text-sm text-coco-600 dark:text-coco-300 mt-2 max-w-2xl">{{ $pageDesc }}</p>
         </div>
-        <img src="{{ asset('images/toolkit-layers.svg') }}" width="420" height="340" alt="">
+        <img src="{{ asset('images/inner-tools-hero.svg') }}" width="640" height="420" alt="{{ $categoryLabel }} tools illustration" class="rounded-2xl border border-coco-200/70 dark:border-obsidian-border">
     </div>
+
+    @php $featuredInCat = $tools->where('is_featured', true)->take(3); @endphp
+    @if($featuredInCat->isNotEmpty())
+        <section aria-labelledby="cat-featured-title" class="rounded-2xl border border-coco-200/80 dark:border-obsidian-border bg-[#f6fbf8] dark:bg-obsidian-soft p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">Top picks</span>
+                    <h2 id="cat-featured-title" class="font-serif text-2xl text-obsidian dark:text-alabaster">Popular in {{ $categoryLabel }}</h2>
+                </div>
+                <span class="font-mono text-xs text-coco-500">{{ $tools->count() }} tools total</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                @foreach($featuredInCat as $ft)
+                    <a href="{{ $ft->route_name === 'tools.studio' ? route('tools.studio', ['slug' => $ft->slug]) : route($ft->route_name) }}"
+                       class="rounded-xl bg-white dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border p-4 hover:border-[#126f47] transition flex flex-col justify-between gap-2">
+                        <div>
+                            <div class="text-sm font-semibold text-obsidian dark:text-alabaster">{{ $ft->name }}</div>
+                            <p class="text-xs text-coco-600 dark:text-coco-300 mt-1 line-clamp-2">{{ $ft->description }}</p>
+                        </div>
+                        <span class="text-xs font-semibold text-[#126f47] dark:text-emerald-300">Launch tool &rarr;</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach($tools as $tool)
@@ -69,6 +94,24 @@
             </a>
         @endforeach
     </div>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+        <div class="studio-card p-5 space-y-1.5">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">01 &middot; Instant access</span>
+            <h3 class="text-base font-semibold text-obsidian dark:text-alabaster">Start without an account</h3>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Try {{ $categoryLabel }} tools immediately with free daily guest runs, or sign in anytime for unlimited access.</p>
+        </div>
+        <div class="studio-card p-5 space-y-1.5">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">02 &middot; Privacy-first</span>
+            <h3 class="text-base font-semibold text-obsidian dark:text-alabaster">Clean, clutter-free workflow</h3>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">No popups or watermarks. Most utilities process directly in your browser so your files stay on your device.</p>
+        </div>
+        <div class="studio-card p-5 space-y-1.5">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">03 &middot; Step-by-step</span>
+            <h3 class="text-base font-semibold text-obsidian dark:text-alabaster">Built-in guides &amp; FAQs</h3>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Every inner tool page includes practical usage steps, examples, and related utilities to finish your task.</p>
+        </div>
+    </section>
 
     <section class="pt-6 border-t border-coco-200/70 dark:border-obsidian-border">
         <h2 class="font-serif text-2xl text-obsidian dark:text-alabaster mb-4">Browse All Tool Categories</h2>

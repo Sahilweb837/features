@@ -36,10 +36,13 @@ class ToolCatalogService
     public static function all(): array
     {
         return [
-            // ================= VIDEO & MEDIA STUDIO (3) =================
+            // ================= VIDEO & MEDIA STUDIO (6) =================
             self::dedicated('video-audio-downloader', 'Video & Audio Downloader', 'video', 'Download permitted public-domain or authorized media into MP4 (1080p-360p) or MP3 (192kbps) via yt-dlp & FFmpeg.', 'tools.video.downloader', true, 15),
             self::dedicated('youtube-video-tool', 'YouTube Video Tool', 'video', 'Inspect YouTube Data API metadata, open YouTube Studio for your uploads, and convert authorized videos to MP4/MP3.', 'tools.video.youtube', true, 15),
             self::dedicated('instagram-video-tool', 'Instagram Video Tool', 'video', 'Connect Instagram Professional accounts via Meta Graph OAuth, inspect Reel/Post metadata, and convert authorized videos.', 'tools.video.instagram', true, 15),
+            self::studio('youtube-thumbnail-downloader', 'YouTube Thumbnail Downloader', 'video', 'Extract and preview 4K/MaxRes, HD, SD, and HQ YouTube video thumbnails from any video URL or ID.', 'media_suite', 'yt_thumb', true),
+            self::studio('youtube-seo-optimizer', 'YouTube SEO Title & Tag Optimizer', 'video', 'Check YouTube title length, generate SEO tags & hashtags, and format keyword-rich descriptions.', 'seo_suite', 'yt_seo', true),
+            self::studio('youtube-timestamp-generator', 'YouTube Chapter & Timestamp Maker', 'video', 'Create clean 00:00 YouTube video chapters with automatic formatting and rule validation.', 'seo_suite', 'yt_chapters'),
 
             // ================= SEO & WEBMASTER (15) =================
             self::dedicated('seo-audit', 'Website SEO Audit', 'seo', 'Deep on-page SEO health check: meta tags, headings, alt tags, canonical, OG tags, speed & fixes.', 'tools.seo.audit', true, 15),
@@ -64,6 +67,10 @@ class ToolCatalogService
             self::studio('heading-analyzer', 'H1-H6 Heading Structure Analyzer', 'seo', 'Audit HTML heading hierarchy (H1-H6) to catch skipped levels and multiple H1 tags.', 'seo_suite', 'heading_audit'),
             self::studio('readability-checker', 'Flesch-Kincaid Readability Checker', 'seo', 'Measure Flesch Reading Ease, grade level, and sentence length for US & global SEO.', 'seo_suite', 'readability', true),
             self::studio('redirect-generator', '301 Redirect Generator (.htaccess & Nginx)', 'seo', 'Generate clean Apache .htaccess and Nginx 301 permanent redirect rules without loops.', 'seo_suite', 'redirect_301'),
+            self::studio('robots-meta-generator', 'Robots Meta & X-Robots-Tag Generator', 'seo', 'Build index/noindex, follow/nofollow, max-snippet, and X-Robots-Tag directives for search crawlers.', 'seo_suite', 'robots_meta', true),
+            self::studio('seo-slug-optimizer', 'SEO Slug & URL Optimizer', 'seo', 'Convert page titles into clean, stop-word-filtered, Google-friendly URL slugs with length checks.', 'seo_suite', 'slug_optimizer', true),
+            self::studio('anchor-link-analyzer', 'HTML Link & Anchor Text Analyzer', 'seo', 'Inspect HTML markup to count internal/external links, rel="nofollow" attributes, and missing anchors.', 'seo_suite', 'link_analyzer'),
+            self::studio('xml-sitemap-validator', 'XML Sitemap URL Extractor & Checker', 'seo', 'Parse XML sitemap content to count URLs, validate <loc> tags, and export a clean URL list.', 'seo_suite', 'sitemap_check'),
 
             // ================= IMAGE & PDF STUDIO (12) =================
             self::dedicated('image-batch-compress', 'Batch 100-Image Compressor', 'image', 'Compress up to 100 JPG, PNG, or WebP images at once in-browser with instant ZIP/file download.', 'tools.image.batch', true, 30),

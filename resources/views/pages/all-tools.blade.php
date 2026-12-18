@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'All {{ $totalTools }}+ Free Online Tools & How-To Guides (2026) | ToolsWallet')
-@section('meta_description', '✓ Complete list of {{ $totalTools }}+ free online tools and {{ $totalHowTo }}+ step-by-step HTML guides on ToolsWallet: Image compression, PDF, SEO, Finance EMI/GST & Dev tools.')
+@section('title', "All {$totalTools}+ Free Online Tools & How-To Guides (2026) | ToolsWallet")
+@section('meta_description', "Complete list of {$totalTools}+ free online tools and {$totalHowTo}+ step-by-step HTML guides on ToolsWallet: Image compression, PDF, SEO, YouTube, Finance EMI/GST & Dev tools.")
 @section('meta_keywords', 'all online tools list, free image compressor, how to compress image online, seo tools list, calculator tools list, toolswallet')
 @section('canonical', route('pages.all_tools'))
 @section('breadcrumb', 'All Tools List')

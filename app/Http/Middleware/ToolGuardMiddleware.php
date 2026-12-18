@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\SystemSetting;
 use App\Models\Tool;
+use App\Services\GuestAccessService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -11,6 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class ToolGuardMiddleware
 {
+    public function __construct(protected GuestAccessService $guestAccess)
+    {
+    }
+
     public function handle(Request $request, Closure $next, string $slug): Response
     {
         $isAdmin = $request->user()?->isAdmin() ?? false;
@@ -32,6 +37,21 @@ class ToolGuardMiddleware
         }
 
         if ($tool && $request->isMethod('post')) {
+            if (! $request->user() && $this->guestAccess->hasReachedLimit($request)) {
+                $limit = $this->guestAccess->limit();
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'message' => "Free guest limit reached ({$limit}/{$limit} runs today). Sign in or create a free account for unlimited access.",
+                        'login_url' => route('login'),
+                        'register_url' => route('register'),
+                    ], 403);
+                }
+
+                return back()->withErrors([
+                    'guest_limit' => "You have used all {$limit} free guest runs for today. Sign in or create a free account for unlimited access.",
+                ]);
+            }
+
             $limit = max(1, (int) $tool->rate_limit_per_min);
             $key = sprintf('tool:%s:%s', $slug, $request->user()?->id ?? $request->ip());
 
@@ -46,6 +66,10 @@ class ToolGuardMiddleware
             }
 
             RateLimiter::hit($key, 60);
+
+            if (! $request->user()) {
+                $this->guestAccess->consume($request);
+            }
         }
 
         $request->attributes->set('current_tool', $tool);

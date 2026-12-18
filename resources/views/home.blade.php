@@ -72,26 +72,191 @@
 <div class="landing-page" x-data="{
     category: '{{ $initialCategory }}',
     search: '',
-    get matchingToolCount() {
+    onlyBest: false,
+    perPage: 24,
+    currentPage: 1,
+    isFiltering: false,
+    filterTimer: null,
+    selectCategory(next) {
+        if (this.category === next) return;
+        this.isFiltering = true;
+        clearTimeout(this.filterTimer);
+        this.filterTimer = setTimeout(() => {
+            this.category = next;
+            this.currentPage = 1;
+            this.isFiltering = false;
+        }, 140);
+    },
+    get filteredToolList() {
         const term = this.search.trim().toLowerCase();
         return Array.from(document.querySelectorAll('#tool-listings [data-search-content]')).filter((tool) => {
             const categoryMatches = this.category === 'all' || tool.dataset.toolCategory === this.category;
-            return categoryMatches && tool.dataset.searchContent.includes(term);
-        }).length;
+            const bestMatches = !this.onlyBest || tool.dataset.toolFeatured === '1';
+            const searchMatches = !term || tool.dataset.searchContent.includes(term);
+            return categoryMatches && bestMatches && searchMatches;
+        });
     },
-    get noToolMatches() { return this.search.trim() !== '' && this.matchingToolCount === 0; }
+    get matchingToolCount() {
+        return this.filteredToolList.length;
+    },
+    get totalPages() {
+        return Math.max(1, Math.ceil(this.matchingToolCount / this.perPage));
+    },
+    isToolOnPage(el) {
+        const list = this.filteredToolList;
+        const idx = list.indexOf(el);
+        if (idx === -1) return false;
+        const start = (this.currentPage - 1) * this.perPage;
+        return idx >= start && idx < start + this.perPage;
+    },
+    sectionHasVisibleTools(sectionEl) {
+        return Array.from(sectionEl.querySelectorAll('[data-search-content]')).some((el) => this.isToolOnPage(el));
+    },
+    get noToolMatches() { return !this.isFiltering && this.matchingToolCount === 0; }
 }">
-    <section class="lab-hero" aria-labelledby="landing-title">
-        <div class="lab-intro">
-            <h1 id="landing-title">Your everyday <em>toolkit.</em></h1>
-            <p>Polish a photo, format a file, or check a website. Pick a tool and get straight to work.</p>
-            <div class="hero-actions">
-                <a href="#tools" class="hero-primary">Browse tools <span aria-hidden="true">&rarr;</span></a>
-                <a href="#quick-counter">Try a tool <span aria-hidden="true">&darr;</span></a>
-            </div>
-            <div class="hero-totals"><strong>{{ number_format($tools->count()) }}</strong> tools <span aria-hidden="true">&middot;</span> <strong>{{ $grouped->count() }}</strong> categories</div>
+    @php
+        $heroOrbitTools = [
+            ['pos' => 'left-1', 'name' => 'SEO Audit', 'img' => asset('images/tools/icon-seo.jpg'), 'url' => route('tools.seo.audit')],
+            ['pos' => 'left-2', 'name' => 'Image Compressor', 'img' => asset('images/tools/icon-image.jpg'), 'url' => route('tools.image.compress')],
+            ['pos' => 'left-3', 'name' => 'Images to PDF', 'img' => asset('images/tools/icon-pdf.jpg'), 'url' => route('tools.pdf.images')],
+            ['pos' => 'left-4', 'name' => 'JSON Formatter', 'img' => asset('images/tools/icon-code.jpg'), 'url' => route('tools.utility.json')],
+            ['pos' => 'left-5', 'name' => 'Word Counter', 'img' => asset('images/tools/icon-text.svg'), 'url' => route('tools.utility.words')],
+            ['pos' => 'right-1', 'name' => 'Color Studio', 'img' => asset('images/tools/icon-palette.jpg'), 'url' => route('tools.studio', ['slug' => 'color-picker'])],
+            ['pos' => 'right-2', 'name' => 'EMI Calculator', 'img' => asset('images/tools/icon-calc.jpg'), 'url' => route('tools.calc.emi')],
+            ['pos' => 'right-3', 'name' => 'QR Generator', 'img' => asset('images/tools/icon-qr.svg'), 'url' => route('tools.utility.qr')],
+            ['pos' => 'right-4', 'name' => 'YouTube Tools', 'img' => asset('images/tools/icon-video.svg'), 'url' => route('tools.video.youtube')],
+            ['pos' => 'right-5', 'name' => 'Password Generator', 'img' => asset('images/tools/icon-security.svg'), 'url' => route('tools.utility.password')],
+        ];
+    @endphp
+    <section class="orbit-hero" aria-labelledby="landing-title">
+        {{-- Animated mix-blend radial light orbs --}}
+        <div class="orbit-bg-lights" aria-hidden="true">
+            <span class="orbit-glow orbit-glow--1"></span>
+            <span class="orbit-glow orbit-glow--2"></span>
+            <span class="orbit-glow orbit-glow--3"></span>
         </div>
-        <img class="organizer-art" src="{{ asset('images/studio-desktop.jpg') }}" width="2172" height="724" fetchpriority="high" alt="Mint desktop computer and translucent green swatches on a studio desk.">
+        <div class="orbit-stage">
+            {{-- Concentric orbital rings & glowing dots --}}
+            <div class="orbit-ring orbit-ring--outer" aria-hidden="true">
+                <span class="orbit-dot orbit-dot--1"></span>
+                <span class="orbit-dot orbit-dot--2"></span>
+            </div>
+            <div class="orbit-ring orbit-ring--inner" aria-hidden="true">
+                <span class="orbit-dot orbit-dot--3"></span>
+                <span class="orbit-dot orbit-dot--4"></span>
+            </div>
+
+            {{-- Floating rounded tool icon badges on desktop --}}
+            @foreach($heroOrbitTools as $item)
+                <a href="{{ $item['url'] }}"
+                   class="orbit-badge orbit-badge--{{ $item['pos'] }}"
+                   title="{{ $item['name'] }}"
+                   aria-label="Open {{ $item['name'] }}">
+                    <img src="{{ $item['img'] }}" width="64" height="64" alt="{{ $item['name'] }}" loading="eager" decoding="async">
+                </a>
+            @endforeach
+
+            {{-- Center Hero Copy --}}
+            <div class="orbit-center">
+                <div class="orbit-pill">
+                    <span class="orbit-pill-star" aria-hidden="true">&#9733;</span>
+                    <span><strong>4.9</strong> Rating</span>
+                    <span class="orbit-pill-sep" aria-hidden="true">&middot;</span>
+                    <span><strong>{{ number_format($tools->count()) }}+</strong> Free Tools</span>
+                    <span class="orbit-pill-sep" aria-hidden="true">&middot;</span>
+                    <span><strong>{{ $grouped->count() }}</strong> Categories</span>
+                </div>
+
+                <h1 id="landing-title" class="orbit-title">
+                    <span class="orbit-accent">Smart online</span> tools to<br>stay organized
+                </h1>
+
+                <p class="orbit-subtitle">
+                    From quick calculations to image compression, SEO audits, and PDF workflows—manage everything in one place and keep your work moving forward.
+                </p>
+
+                <div class="orbit-actions">
+                    <a href="#tools" class="orbit-btn-primary">Get started free</a>
+                    @guest
+                        <a href="{{ route('login') }}" class="orbit-btn-secondary">Sign in for unlimited</a>
+                    @else
+                        <a href="#quick-counter" class="orbit-btn-secondary">Try quick tool</a>
+                    @endguest
+                </div>
+                @guest
+                    <p class="mt-3 text-xs text-coco-600 dark:text-coco-300">
+                        Use tools right away with <strong>5 free guest runs/day</strong> without login &middot; <a href="{{ route('register') }}" class="underline font-semibold text-[#126f47] dark:text-emerald-300">Create a free account</a> for unlimited access.
+                    </p>
+                @endguest
+
+                {{-- Mobile compact icon row (shown below md breakpoint) --}}
+                <div class="orbit-mobile-icons" aria-label="Featured tools">
+                    @foreach(array_slice($heroOrbitTools, 0, 6) as $item)
+                        <a href="{{ $item['url'] }}" class="orbit-mobile-badge" title="{{ $item['name'] }}" aria-label="Open {{ $item['name'] }}">
+                            <img src="{{ $item['img'] }}" width="44" height="44" alt="{{ $item['name'] }}">
+                        </a>
+                    @endforeach
+                </div>
+
+                {{-- Stacked activity cards over pastel blob --}}
+                <div class="orbit-showcase">
+                    <div class="orbit-blob" aria-hidden="true"></div>
+                    <div class="orbit-dots-grid" aria-hidden="true"></div>
+
+                    <div class="orbit-cards">
+                        <a href="{{ route('tools.image.compress') }}" class="orbit-card orbit-card--top">
+                            <span class="orbit-card-icon">
+                                <img src="{{ asset('images/tools/icon-image.jpg') }}" width="40" height="40" alt="">
+                            </span>
+                            <span class="orbit-card-body">
+                                <span class="orbit-card-title"><strong>Image Compressor</strong> reduced 12 photos</span>
+                                <span class="orbit-card-meta">78% smaller &middot; Ready in seconds</span>
+                            </span>
+                            <span class="orbit-card-badge" aria-hidden="true">&#10003;</span>
+                        </a>
+
+                        <a href="{{ route('tools.seo.audit') }}" class="orbit-card orbit-card--mid">
+                            <span class="orbit-card-icon">
+                                <img src="{{ asset('images/tools/icon-seo.jpg') }}" width="40" height="40" alt="">
+                            </span>
+                            <span class="orbit-card-body">
+                                <span class="orbit-card-title"><strong>Website SEO Audit</strong></span>
+                                <span class="orbit-card-meta">Score 98/100 &middot; Metadata &amp; links valid</span>
+                            </span>
+                            <span class="orbit-card-more" aria-hidden="true">&#8942;</span>
+                        </a>
+
+                        <a href="{{ route('tools.pdf.images') }}" class="orbit-card orbit-card--bot">
+                            <span class="orbit-card-icon">
+                                <img src="{{ asset('images/tools/icon-pdf.jpg') }}" width="40" height="40" alt="">
+                            </span>
+                            <span class="orbit-card-body">
+                                <span class="orbit-card-title"><strong>Images to PDF</strong></span>
+                                <span class="orbit-card-meta">Combined 4 pages into portfolio.pdf</span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Bottom rounded trust / category bar --}}
+        <div class="orbit-trust-wrap">
+            <div class="orbit-trust-bar">
+                <p class="orbit-trust-label">Trusted by creators, developers &amp; teams worldwide</p>
+                <div class="orbit-trust-logos">
+                    <a href="{{ route('tools.seo.audit') }}">SEO Audit</a>
+                    <a href="{{ route('tools.image.compress') }}">Image Studio</a>
+                    <a href="{{ route('tools.pdf.images') }}">PDF Tools</a>
+                    <a href="{{ route('tools.utility.json') }}">JSON Formatter</a>
+                    <a href="{{ route('tools.calc.emi') }}">Calculators</a>
+                    <a href="{{ route('tools.studio', ['slug' => 'color-picker']) }}">Color Studio</a>
+                    <a href="{{ route('tools.utility.qr') }}">QR Generator</a>
+                    <a href="{{ route('tools.typing.english') }}">Typing Test</a>
+                    <a href="{{ route('tools.video.youtube') }}">Video Tools</a>
+                </div>
+            </div>
+        </div>
     </section>
     <section class="lab-launch" aria-labelledby="launch-title">
         <div class="launch-heading">
@@ -119,6 +284,60 @@
             </a>
         </div>
     </section>
+
+    <section class="why-strip" aria-labelledby="why-title">
+        <div class="why-strip-inner">
+            <div class="why-strip-head">
+                <span class="section-kicker">Built for everyday speed</span>
+                <h2 id="why-title">Everything you need, zero clutter.</h2>
+            </div>
+            <div class="why-grid">
+                <article class="why-card">
+                    <span class="why-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+                    </span>
+                    <h3>Instant in-browser</h3>
+                    <p>Most image, text, JSON, and calculator tools run directly on your device with zero wait.</p>
+                </article>
+                <article class="why-card">
+                    <span class="why-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3 4 6.5v5.2c0 4.8 3.4 9.2 8 10.3 4.6-1.1 8-5.5 8-10.3V6.5L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </span>
+                    <h3>Privacy-first</h3>
+                    <p>No forced signups or paywalls. Open any utility, finish your task, and keep moving.</p>
+                </article>
+                <article class="why-card">
+                    <span class="why-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    </span>
+                    <h3>{{ number_format($tools->count()) }}+ focused tools</h3>
+                    <p>Organized across {{ $grouped->count() }} clear categories from SEO audits to PDFs and finance.</p>
+                </article>
+                <article class="why-card">
+                    <span class="why-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5 11 15l4.5-5.5"/></svg>
+                    </span>
+                    <h3>Free forever</h3>
+                    <p>Every core utility in the ToolsWallet catalog is free for creators, students, and teams.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section class="color-studio" aria-labelledby="workflow-title">
+        <img src="{{ asset('images/workflow-showcase.svg') }}" width="640" height="420" loading="lazy" alt="Connected workflow illustration for SEO, image, and developer tools." class="rounded-2xl border border-coco-200/70 dark:border-obsidian-border">
+        <div>
+            <span class="section-kicker">Connected workflows</span>
+            <h2 id="workflow-title">Move from one tool to the next</h2>
+            <p>Combine utilities in sequence—audit your page, compress your hero images, generate clean metadata, and export a shareable PDF in minutes.</p>
+            <ul>
+                <li><a href="{{ route('tools.seo.audit') }}">1. Run an SEO Audit <span aria-hidden="true">&nearr;</span></a></li>
+                <li><a href="{{ route('tools.image.compress') }}">2. Compress page images <span aria-hidden="true">&nearr;</span></a></li>
+                <li><a href="{{ route('tools.seo.meta') }}">3. Generate Meta &amp; OG tags <span aria-hidden="true">&nearr;</span></a></li>
+            </ul>
+        </div>
+    </section>
+
     <section class="color-studio" aria-labelledby="color-title">
         <img src="{{ asset('images/studio-swatches.jpg') }}" width="1536" height="1024" loading="lazy" alt="Emerald, seafoam, and amber swatches beside a paper color wheel.">
         <div>
@@ -162,38 +381,72 @@
     </section>
     <section id="tools" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20" aria-labelledby="tools-title">
         <div class="directory-heading">
-            <h2 id="tools-title">Tool directory</h2>
-            <form action="#tools" class="lab-search" @submit.prevent="document.getElementById('tools').scrollIntoView()">
-                <label for="tool-search" class="sr-only">Search tools by name or task</label>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-                <input id="tool-search" type="search" x-model="search" placeholder="Search tools by name or task">
-                <button type="submit" aria-label="Show matching tools">&rarr;</button>
-            </form>
+            <div>
+                <h2 id="tools-title">Tool directory</h2>
+                <p class="text-sm text-coco-600 dark:text-coco-300 mt-1">Showing <strong x-text="matchingToolCount"></strong> tools &middot; Page <strong x-text="currentPage"></strong> of <strong x-text="totalPages"></strong></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button"
+                        @click="onlyBest = !onlyBest; currentPage = 1"
+                        :aria-pressed="onlyBest"
+                        :class="onlyBest ? 'bg-[#126f47] text-white border-[#126f47]' : 'bg-white dark:bg-obsidian-soft text-obsidian dark:text-alabaster border-coco-200 dark:border-obsidian-border'"
+                        class="min-h-11 px-3.5 rounded-xl border text-xs font-semibold transition">
+                    &#9733; Best tools
+                </button>
+                <label class="inline-flex items-center gap-2 text-xs text-coco-600 dark:text-coco-300">
+                    <span>Per page</span>
+                    <select x-model.number="perPage" @change="currentPage = 1" class="min-h-11 rounded-xl border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft px-2.5 text-xs font-semibold text-obsidian dark:text-alabaster">
+                        <option value="12">12</option>
+                        <option value="24">24</option>
+                        <option value="48">48</option>
+                        <option value="999">All</option>
+                    </select>
+                </label>
+                <form action="#tools" class="lab-search" @submit.prevent="currentPage = 1; document.getElementById('tools').scrollIntoView()">
+                    <label for="tool-search" class="sr-only">Search tools by name or task</label>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+                    <input id="tool-search" type="search" x-model="search" @input="currentPage = 1" placeholder="Search tools (e.g. SEO, YouTube, PDF)">
+                    <button type="submit" aria-label="Show matching tools">&rarr;</button>
+                </form>
+            </div>
         </div>
         <div class="directory-layout">
             <aside class="directory-sidebar" aria-label="Filter tools by category">
                 <h3>Categories</h3>
                 <div class="directory-filters">
-                    <button type="button" @click="category = 'all'" :aria-pressed="category === 'all'">All tools <span>{{ $tools->count() }}</span></button>
+                    <button type="button" @click="selectCategory('all')" :aria-pressed="category === 'all'">All tools <span>{{ $tools->count() }}</span></button>
                     @foreach($categoryMeta as $key => $label)
                         @if($grouped->has($key))
-                            <button type="button" @click="category = '{{ $key }}'" :aria-pressed="category === '{{ $key }}'">{{ $label }} <span>{{ $grouped[$key]->count() }}</span></button>
+                            <button type="button" @click="selectCategory('{{ $key }}')" :aria-pressed="category === '{{ $key }}'">{{ $label }} <span>{{ $grouped[$key]->count() }}</span></button>
                         @endif
                     @endforeach
                 </div>
             </aside>
             <div id="tool-listings" class="space-y-12">
+                {{-- Lightweight Skeleton Loading Grid --}}
+                <div x-show="isFiltering" x-cloak class="tw-skeleton-grid" aria-hidden="true">
+                    @for($s = 0; $s < 6; $s++)
+                        <div class="tw-skeleton-card">
+                            <div class="tw-skeleton-top">
+                                <span class="tw-skeleton-line tw-skeleton-line--title"></span>
+                                <span class="tw-skeleton-box"></span>
+                            </div>
+                            <span class="tw-skeleton-line tw-skeleton-line--body"></span>
+                            <span class="tw-skeleton-line tw-skeleton-line--short"></span>
+                        </div>
+                    @endfor
+                </div>
             @foreach($categoryMeta as $catKey => $catLabel)
                 @php $items = $grouped->get($catKey, collect()); @endphp
                 @if($items->isNotEmpty())
-                    <section x-show="(category === 'all' || category === '{{ $catKey }}') && (!search.trim() || Array.from($el.querySelectorAll('[data-search-content]')).some(tool => tool.dataset.searchContent.includes(search.trim().toLowerCase())))" aria-label="{{ $catLabel }} tools">
+                    <section x-show="!isFiltering && sectionHasVisibleTools($el)" aria-label="{{ $catLabel }} tools">
                         <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
                             <div><p class="text-sm font-semibold text-coco-600 dark:text-coco-300">{{ str_pad((string) $items->count(), 2, '0', STR_PAD_LEFT) }} tools</p><h3 class="mt-1 font-serif text-3xl sm:text-4xl text-obsidian dark:text-alabaster">{{ $catLabel }}</h3></div>
                             <a href="{{ route('tools.category', ['category' => $catKey]) }}" class="min-h-11 inline-flex items-center text-sm font-semibold text-coco-800 dark:text-coco-200 hover:underline">Open category &rarr;</a>
                         </div>
                         <div class="tool-card-grid">
                             @foreach($items as $tool)
-                                <a href="{{ \App\Services\ToolCatalogService::urlForSlug($tool->slug) }}" data-tool-category="{{ $catKey }}" data-search-content="{{ strtolower($tool->name . ' ' . $tool->description . ' ' . $tool->category) }}" x-show="search.trim() === '' || $el.dataset.searchContent.includes(search.toLowerCase().trim())" class="bg-white dark:bg-obsidian-soft rounded-2xl border border-coco-200/80 dark:border-obsidian-border p-5 sm:p-6 min-h-36 flex flex-col justify-between gap-5 group hover:border-coco-400 dark:hover:border-coco-300 transition">
+                                <a href="{{ \App\Services\ToolCatalogService::urlForSlug($tool->slug) }}" data-tool-category="{{ $catKey }}" data-tool-featured="{{ $tool->is_featured ? '1' : '0' }}" data-search-content="{{ strtolower($tool->name . ' ' . $tool->description . ' ' . $tool->category) }}" x-show="isToolOnPage($el)" class="bg-white dark:bg-obsidian-soft rounded-2xl border border-coco-200/80 dark:border-obsidian-border p-5 sm:p-6 min-h-36 flex flex-col justify-between gap-5 group hover:border-coco-400 dark:hover:border-coco-300 transition">
                                     <span class="flex items-start justify-between gap-3"><span class="min-w-0"><span class="block text-xl font-semibold leading-snug text-obsidian dark:text-alabaster group-hover:text-coco-700 dark:group-hover:text-coco-300">{{ $tool->name }}</span><span class="mt-2 block text-base leading-6 text-coco-600 dark:text-coco-300">{{ $tool->description }}</span></span><span class="w-10 h-10 rounded-xl bg-[#e3f4e9] dark:bg-obsidian flex items-center justify-center text-coco-800 dark:text-coco-200 shrink-0" aria-hidden="true"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></svg></span></span>
                                     <span class="text-sm font-semibold text-coco-700 dark:text-coco-300">Open {{ $tool->name }} <span aria-hidden="true">&rarr;</span></span>
                                 </a>
@@ -205,33 +458,53 @@
             <p x-show="noToolMatches" x-cloak role="status" class="rounded-2xl border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft p-6 text-base text-coco-700 dark:text-coco-200">
                 No tools match “<span class="font-semibold" x-text="search"></span>” in this category. Try a shorter search or choose another category.
             </p>
+            <div x-show="totalPages > 1" x-cloak class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-coco-200/70 dark:border-obsidian-border">
+                <span class="text-xs text-coco-600 dark:text-coco-300">
+                    Page <strong x-text="currentPage"></strong> of <strong x-text="totalPages"></strong> (<span x-text="matchingToolCount"></span> tools)
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="currentPage = Math.max(1, currentPage - 1); document.getElementById('tools').scrollIntoView()" :disabled="currentPage <= 1" class="min-h-10 px-4 rounded-xl border border-coco-200 dark:border-obsidian-border text-xs font-semibold disabled:opacity-40 hover:border-[#126f47] transition">&larr; Previous</button>
+                    <button type="button" @click="currentPage = Math.min(totalPages, currentPage + 1); document.getElementById('tools').scrollIntoView()" :disabled="currentPage >= totalPages" class="min-h-10 px-4 rounded-xl border border-coco-200 dark:border-obsidian-border text-xs font-semibold disabled:opacity-40 hover:border-[#126f47] transition">Next &rarr;</button>
+                </div>
+            </div>
         </div>
         </div>
     </section>
 
     <section class="task-paths photo-guides" aria-labelledby="photo-guides-title">
-        <h2 id="photo-guides-title">Photo editing guides</h2>
-        <div class="task-path-grid">
+        <div class="section-head-row">
+            <div>
+                <span class="section-kicker">Step-by-step guides</span>
+                <h2 id="photo-guides-title">Photo editing guides</h2>
+            </div>
+            <a href="{{ route('tools.category', ['category' => 'image']) }}" class="section-head-link">View image tools &rarr;</a>
+        </div>
+        <div class="task-path-grid guide-card-grid">
             @foreach([
-                ['how-to-compress-jpg-without-losing-quality', 'Compress a JPG', 'Choose a quality setting that keeps fine details readable.'],
-                ['how-to-reduce-image-size-in-kb-for-exams', 'Meet an upload limit', 'Resize an application photo to fit a form’s file size limit.'],
-                ['how-to-convert-images-to-webp-for-seo', 'Convert photos to WebP', 'Prepare lighter images for a website and check the result.'],
-            ] as [$slug, $title, $description])
-                <article>
+                ['how-to-compress-jpg-without-losing-quality', 'Compression', 'Compress a JPG', 'Choose a quality setting that keeps fine details readable while shrinking file size.'],
+                ['how-to-reduce-image-size-in-kb-for-exams', 'Forms & Uploads', 'Meet an upload limit', 'Resize an application photo to fit a strict form KB limit without blur.'],
+                ['how-to-convert-images-to-webp-for-seo', 'Web Performance', 'Convert photos to WebP', 'Prepare lighter images for a faster website and verify the visual result.'],
+            ] as [$slug, $tag, $title, $description])
+                <article class="guide-card">
+                    <span class="guide-tag">{{ $tag }}</span>
                     <h3><a href="{{ route('seo.howto', ['slug' => $slug]) }}">{{ $title }} <span aria-hidden="true">&rarr;</span></a></h3>
                     <p>{{ $description }}</p>
                 </article>
             @endforeach
         </div>
     </section>
-    <section id="how-it-works" class="scroll-mt-24 bg-[#e3f4e9] dark:bg-obsidian-soft border-y border-coco-200/70 dark:border-obsidian-border" aria-labelledby="how-title">
+    <section id="how-it-works" class="scroll-mt-24 bg-[#eef9f2] dark:bg-obsidian-soft border-y border-coco-200/70 dark:border-obsidian-border" aria-labelledby="how-title">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-20">
-            <div class="max-w-2xl"><h2 id="how-title" class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">How it works</h2><p class="mt-4 text-lg leading-7 text-coco-700 dark:text-coco-200">Each tool page explains what to enter and how to use the result.</p></div>
-            <ol class="mt-9 grid sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
-                <li class="border-t-2 border-coco-400 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">FIND</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Start with the task</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Search by a goal like “check a website” or browse categories.</p></li>
-                <li class="border-t-2 border-coco-300 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">ENTER</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Add the needed details</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Paste text or a public URL, enter figures, or choose a file when requested.</p></li>
-                <li class="border-t-2 border-coco-500 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">RUN</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Let the tool process it</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Some jobs run in your browser; others need server or external service processing.</p></li>
-                <li class="border-t-2 border-[#126f47] dark:border-coco-300 pt-4"><span class="font-mono text-xs font-semibold tracking-widest text-coco-600 dark:text-coco-300">REVIEW</span><h3 class="mt-3 text-xl font-semibold text-obsidian dark:text-alabaster">Choose what to do next</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Check the output and tool limits before copying, downloading, or applying it.</p></li>
+            <div class="max-w-2xl">
+                <span class="section-kicker">Simple workflow</span>
+                <h2 id="how-title" class="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">How it works</h2>
+                <p class="mt-4 text-lg leading-7 text-coco-700 dark:text-coco-200">Each tool page explains what to enter and how to use the result.</p>
+            </div>
+            <ol class="mt-10 grid sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                <li class="how-card"><span class="how-step">01 &middot; FIND</span><h3 class="mt-4 text-xl font-semibold text-obsidian dark:text-alabaster">Start with the task</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Search by a goal like “check a website” or browse categories.</p></li>
+                <li class="how-card"><span class="how-step">02 &middot; ENTER</span><h3 class="mt-4 text-xl font-semibold text-obsidian dark:text-alabaster">Add the needed details</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Paste text or a public URL, enter figures, or choose a file when requested.</p></li>
+                <li class="how-card"><span class="how-step">03 &middot; RUN</span><h3 class="mt-4 text-xl font-semibold text-obsidian dark:text-alabaster">Let the tool process it</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Some jobs run in your browser; others need server or external service processing.</p></li>
+                <li class="how-card"><span class="how-step">04 &middot; REVIEW</span><h3 class="mt-4 text-xl font-semibold text-obsidian dark:text-alabaster">Choose what to do next</h3><p class="mt-2 text-base leading-6 text-coco-600 dark:text-coco-300">Check the output and tool limits before copying, downloading, or applying it.</p></li>
             </ol>
             <div class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-coco-800 dark:text-coco-200">
                 <a href="{{ route('tools.seo.audit') }}" class="min-h-11 inline-flex items-center underline underline-offset-4">Try a live page audit</a>
@@ -265,14 +538,14 @@
         <div id="faq" class="scroll-mt-24 max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
             <p class="text-sm font-semibold text-coco-700 dark:text-coco-300">A few useful details</p>
             <h2 id="faq-title" class="mt-2 font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-obsidian dark:text-alabaster">Frequently asked questions</h2>
-            <div class="mt-8 divide-y divide-coco-200 dark:divide-obsidian-border border-y border-coco-200 dark:border-obsidian-border">
+            <div class="mt-8 faq-accordion">
                 @foreach($homepageFaqs as $faq)
-                    <details class="group py-5">
-                        <summary class="min-h-11 cursor-pointer list-none flex items-center justify-between gap-4 text-lg sm:text-xl font-semibold text-obsidian dark:text-alabaster [&::-webkit-details-marker]:hidden">
-                            {{ $faq['question'] }}
-                            <span class="w-8 h-8 shrink-0 rounded-full border border-coco-300 dark:border-obsidian-border flex items-center justify-center text-coco-700 dark:text-coco-200 group-open:rotate-45 transition-transform" aria-hidden="true">+</span>
+                    <details class="group faq-item">
+                        <summary class="faq-summary">
+                            <span>{{ $faq['question'] }}</span>
+                            <span class="faq-toggle" aria-hidden="true">+</span>
                         </summary>
-                        <p class="pt-2 pr-10 text-base sm:text-lg leading-7 text-coco-600 dark:text-coco-300">{{ $faq['answer'] }}</p>
+                        <p class="faq-answer">{{ $faq['answer'] }}</p>
                     </details>
                 @endforeach
             </div>

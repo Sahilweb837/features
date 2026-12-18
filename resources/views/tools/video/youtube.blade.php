@@ -90,20 +90,23 @@
         </template>
     </section>
 
-    <!-- 3-Column Feature Highlights -->
+    <!-- 3-Column Feature Highlights & Live YouTube Tools -->
     <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="studio-card p-5 space-y-1.5">
-            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">Multiple Formats</h2>
-            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Convert authorized videos into MP4 video, compressed MP4, or 192 kbps MP3 audio files in one click.</p>
-        </div>
-        <div class="studio-card p-5 space-y-1.5">
-            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">High-Quality Resolutions</h2>
-            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Choose from Original, 1080p Full HD, 720p HD, 480p SD, or 360p compact output for any device.</p>
-        </div>
-        <div class="studio-card p-5 space-y-1.5">
-            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster">Private &amp; Auto-Cleaned</h2>
-            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">FFprobe inspection, auto-generated thumbnails, and hourly temporary file cleanup keep your media safe.</p>
-        </div>
+        <a href="{{ route('tools.studio', ['slug' => 'youtube-thumbnail-downloader']) }}" class="studio-card p-5 space-y-1.5 hover:border-[#126f47] transition group">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">Live Tool</span>
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster group-hover:underline">YouTube Thumbnail Downloader &nearr;</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Preview and download 4K/MaxRes (1280x720), SD, HQ, and MQ thumbnails from any YouTube URL or video ID.</p>
+        </a>
+        <a href="{{ route('tools.studio', ['slug' => 'youtube-seo-optimizer']) }}" class="studio-card p-5 space-y-1.5 hover:border-[#126f47] transition group">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">Live Tool</span>
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster group-hover:underline">YouTube SEO Title &amp; Tag Optimizer &nearr;</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Check title character length, generate searchable video tags and hashtags, and build SEO descriptions.</p>
+        </a>
+        <a href="{{ route('tools.studio', ['slug' => 'youtube-timestamp-generator']) }}" class="studio-card p-5 space-y-1.5 hover:border-[#126f47] transition group">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">Live Tool</span>
+            <h2 class="font-serif text-xl text-obsidian dark:text-alabaster group-hover:underline">YouTube Chapter &amp; Timestamp Maker &nearr;</h2>
+            <p class="text-xs text-coco-600 dark:text-coco-300 leading-relaxed">Format clean 00:00 video chapters with automatic validation for YouTube description rules.</p>
+        </a>
     </section>
 
     <!-- Authorized Video Upload & FFmpeg Processing -->

@@ -113,6 +113,10 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 local_schema: { name: 'ToolsWallet Studio', type: 'ProfessionalService', street: '1200 Market St', city: 'San Francisco', state: 'CA', postal: '94102', country: 'US', phone: '+1-415-555-0199', url: 'https://toolswallet.local' },
                 breadcrumb_schema: {},
                 redirect_301: { server: 'Apache (.htaccess)', oldPath: '/old-page', newUrl: 'https://example.com/new-page' },
+                robots_meta: { index: 'index', follow: 'follow', snippet: '-1', imagePreview: 'large', archive: 'default' },
+                slug_optimizer: { title: '10 Best Free Online SEO Tools for Creators in 2026', removeStopWords: 'Yes' },
+                yt_thumb: { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+                yt_seo: { title: 'How to Build Fast SEO-Friendly Websites in 2026 (Step-by-Step)', keywords: 'web development, seo audit, page speed, html meta tags, core web vitals', channel: 'ToolsWallet' },
                 webp_convert: { quality: 82 },
                 exif_strip: { format: 'image/jpeg', quality: 92 },
                 watermark: { text: 'ToolsWallet', color: '#FFFFFF', opacity: 0.45, size: 28, position: 'Bottom Right' },
@@ -207,7 +211,7 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 'countdown', 'invoice', 'world_clock', 'land_area', 'num_words', 'ppf', 'nsc', 'potd',
                 'kvp', 'calorie', 'body_fat', 'ideal_weight', 'water', 'due_date', 'cgpa', 'exam_cd',
                 'gst_invoice', 'quotation', 'challan', 'rent_receipt', 'fraction', 'quadratic', 'pan',
-                'gstin', 'aadhaar', 'ifsc', 'og_tags', 'local_schema', 'redirect_301', 'webp_convert',
+                'gstin', 'aadhaar', 'ifsc', 'og_tags', 'local_schema', 'redirect_301', 'robots_meta', 'slug_optimizer', 'yt_thumb', 'yt_seo', 'webp_convert',
                 'exif_strip', 'watermark', 'rotate_flip', 'passport_photo', 'ssy', 'epf', 'nps',
                 'in_tax', 'hra_calc', 'gratuity', 'upi_qr', 'pincode', 'us_sales_tax', 'us_salary',
                 'us_mortgage', 'us_401k', 'us_1099', 'us_zip', 'sql_create'].includes(this.mode);
@@ -337,6 +341,25 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     { key: 'server', label: 'Server Format', type: 'select', options: ['Apache (.htaccess)', 'Nginx'] },
                     { key: 'oldPath', label: 'Old Path (e.g. /old-page)', type: 'text' },
                     { key: 'newUrl', label: 'New Target URL', type: 'text' },
+                ],
+                robots_meta: [
+                    { key: 'index', label: 'Indexing', type: 'select', options: ['index', 'noindex'] },
+                    { key: 'follow', label: 'Link Following', type: 'select', options: ['follow', 'nofollow'] },
+                    { key: 'snippet', label: 'Max Snippet (-1 = unlimited)', type: 'select', options: ['-1', '160', '120', '0'] },
+                    { key: 'imagePreview', label: 'Max Image Preview', type: 'select', options: ['large', 'standard', 'none'] },
+                    { key: 'archive', label: 'Archive', type: 'select', options: ['default', 'noarchive'] },
+                ],
+                slug_optimizer: [
+                    { key: 'title', label: 'Page Title or Headline', type: 'text' },
+                    { key: 'removeStopWords', label: 'Remove Common Stop Words', type: 'select', options: ['Yes', 'No'] },
+                ],
+                yt_thumb: [
+                    { key: 'url', label: 'YouTube Video URL or 11-Character ID', type: 'text' },
+                ],
+                yt_seo: [
+                    { key: 'title', label: 'YouTube Video Title', type: 'text' },
+                    { key: 'keywords', label: 'Topic Keywords (comma-separated)', type: 'text' },
+                    { key: 'channel', label: 'Channel / Brand Name', type: 'text' },
                 ],
                 webp_convert: [{ key: 'quality', label: 'WebP Quality (1-100)', type: 'number' }],
                 exif_strip: [{ key: 'format', label: 'Output Format', type: 'select', options: ['image/jpeg', 'image/png', 'image/webp'] }, { key: 'quality', label: 'Quality (1-100)', type: 'number' }],
@@ -995,6 +1018,83 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                     this.output = p.server === 'Nginx'
                         ? `location = ${oldP} {\n    return 301 ${newU};\n}`
                         : `RewriteEngine On\nRedirect 301 ${oldP} ${newU}`;
+                } else if (m === 'robots_meta') {
+                    const directives = [p.index || 'index', p.follow || 'follow'];
+                    if (p.snippet !== undefined && p.snippet !== '') directives.push(`max-snippet:${p.snippet}`);
+                    if (p.imagePreview) directives.push(`max-image-preview:${p.imagePreview}`);
+                    if (p.archive === 'noarchive') directives.push('noarchive');
+                    const joined = directives.join(', ');
+                    this.output = `<!-- HTML Head Meta Tag -->\n<meta name="robots" content="${joined}">\n\n# HTTP Response Header (Nginx / Apache)\nX-Robots-Tag: ${joined}`;
+                } else if (m === 'slug_optimizer') {
+                    const stop = new Set(['a','an','the','and','or','but','for','nor','on','at','to','from','by','in','of','with','is','are','was','were']);
+                    const rawWords = String(p.title || '').toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').trim().split(/\s+/).filter(Boolean);
+                    const filtered = p.removeStopWords === 'Yes' ? rawWords.filter(w => !stop.has(w)) : rawWords;
+                    const slug = (filtered.length ? filtered : rawWords).join('-').replace(/-+/g, '-');
+                    this.output = `Optimized Slug: /${slug}\nFull Example URL: https://example.com/${slug}\nCharacter Length: ${slug.length} chars (${slug.length <= 60 ? 'Ideal for SEO' : 'Consider shortening under 60 chars'})`;
+                } else if (m === 'link_analyzer') {
+                    const html = this.input || '';
+                    const matches = [...html.matchAll(/<a\s+([^>]*?)href=["']([^"']+)["']([^>]*)>([\s\S]*?)<\/a>/gi)];
+                    let external = 0, internal = 0, nofollow = 0, emptyAnchor = 0;
+                    const lines = matches.map((mt, idx) => {
+                        const attrs = (mt[1] + ' ' + mt[3]).toLowerCase();
+                        const href = mt[2];
+                        const text = mt[4].replace(/<[^>]+>/g, '').trim();
+                        const isExt = /^https?:\/\//i.test(href);
+                        if (isExt) external++; else internal++;
+                        if (attrs.includes('nofollow')) nofollow++;
+                        if (!text) emptyAnchor++;
+                        return `${idx + 1}. [${isExt ? 'EXT' : 'INT'}] ${text || '(empty anchor)'} -> ${href}${attrs.includes('nofollow') ? ' [nofollow]' : ''}`;
+                    });
+                    this.output = `Total Links: ${matches.length} | Internal: ${internal} | External: ${external} | Nofollow: ${nofollow} | Empty Anchor: ${emptyAnchor}\n\n${lines.join('\n') || 'Paste HTML containing <a> tags to analyze.'}`;
+                } else if (m === 'sitemap_check') {
+                    const xml = this.input || '';
+                    const locs = [...xml.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/gi)].map(mt => mt[1].trim());
+                    const lastmods = (xml.match(/<lastmod>/gi) || []).length;
+                    const hasUrlset = /<urlset/i.test(xml) || /<sitemapindex/i.test(xml);
+                    this.output = `Valid Root Tag (<urlset> / <sitemapindex>): ${hasUrlset ? 'Yes' : 'No'}\nTotal <loc> URLs Found: ${locs.length}\n<lastmod> Tags Found: ${lastmods}\n\nExtracted URLs:\n${locs.join('\n') || 'Paste XML sitemap content to extract URLs.'}`;
+                } else if (m === 'yt_thumb') {
+                    const raw = String(p.url || '').trim();
+                    const idMatch = raw.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/) || raw.match(/^([A-Za-z0-9_-]{11})$/);
+                    const id = idMatch ? idMatch[1] : '';
+                    if (!id) {
+                        this.error = 'Enter a valid YouTube video URL or 11-character video ID.';
+                        this.output = '';
+                        this.previewHtml = '';
+                    } else {
+                        const urls = {
+                            maxres: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,
+                            sd: `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
+                            hq: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+                            mq: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+                        };
+                        this.previewHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                            <div class="space-y-2"><div class="font-mono text-xs font-semibold">MaxRes HD (1280x720)</div><img src="${urls.maxres}" alt="MaxRes YouTube Thumbnail" class="w-full rounded-xl border border-coco-200"><a href="${urls.maxres}" target="_blank" rel="noopener" class="inline-block text-xs font-semibold text-[#126f47] underline">Open MaxRes JPG &nearr;</a></div>
+                            <div class="space-y-2"><div class="font-mono text-xs font-semibold">HQ Default (480x360)</div><img src="${urls.hq}" alt="HQ YouTube Thumbnail" class="w-full rounded-xl border border-coco-200"><a href="${urls.hq}" target="_blank" rel="noopener" class="inline-block text-xs font-semibold text-[#126f47] underline">Open HQ JPG &nearr;</a></div>
+                        </div>`;
+                        this.output = `Video ID: ${id}\nMaxRes (1280x720): ${urls.maxres}\nSD (640x480): ${urls.sd}\nHQ (480x360): ${urls.hq}\nMQ (320x180): ${urls.mq}`;
+                    }
+                } else if (m === 'yt_seo') {
+                    const title = String(p.title || '').trim();
+                    const kws = String(p.keywords || '').split(',').map(k => k.trim()).filter(Boolean);
+                    const channel = String(p.channel || 'Creator').trim();
+                    const tags = [...new Set([...kws, ...kws.map(k => `${k} tutorial`), ...kws.map(k => `${k} 2026`), channel.toLowerCase()])];
+                    const hashtags = kws.slice(0, 3).map(k => '#' + k.replace(/[^a-zA-Z0-9]/g, '')).join(' ');
+                    const titleStatus = title.length >= 30 && title.length <= 70 ? 'Optimal (30-70 chars)' : (title.length > 70 ? 'Too long (may truncate at ~70 chars)' : 'Short (aim for 40-70 chars)');
+                    this.output = `Title Length: ${title.length} / 100 chars — ${titleStatus}\n\nRecommended Video Tags (${tags.join(', ').length}/500 chars):\n${tags.join(', ')}\n\nHashtags:\n${hashtags}\n\nSEO Description Template:\n${title}\n\nIn this video from ${channel}, we cover ${kws.slice(0, 4).join(', ')}.\n\n00:00 Introduction\n01:15 Key Setup & Walkthrough\n04:30 Best Practices\n\n${hashtags}`;
+                } else if (m === 'yt_chapters') {
+                    const lines = String(this.input || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    const valid = [];
+                    let hasZero = false;
+                    lines.forEach((line) => {
+                        const mt = line.match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s+[-–]?\s*(.+)$/);
+                        if (mt) {
+                            if (mt[1] === '0:00' || mt[1] === '00:00') hasZero = true;
+                            valid.push(`${mt[1]} ${mt[2]}`);
+                        }
+                    });
+                    if (!hasZero && valid.length) valid.unshift('00:00 Intro');
+                    const ok = valid.length >= 3;
+                    this.output = `Chapters Found: ${valid.length} (${ok ? 'Valid: 3+ chapters starting at 00:00' : 'YouTube requires at least 3 timestamps starting at 00:00'})\n\nCopy into YouTube Description:\n${valid.join('\n')}`;
                 } else if (m === 'pdf_estimator') {
                     const words = (this.input.match(/\S+/g) || []).length;
                     const baseWpp = p.pageSize?.includes('Legal') ? 540 : 450;
@@ -1111,9 +1211,20 @@ window.toolStudioEngine = function (slug, engine, mode, logUrl) {
                 this.logged = true;
                 fetch(logUrl, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content },
                     body: JSON.stringify({})
-                }).catch(() => {});
+                })
+                .then(async (res) => {
+                    if (res.status === 403) {
+                        const data = await res.json().catch(() => ({}));
+                        if (data.limit_reached) {
+                            this.error = data.message || 'Free guest limit reached. Sign in for unlimited access.';
+                            this.output = '';
+                            this.previewHtml = '';
+                        }
+                    }
+                })
+                .catch(() => {});
             }
         },
 

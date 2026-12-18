@@ -72,9 +72,32 @@ class HomeController extends Controller
         abort_if(! isset($categories[$category]), 404);
 
         $categoryLabel = $categories[$category];
-        $tools = Schema::hasTable('tools')
-            ? Tool::where('is_active', true)->where('category', $category)->orderBy('sort_order')->get()
-            : collect();
+        $tools = collect();
+
+        try {
+            if (Schema::hasTable('tools')) {
+                $tools = Tool::where('is_active', true)->where('category', $category)->orderBy('sort_order')->get();
+            }
+        } catch (\Throwable $error) {
+            Log::warning('Category lookup fell back to static catalog.', ['category' => $category]);
+        }
+
+        if ($tools->isEmpty()) {
+            $tools = collect(ToolCatalogService::all())
+                ->where('category', $category)
+                ->values()
+                ->map(fn (array $item, int $index) => new Tool([
+                    'slug' => $item['slug'],
+                    'name' => $item['name'],
+                    'category' => $item['category'],
+                    'description' => $item['description'],
+                    'route_name' => $item['route_name'],
+                    'is_active' => true,
+                    'is_featured' => $item['is_featured'],
+                    'usage_count' => 0,
+                    'sort_order' => $index + 1,
+                ]));
+        }
 
         return view('tools.category', compact('category', 'categoryLabel', 'tools', 'categories'));
     }
