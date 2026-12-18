@@ -17,6 +17,23 @@
     <x-dashboard-sidebar :recent-logs="$recentLogs" />
 
     <div class="flex-1 min-w-0 space-y-6">
+        {{-- Slim Workspace Top Bar --}}
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-coco-200/70 dark:border-obsidian-border">
+            <div class="flex items-center gap-2 text-xs text-coco-500">
+                <a href="{{ route('home') }}" class="font-semibold text-obsidian dark:text-alabaster hover:text-[#126f47] dark:hover:text-emerald-300 transition">ToolsWallet</a>
+                <span>/</span>
+                <span>Dashboard Overview</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button type="button" @click="paletteOpen = true" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft text-xs text-coco-600 dark:text-coco-300 hover:border-[#126f47] transition">Quick jump <kbd class="ml-1 font-mono text-[10px]">Ctrl K</kbd></button>
+                <button type="button" @click="$store.theme.toggle()" aria-label="Toggle theme" class="w-9 h-9 rounded-lg border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft flex items-center justify-center text-obsidian dark:text-alabaster">
+                    <svg x-show="!$store.theme.dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+                    <svg x-show="$store.theme.dark" x-cloak width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft text-xs font-semibold text-obsidian dark:text-alabaster hover:border-[#126f47] transition">Public Site &nearr;</a>
+            </div>
+        </div>
+
         {{-- Main Clean Greeting (Matches Reference Workspace Style) --}}
         <section class="pt-2 pb-1">
             <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-obsidian dark:text-alabaster">

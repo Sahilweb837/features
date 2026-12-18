@@ -133,19 +133,19 @@
         <div class="color-bends-container color-bends-hero"
              aria-hidden="true"
              data-color-bends
-             data-colors="#126f47,#5fd095,#d8f5e3"
+             data-colors="#126f47,#34c27f,#9be8c0"
              data-rotation="90"
-             data-speed="0.18"
-             data-scale="1.15"
-             data-frequency="1"
-             data-warp-strength="1"
-             data-mouse-influence="0.8"
-             data-parallax="0.4"
-             data-noise="0.06"
-             data-iterations="1"
-             data-intensity="0.95"
-             data-band-width="6"
-             data-transparent="true"></div>
+             data-speed="0.22"
+             data-scale="1.0"
+             data-frequency="1.1"
+             data-warp-strength="1.1"
+             data-mouse-influence="1.0"
+             data-parallax="0.5"
+             data-noise="0.05"
+             data-iterations="2"
+             data-intensity="1.25"
+             data-band-width="3.2"
+             data-transparent="false"></div>
         <div class="orbit-stage">
             {{-- Concentric orbital rings & glowing dots --}}
             <div class="orbit-ring orbit-ring--outer" aria-hidden="true">

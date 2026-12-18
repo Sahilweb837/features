@@ -176,14 +176,17 @@
         $guestAccess = app(\App\Services\GuestAccessService::class);
         $guestRemaining = auth()->guest() ? $guestAccess->remaining(request()) : null;
         $guestLimit = $guestAccess->limit();
+        $isWorkspaceApp = auth()->check() && request()->routeIs('dashboard', 'host.*');
     @endphp
 
     <!-- Modern Subtle SaaS Gridline Background -->
     <div aria-hidden="true" class="tw-grid-bg fixed inset-0 z-0 pointer-events-none"></div>
 
-    <!-- Main Page Column (No Sidebar — Full-Width Top Dropdown Header) -->
+    <!-- Main Page Column (No Sidebar on Public Site; Clean Dedicated Workspace on Dashboard) -->
     <div class="relative z-10 flex-1 min-w-0 flex flex-col">
-        @include('layouts.public-header')
+        @unless($isWorkspaceApp)
+            @include('layouts.public-header')
+        @endunless
 
         <!-- Main Page Content -->
         <main class="workspace-content flex-1">
@@ -234,10 +237,11 @@
             @yield('content')
         </main>
 
-        @unless(request()->routeIs('login', 'register', 'admin.*'))
+        @unless($isWorkspaceApp || request()->routeIs('login', 'register', 'admin.*'))
             <x-recommended-tools :current-slug="$__routeTool['slug'] ?? null" :category="$__routeTool['category'] ?? null" />
         @endunless
 
+        @unless($isWorkspaceApp)
         <footer class="border-t border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian text-sm text-coco-600 dark:text-coco-300">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                 {{-- Brand Column --}}
@@ -307,6 +311,7 @@
                 </div>
             </div>
         </footer>
+        @endunless
     </div>
 
     <!-- Ctrl+K Command Palette -->

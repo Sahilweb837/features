@@ -117,8 +117,14 @@ void main() {
     col = clamp(col, 0.0, 1.0);
   }
 
-  vec3 rgb = (uTransparent > 0) ? col * a : col;
-  gl_FragColor = vec4(rgb, a);
+  if (uTransparent > 0) {
+    float alpha = clamp(a * 1.65, 0.0, 0.85);
+    gl_FragColor = vec4(col * alpha, alpha);
+  } else {
+    vec3 baseWhite = vec3(0.965, 0.992, 0.976);
+    vec3 blended = mix(baseWhite, col, clamp(a * 0.72, 0.0, 0.75));
+    gl_FragColor = vec4(blended, 1.0);
+  }
 }
 `;
 

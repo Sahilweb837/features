@@ -62,9 +62,23 @@ class HostedSiteController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $this->ensureHostedSitesTable();
-        $request->merge([
-            'slug' => Str::slug((string) $request->input('slug')),
-        ]);
+
+        $rawSlug = trim((string) $request->input('slug', ''));
+        $baseSlug = Str::slug($rawSlug !== '' ? $rawSlug : (string) $request->input('name', ''));
+        if ($baseSlug === '' || strlen($baseSlug) < 2) {
+            $baseSlug = 'site-' . Str::lower(Str::random(5));
+        }
+        $baseSlug = substr($baseSlug, 0, 40);
+
+        $finalSlug = $baseSlug;
+        while (
+            in_array($finalSlug, self::RESERVED_SLUGS, true)
+            || HostedSite::where('slug', $finalSlug)->exists()
+        ) {
+            $finalSlug = substr($baseSlug, 0, 35) . '-' . Str::lower(Str::random(4));
+        }
+
+        $request->merge(['slug' => $finalSlug]);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -75,11 +89,6 @@ class HostedSiteController extends Controller
                 'max:48',
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 'unique:hosted_sites,slug',
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (in_array((string) $value, self::RESERVED_SLUGS, true)) {
-                        $fail('That site subdomain name is reserved. Please choose another.');
-                    }
-                },
             ],
             'mode' => ['required', 'in:editor,zip,files'],
             'html_code' => ['nullable', 'string', 'max:500000'],
