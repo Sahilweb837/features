@@ -4,7 +4,7 @@
     $dashCategories = \App\Services\ToolCatalogService::categories();
     $dashToolsByCat = collect(\App\Services\ToolCatalogService::all())->groupBy('category');
 @endphp
-<aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian-soft flex flex-col justify-between lg:min-h-screen"
+<aside class="tw-dash-sidebar border-b border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian-soft flex flex-col justify-between"
        x-data="{ openDashCat: '', showAllCats: false }">
     <div class="p-4 space-y-5">
         {{-- User Profile Header --}}

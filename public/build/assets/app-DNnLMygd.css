@@ -997,3 +997,33 @@
 .dark .color-bends-hero {
     opacity: 0.35;
 }
+
+/* Dedicated Workspace Shell (Sidebar + Main Pane side-by-side on desktop) */
+.tw-dash-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+.tw-dash-sidebar {
+    width: 100%;
+    flex-shrink: 0;
+}
+.tw-dash-main {
+    flex: 1 1 0%;
+    min-width: 0;
+}
+@media (min-width: 1024px) {
+    .tw-dash-shell {
+        flex-direction: row;
+        align-items: stretch;
+    }
+    .tw-dash-sidebar {
+        width: 16rem;
+        min-height: 100vh;
+        border-bottom: 0 !important;
+        border-right: 1px solid rgba(20, 53, 40, 0.1);
+    }
+    .dark .tw-dash-sidebar {
+        border-right-color: rgba(255, 255, 255, 0.1);
+    }
+}

@@ -8,7 +8,7 @@
     $flatTools = $toolGroups->flatten(1)->values();
     $catNames = \App\Services\ToolCatalogService::categories();
 @endphp
-<div class="min-h-screen flex flex-col lg:flex-row bg-[#fbfcfb] dark:bg-obsidian"
+<div class="tw-dash-shell bg-[#fbfcfb] dark:bg-obsidian"
      x-data="{
          toolQuery: '',
          activeCat: 'all',
@@ -16,7 +16,7 @@
      }">
     <x-dashboard-sidebar :recent-logs="$recentLogs" />
 
-    <div class="flex-1 min-w-0 flex flex-col justify-between">
+    <div class="tw-dash-main flex flex-col justify-between">
         {{-- Slim Workspace Top Bar --}}
         <div class="px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3 border-b border-coco-200/60 dark:border-obsidian-border bg-white/80 dark:bg-obsidian-soft/80 backdrop-blur-xs">
             <div class="flex items-center gap-2 text-xs text-coco-500">

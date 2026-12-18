@@ -8,10 +8,10 @@
     $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
     $displayHostSuffix = (!$appHost || in_array($appHost, ['localhost', '127.0.0.1', '[::1]'], true)) ? 'tools.wallet' : $appHost;
 @endphp
-<div class="min-h-screen flex flex-col lg:flex-row bg-[#fbfcfb] dark:bg-obsidian">
+<div class="tw-dash-shell bg-[#fbfcfb] dark:bg-obsidian">
     <x-dashboard-sidebar />
 
-    <div class="flex-1 min-w-0">
+    <div class="tw-dash-main">
         {{-- Slim Workspace Top Bar --}}
         <div class="px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3 border-b border-coco-200/60 dark:border-obsidian-border bg-white/80 dark:bg-obsidian-soft/80 backdrop-blur-xs">
             <div class="flex items-center gap-2 text-xs text-coco-500">
