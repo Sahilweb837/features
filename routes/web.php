@@ -54,6 +54,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard/settings', [AuthController::class, 'showSettings'])->name('dashboard.settings');
+    Route::post('/dashboard/settings', [AuthController::class, 'updateSettings'])->name('dashboard.settings.update');
     Route::get('/dashboard/host', [HostedSiteController::class, 'index'])->name('host.index');
     Route::post('/dashboard/host', [HostedSiteController::class, 'store'])->name('host.store');
     Route::put('/dashboard/host/{site}', [HostedSiteController::class, 'update'])->name('host.update');

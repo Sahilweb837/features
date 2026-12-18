@@ -34,24 +34,29 @@ class HomeController extends Controller
             ]));
 
         try {
-            if (Schema::hasTable('tools')) {
-                $dbTools = Tool::query()
-                    ->when(! $request->user()?->isAdmin(), fn ($q) => $q->where('is_active', true))
-                    ->orderBy('sort_order')
-                    ->get();
+            $dbTools = \Illuminate\Support\Facades\Cache::remember(
+                $request->user()?->isAdmin() ? 'tw_home_tools_admin_v1' : 'tw_home_tools_v1',
+                300,
+                function () use ($request) {
+                    if (Schema::hasTable('tools')) {
+                        return Tool::query()
+                            ->when(! $request->user()?->isAdmin(), fn ($q) => $q->where('is_active', true))
+                            ->orderBy('sort_order')
+                            ->get();
+                    }
+                    return collect();
+                }
+            );
 
-                $tools = $dbTools->count() >= $catalogFallback->count()
-                    ? $dbTools
-                    : $catalogFallback->map(function (Tool $item) use ($dbTools) {
-                        return $dbTools->firstWhere('slug', $item->slug) ?? $item;
-                    });
-            } else {
-                $tools = $catalogFallback;
-            }
+            $tools = $dbTools->count() >= $catalogFallback->count()
+                ? $dbTools
+                : $catalogFallback->map(function (Tool $item) use ($dbTools) {
+                    return $dbTools->firstWhere('slug', $item->slug) ?? $item;
+                });
 
-            if (Schema::hasTable('tool_usage_logs')) {
-                $totalRuns = ToolUsageLog::count();
-            }
+            $totalRuns = \Illuminate\Support\Facades\Cache::remember('tw_home_runs_v1', 60, function () {
+                return Schema::hasTable('tool_usage_logs') ? ToolUsageLog::count() : 0;
+            });
         } catch (\Throwable $error) {
             Log::error('Homepage catalog lookup failed; rendering the static tool catalog.', [
                 'exception' => $error::class,

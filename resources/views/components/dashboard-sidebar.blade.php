@@ -1,8 +1,11 @@
 @php
     $u = auth()->user();
     $sidebarLogs = $recentLogs ?? collect();
+    $dashCategories = \App\Services\ToolCatalogService::categories();
+    $dashToolsByCat = collect(\App\Services\ToolCatalogService::all())->groupBy('category');
 @endphp
-<aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian-soft flex flex-col justify-between lg:min-h-screen">
+<aside class="w-full lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-coco-200/80 dark:border-obsidian-border bg-white dark:bg-obsidian-soft flex flex-col justify-between lg:min-h-screen"
+       x-data="{ openDashCat: '', showAllCats: false }">
     <div class="p-4 space-y-5">
         {{-- User Profile Header --}}
         <div class="flex items-center justify-between gap-2 px-1 pt-1">
@@ -41,26 +44,52 @@
                 <span>SEO Audit</span>
             </a>
 
-            <a href="{{ route('tools.seo.sitemap') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-coco-600 dark:text-coco-300 hover:bg-[#f6f8f7] dark:hover:bg-obsidian transition">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-                <span>XML Sitemap</span>
+            <a href="{{ route('pages.all_tools') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-coco-600 dark:text-coco-300 hover:bg-[#f6f8f7] dark:hover:bg-obsidian transition">
+                <span class="flex items-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                    <span>All Tools</span>
+                </span>
+                <span class="font-mono text-[10px] text-coco-400">{{ $dashToolsByCat->flatten(1)->count() }}</span>
             </a>
 
-            <a href="{{ route('tools.seo.meta') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-coco-600 dark:text-coco-300 hover:bg-[#f6f8f7] dark:hover:bg-obsidian transition">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M7 8h10M7 12h6M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>
-                <span>Meta &amp; OG Studio</span>
-            </a>
-
-            <a href="{{ route('pages.all_tools') }}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-coco-600 dark:text-coco-300 hover:bg-[#f6f8f7] dark:hover:bg-obsidian transition">
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                <span>Visit All Tools</span>
+            <a href="{{ route('dashboard.settings') }}"
+               class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition {{ request()->routeIs('dashboard.settings*') ? 'bg-[#f2f4f3] dark:bg-obsidian-elevated text-obsidian dark:text-alabaster font-semibold' : 'text-coco-600 dark:text-coco-300 hover:bg-[#f6f8f7] dark:hover:bg-obsidian' }}">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                <span>Settings</span>
             </a>
         </nav>
+
+        {{-- Expandable Tool Categories in Sidebar --}}
+        <div class="pt-3 border-t border-coco-200/60 dark:border-obsidian-border space-y-1">
+            <div class="px-3 pb-1 flex items-center justify-between">
+                <span class="text-[11px] font-medium text-coco-400">Tools by Category</span>
+                <button type="button" @click="showAllCats = !showAllCats" class="text-[10px] font-mono text-[#126f47] dark:text-emerald-300 hover:underline" x-text="showAllCats ? 'Less' : 'All {{ count($dashCategories) }}'"></button>
+            </div>
+            <div class="space-y-0.5 max-h-64 overflow-y-auto pr-1">
+                @foreach($dashCategories as $cKey => $cLabel)
+                    @php $cTools = $dashToolsByCat->get($cKey, collect()); @endphp
+                    <div x-show="showAllCats || {{ $loop->index }} < 6">
+                        <button type="button"
+                                @click="openDashCat = (openDashCat === '{{ $cKey }}' ? '' : '{{ $cKey }}')"
+                                class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs text-coco-700 dark:text-coco-200 hover:bg-[#f6f8f7] dark:hover:bg-obsidian transition">
+                            <span class="truncate">{{ $cLabel }}</span>
+                            <span class="font-mono text-[10px] text-coco-400">{{ $cTools->count() }}</span>
+                        </button>
+                        <div x-show="openDashCat === '{{ $cKey }}'" x-cloak class="ml-3 pl-2 border-l border-coco-200/70 dark:border-obsidian-border space-y-0.5 py-1">
+                            @foreach($cTools->take(6) as $ct)
+                                <a href="{{ \App\Services\ToolCatalogService::urlForSlug($ct['slug']) }}" class="block px-2 py-1 rounded text-[11px] text-coco-600 dark:text-coco-300 hover:text-[#126f47] dark:hover:text-emerald-300 truncate">{{ $ct['name'] }}</a>
+                            @endforeach
+                            <a href="{{ route('tools.category', ['category' => $cKey]) }}" class="block px-2 py-1 text-[10px] font-semibold text-[#126f47] dark:text-emerald-300 hover:underline">View all {{ $cTools->count() }} &rarr;</a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
 
         {{-- Today / Recent Activity --}}
         <div class="pt-3 border-t border-coco-200/60 dark:border-obsidian-border space-y-1">
             <div class="px-3 pb-1 text-[11px] font-medium text-coco-400">Today</div>
-            @forelse($sidebarLogs->take(4) as $sLog)
+            @forelse($sidebarLogs->take(3) as $sLog)
                 <div class="px-3 py-1 text-xs font-medium text-coco-700 dark:text-coco-200 truncate">
                     {{ $sLog->tool?->name ?? 'Tool run' }}
                 </div>

@@ -118,7 +118,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -159,13 +160,16 @@
                 'sort_order' => $index + 1,
             ]));
         try {
-            if (\Illuminate\Support\Facades\Schema::hasTable('tools')) {
-                $dbActiveTools = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get();
-                if ($dbActiveTools->count() >= $allActiveTools->count()) {
-                    $allActiveTools = $dbActiveTools;
-                } else {
-                    $allActiveTools = $allActiveTools->map(fn ($item) => $dbActiveTools->firstWhere('slug', $item->slug) ?? $item);
+            $dbActiveTools = \Illuminate\Support\Facades\Cache::remember('tw_layout_active_tools_v1', 300, function () {
+                if (\Illuminate\Support\Facades\Schema::hasTable('tools')) {
+                    return \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get();
                 }
+                return collect();
+            });
+            if ($dbActiveTools->count() >= $allActiveTools->count()) {
+                $allActiveTools = $dbActiveTools;
+            } elseif ($dbActiveTools->isNotEmpty()) {
+                $allActiveTools = $allActiveTools->map(fn ($item) => $dbActiveTools->firstWhere('slug', $item->slug) ?? $item);
             }
         } catch (\Throwable $error) {
             report($error);
@@ -176,7 +180,7 @@
         $guestAccess = app(\App\Services\GuestAccessService::class);
         $guestRemaining = auth()->guest() ? $guestAccess->remaining(request()) : null;
         $guestLimit = $guestAccess->limit();
-        $isWorkspaceApp = auth()->check() && request()->routeIs('dashboard', 'host.*');
+        $isWorkspaceApp = auth()->check() && request()->routeIs('dashboard', 'dashboard.*', 'host.*');
     @endphp
 
     <!-- Modern Subtle SaaS Gridline Background -->

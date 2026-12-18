@@ -144,4 +144,36 @@ class AuthController extends Controller
 
         return view('dashboard', compact('user', 'recentLogs', 'recentAudits', 'recentTyping', 'hostedSites', 'toolGroups'));
     }
+
+    public function showSettings(Request $request): View
+    {
+        return view('dashboard-settings', [
+            'user' => $request->user(),
+        ]);
+    }
+
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
+            'current_password' => ['nullable', 'string'],
+            'password' => ['nullable', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+        ]);
+
+        if (! empty($validated['password'])) {
+            if (empty($validated['current_password']) || ! Hash::check($validated['current_password'], $user->password)) {
+                return back()->withErrors(['current_password' => 'Your current password is incorrect.']);
+            }
+            $user->password = Hash::make($validated['password']);
+        }
+
+        $user->name = $validated['name'];
+        $user->email = strtolower($validated['email']);
+        $user->save();
+
+        return redirect()->route('dashboard.settings')->with('status', 'Account settings updated.');
+    }
 }
