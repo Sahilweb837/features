@@ -61,4 +61,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(TypingResult::class);
     }
+
+    public function hostedSites(): HasMany
+    {
+        return $this->hasMany(HostedSite::class);
+    }
 }

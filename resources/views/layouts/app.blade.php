@@ -160,7 +160,12 @@
             ]));
         try {
             if (\Illuminate\Support\Facades\Schema::hasTable('tools')) {
-                $allActiveTools = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get();
+                $dbActiveTools = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get();
+                if ($dbActiveTools->count() >= $allActiveTools->count()) {
+                    $allActiveTools = $dbActiveTools;
+                } else {
+                    $allActiveTools = $allActiveTools->map(fn ($item) => $dbActiveTools->firstWhere('slug', $item->slug) ?? $item);
+                }
             }
         } catch (\Throwable $error) {
             report($error);

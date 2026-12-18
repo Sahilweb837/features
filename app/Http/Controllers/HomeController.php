@@ -19,12 +19,34 @@ class HomeController extends Controller
         $totalRuns = 0;
         $tagline = 'Precision digital utilities crafted in Black, White & Coco.';
 
+        $catalogFallback = collect(ToolCatalogService::all())
+            ->values()
+            ->map(fn (array $item, int $index) => new Tool([
+                'slug' => $item['slug'],
+                'name' => $item['name'],
+                'category' => $item['category'],
+                'description' => $item['description'],
+                'route_name' => $item['route_name'],
+                'is_active' => true,
+                'is_featured' => $item['is_featured'],
+                'usage_count' => 0,
+                'sort_order' => $index + 1,
+            ]));
+
         try {
             if (Schema::hasTable('tools')) {
-                $tools = Tool::query()
+                $dbTools = Tool::query()
                     ->when(! $request->user()?->isAdmin(), fn ($q) => $q->where('is_active', true))
                     ->orderBy('sort_order')
                     ->get();
+
+                $tools = $dbTools->count() >= $catalogFallback->count()
+                    ? $dbTools
+                    : $catalogFallback->map(function (Tool $item) use ($dbTools) {
+                        return $dbTools->firstWhere('slug', $item->slug) ?? $item;
+                    });
+            } else {
+                $tools = $catalogFallback;
             }
 
             if (Schema::hasTable('tool_usage_logs')) {
@@ -35,19 +57,7 @@ class HomeController extends Controller
                 'exception' => $error::class,
                 'message' => $error->getMessage(),
             ]);
-            $tools = collect(ToolCatalogService::all())
-                ->values()
-                ->map(fn (array $item, int $index) => new Tool([
-                    'slug' => $item['slug'],
-                    'name' => $item['name'],
-                    'category' => $item['category'],
-                    'description' => $item['description'],
-                    'route_name' => $item['route_name'],
-                    'is_active' => true,
-                    'is_featured' => $item['is_featured'],
-                    'usage_count' => 0,
-                    'sort_order' => $index + 1,
-                ]));
+            $tools = $catalogFallback;
         }
 
         try {

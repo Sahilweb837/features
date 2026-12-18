@@ -4,14 +4,17 @@
 @section('breadcrumb', 'My dashboard')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col lg:flex-row gap-8 items-start">
+    <x-dashboard-sidebar />
+
+    <div class="flex-1 min-w-0 space-y-8">
     <section class="category-intro">
         <div class="relative max-w-3xl">
             <p class="font-mono text-xs uppercase tracking-[0.18em] text-coco-600 dark:text-coco-300">Your workspace</p>
             <h1 class="mt-3 font-serif text-4xl sm:text-5xl lg:text-6xl leading-tight text-obsidian dark:text-alabaster">Welcome back, {{ $user->name }}</h1>
-            <p class="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-coco-700 dark:text-coco-200">Pick up where you left off, or choose a tool to get something done.</p>
+            <p class="mt-4 max-w-2xl text-base sm:text-lg leading-relaxed text-coco-700 dark:text-coco-200">Pick up where you left off, run SEO tools, or host your own HTML/CSS/JS website.</p>
             <div class="mt-7 flex flex-wrap gap-3">
-                <a href="#dashboard-tools" class="studio-btn-primary">Explore all tools <span aria-hidden="true">↓</span></a>
+                <a href="{{ route('host.index') }}" class="studio-btn-primary">Host Your Website &rarr;</a>
                 <a href="{{ route('tools.seo.audit') }}" class="studio-btn-secondary">Start an SEO audit</a>
             </div>
         </div>
@@ -106,5 +109,6 @@
             </article>
         </div>
     </section>
+    </div>
 </div>
 @endsection

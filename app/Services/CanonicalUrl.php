@@ -18,6 +18,15 @@ class CanonicalUrl
             $path = substr($path, strlen($base));
         }
 
-        return rtrim($root, '/').'/'.trim($path, '/');
+        if ($path === '/public' || str_starts_with($path, '/public/')) {
+            $path = substr($path, 7) ?: '/';
+        }
+
+        $cleanRoot = rtrim($root, '/');
+        if (str_ends_with($cleanRoot, '/public')) {
+            $cleanRoot = substr($cleanRoot, 0, -7);
+        }
+
+        return $cleanRoot.'/'.trim($path, '/');
     }
 }

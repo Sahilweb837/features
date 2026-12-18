@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HostedSiteController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SeoLandingController;
 use App\Http\Controllers\Tools\CalculatorController;
@@ -13,6 +14,10 @@ use App\Http\Controllers\Tools\TypingToolController;
 use App\Http\Controllers\Tools\UtilityToolController;
 use App\Http\Controllers\Tools\VideoToolController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/public/{any?}', function (?string $any = null) {
+    return redirect('/' . ltrim((string) $any, '/'), 301);
+})->where('any', '.*');
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/category/{category}', [HomeController::class, 'category'])->name('tools.category');
@@ -49,7 +54,17 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [AuthController::class, 'dashboard'])->name('dashboard');
+    Route::get('/dashboard/host', [HostedSiteController::class, 'index'])->name('host.index');
+    Route::post('/dashboard/host', [HostedSiteController::class, 'store'])->name('host.store');
+    Route::put('/dashboard/host/{site}', [HostedSiteController::class, 'update'])->name('host.update');
+    Route::delete('/dashboard/host/{site}', [HostedSiteController::class, 'destroy'])->name('host.destroy');
 });
+
+// Live Hosted Static Websites (HTML / CSS / JS / ZIP projects)
+Route::get('/sites/{slug}/{path?}', [HostedSiteController::class, 'serve'])
+    ->where('slug', '[a-z0-9\-]+')
+    ->where('path', '.*')
+    ->name('sites.serve');
 
 // SEO & Webmaster Tools
 Route::prefix('tools/seo')->group(function () {

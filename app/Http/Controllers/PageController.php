@@ -114,13 +114,17 @@ class PageController extends Controller
     public function sitemapCategories(): Response
     {
         $urls = [];
+        $categories = \App\Services\ToolCatalogService::categories();
         $activeCategories = Tool::where('is_active', true)->distinct()->pluck('category')->all();
-        foreach (\App\Services\ToolCatalogService::categories() as $catKey => $catLabel) {
-            if (! in_array($catKey, $activeCategories, true)) {
+        $catalogCategories = collect(\App\Services\ToolCatalogService::all())->pluck('category')->unique()->all();
+        $mergedCategories = array_unique(array_merge($activeCategories, $catalogCategories));
+
+        foreach ($categories as $catKey => $catLabel) {
+            if (! in_array($catKey, $mergedCategories, true)) {
                 continue;
             }
             $urls[] = [
-                'loc' => route('tools.category', ['category' => $catKey]),
+                'loc' => \App\Services\CanonicalUrl::for(route('tools.category', ['category' => $catKey])),
                 'priority' => '0.85',
                 'changefreq' => 'daily',
             ];
@@ -132,17 +136,24 @@ class PageController extends Controller
     public function sitemapTools(): Response
     {
         $urls = [];
-        $tools = Tool::where('is_active', true)->orderBy('sort_order')->orderBy('slug')->get();
-        foreach ($tools as $tool) {
-            $loc = $tool->route_name === 'tools.studio'
-                ? route('tools.studio', ['slug' => $tool->slug])
-                : route($tool->route_name);
+        $dbTools = Tool::orderBy('sort_order')->orderBy('slug')->get()->keyBy('slug');
+        $catalogTools = collect(\App\Services\ToolCatalogService::all());
+
+        foreach ($catalogTools as $item) {
+            $dbTool = $dbTools->get($item['slug']);
+            if ($dbTool && ! $dbTool->is_active) {
+                continue;
+            }
+
+            $loc = $item['route_name'] === 'tools.studio'
+                ? route('tools.studio', ['slug' => $item['slug']])
+                : route($item['route_name']);
 
             $urls[] = [
-                'loc' => $loc,
-                'priority' => $tool->is_featured ? '0.9' : '0.8',
+                'loc' => \App\Services\CanonicalUrl::for($loc),
+                'priority' => ($dbTool?->is_featured ?? $item['is_featured']) ? '0.9' : '0.8',
                 'changefreq' => 'weekly',
-                'lastmod' => $tool->updated_at?->toDateString(),
+                'lastmod' => $dbTool?->updated_at?->toDateString() ?? now()->toDateString(),
             ];
         }
 
