@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\SystemSetting;
 use App\Models\Tool;
 use App\Services\GuestAccessService;
+use App\Services\ToolCatalogService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -28,12 +29,29 @@ class ToolGuardMiddleware
         }
 
         $tool = Tool::where('slug', $slug)->first();
+        $catalogTool = ToolCatalogService::findBySlug($slug);
+        $isSeoTool = ($tool?->category ?? $catalogTool['category'] ?? null) === 'seo';
 
         if ($tool && ! $tool->is_active && ! $isAdmin) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'This tool is currently disabled by an administrator.'], 403);
             }
             abort(403, 'This tool is currently disabled by an administrator.');
+        }
+
+        if ($isSeoTool && $request->isMethod('post') && ! $request->user()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Sign in is required to run SEO tools. All other tools work without login.',
+                    'login_required' => true,
+                    'login_url' => route('login'),
+                    'register_url' => route('register'),
+                ], 403);
+            }
+
+            return back()->withErrors([
+                'seo_login' => 'Sign in is required to run SEO tools. Create a free account or sign in to continue.',
+            ]);
         }
 
         if ($tool && $request->isMethod('post')) {

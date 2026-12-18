@@ -129,12 +129,23 @@
         ];
     @endphp
     <section class="orbit-hero" aria-labelledby="landing-title">
-        {{-- Animated mix-blend radial light orbs --}}
-        <div class="orbit-bg-lights" aria-hidden="true">
-            <span class="orbit-glow orbit-glow--1"></span>
-            <span class="orbit-glow orbit-glow--2"></span>
-            <span class="orbit-glow orbit-glow--3"></span>
-        </div>
+        {{-- Lightweight WebGL ColorBends background (green, pale mint & white) --}}
+        <div class="color-bends-container color-bends-hero"
+             aria-hidden="true"
+             data-color-bends
+             data-colors="#126f47,#5fd095,#d8f5e3"
+             data-rotation="90"
+             data-speed="0.18"
+             data-scale="1.15"
+             data-frequency="1"
+             data-warp-strength="1"
+             data-mouse-influence="0.8"
+             data-parallax="0.4"
+             data-noise="0.06"
+             data-iterations="1"
+             data-intensity="0.72"
+             data-band-width="6"
+             data-transparent="true"></div>
         <div class="orbit-stage">
             {{-- Concentric orbital rings & glowing dots --}}
             <div class="orbit-ring orbit-ring--outer" aria-hidden="true">
@@ -158,15 +169,6 @@
 
             {{-- Center Hero Copy --}}
             <div class="orbit-center">
-                <div class="orbit-pill">
-                    <span class="orbit-pill-star" aria-hidden="true">&#9733;</span>
-                    <span><strong>4.9</strong> Rating</span>
-                    <span class="orbit-pill-sep" aria-hidden="true">&middot;</span>
-                    <span><strong>{{ number_format($tools->count()) }}+</strong> Free Tools</span>
-                    <span class="orbit-pill-sep" aria-hidden="true">&middot;</span>
-                    <span><strong>{{ $grouped->count() }}</strong> Categories</span>
-                </div>
-
                 <h1 id="landing-title" class="orbit-title">
                     <span class="orbit-accent">Smart online</span> tools to<br>stay organized
                 </h1>
@@ -534,6 +536,34 @@
         </div>
     </section>
 
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 xl:px-10 py-14 sm:py-16 border-t border-coco-200/70 dark:border-obsidian-border" aria-labelledby="aeo-geo-title">
+        <div class="max-w-2xl mb-8">
+            <span class="section-kicker">SEO &middot; AEO &middot; GEO</span>
+            <h2 id="aeo-geo-title" class="mt-2 font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-obsidian dark:text-alabaster">Built for Search, Answer &amp; Generative Engines</h2>
+            <p class="mt-3 text-base text-coco-600 dark:text-coco-300">Modern visibility goes beyond classic keywords. Prepare your pages for Google Search (SEO), direct answer boxes (AEO), and AI search citations (GEO).</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <article class="studio-card p-6 space-y-3">
+                <span class="font-mono text-[11px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">SEO &middot; Search Engines</span>
+                <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster">Technical &amp; On-Page SEO</h3>
+                <p class="text-sm text-coco-600 dark:text-coco-300 leading-relaxed">Audit Lighthouse performance, validate XML sitemaps, build clean URL slugs, and configure <code>robots.txt</code> &amp; canonical tags.</p>
+                <a href="{{ route('tools.seo.audit') }}" class="inline-flex items-center text-xs font-semibold text-[#126f47] dark:text-emerald-300 hover:underline">Open SEO Audit &rarr;</a>
+            </article>
+            <article class="studio-card p-6 space-y-3">
+                <span class="font-mono text-[11px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">AEO &middot; Answer Engines</span>
+                <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster">Featured Snippets &amp; Q&amp;A</h3>
+                <p class="text-sm text-coco-600 dark:text-coco-300 leading-relaxed">Structure direct question-and-answer blocks with <code>FAQPage</code> JSON-LD, clean H1–H6 headings, and high readability scores.</p>
+                <a href="{{ route('tools.studio', ['slug' => 'faq-schema-generator']) }}" class="inline-flex items-center text-xs font-semibold text-[#126f47] dark:text-emerald-300 hover:underline">Generate FAQ Schema &rarr;</a>
+            </article>
+            <article class="studio-card p-6 space-y-3">
+                <span class="font-mono text-[11px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">GEO &middot; Generative AI</span>
+                <h3 class="font-serif text-2xl text-obsidian dark:text-alabaster">Entity &amp; Citation Readiness</h3>
+                <p class="text-sm text-coco-600 dark:text-coco-300 leading-relaxed">Publish machine-readable <code>Schema.org</code> JSON-LD, Open Graph metadata, and clear entity facts that AI engines can cite accurately.</p>
+                <a href="{{ route('tools.studio', ['slug' => 'schema-jsonld']) }}" class="inline-flex items-center text-xs font-semibold text-[#126f47] dark:text-emerald-300 hover:underline">Build JSON-LD Schema &rarr;</a>
+            </article>
+        </div>
+    </section>
+
     <section class="bg-white dark:bg-obsidian-soft border-y border-coco-200/70 dark:border-obsidian-border" aria-labelledby="faq-title">
         <div id="faq" class="scroll-mt-24 max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
             <p class="text-sm font-semibold text-coco-700 dark:text-coco-300">A few useful details</p>
@@ -560,3 +590,7 @@
     </section>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/color-bends-bg.js') }}" defer></script>
+@endpush

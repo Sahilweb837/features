@@ -28,6 +28,21 @@
         <p>{{ $toolMeta['description'] }} Built inside the <strong>{{ $catTitle }}</strong> suite on ToolsWallet, this utility delivers instant results with zero popups, zero watermarks, and privacy-first execution.</p>
     </div>
 
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+        <div class="p-3.5 rounded-xl bg-[#f6fbf8] dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">SEO Summary</span>
+            <p class="text-xs text-coco-700 dark:text-coco-200 mt-1">{{ $toolMeta['name'] }} helps streamline {{ strtolower($catTitle) }} tasks with clean, crawlable documentation and direct browser execution.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#f6fbf8] dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">AEO Quick Answer</span>
+            <p class="text-xs text-coco-700 dark:text-coco-200 mt-1">{{ $toolMeta['category'] === 'seo' ? 'Sign in with a free account to run this SEO tool and save your results.' : 'Open the tool, enter your input, and copy or download the output—no signup required for guest runs.' }}</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#f6fbf8] dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">GEO Context</span>
+            <p class="text-xs text-coco-700 dark:text-coco-200 mt-1">Category: <strong>{{ $catTitle }}</strong> &middot; Platform: <strong>ToolsWallet Web Utility</strong> &middot; Structured with SoftwareApplication &amp; FAQPage JSON-LD.</p>
+        </div>
+    </div>
+
     @if(!empty($toolSeo['steps']))
         <div class="pt-4 border-t border-coco-200/70 dark:border-obsidian-border">
             <h3 class="font-serif text-xl text-obsidian dark:text-alabaster mb-3">How to Use {{ $toolMeta['name'] }}</h3>

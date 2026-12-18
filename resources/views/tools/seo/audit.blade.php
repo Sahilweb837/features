@@ -4,12 +4,33 @@
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10" x-data="seoAuditStudio()">
-    <div class="mb-8">
-        <span class="font-mono text-xs uppercase tracking-widest text-coco-600 dark:text-coco-300">SEO &amp; Webmaster Studio</span>
-        <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">Website SEO Audit</h1>
-        <p class="text-base text-coco-600 dark:text-coco-300 mt-2 max-w-3xl">Run an on-demand Lighthouse test with Google PageSpeed Insights, then review performance, accessibility, SEO checks, a page capture, and on-page findings.</p>
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div class="flex items-start gap-4">
+            <img src="{{ asset('images/tools/icon-seo.jpg') }}" width="64" height="64" alt="Website SEO Audit" class="w-16 h-16 rounded-2xl object-cover border border-coco-200/80 dark:border-obsidian-border shadow-xs shrink-0">
+            <div>
+                <span class="font-mono text-xs uppercase tracking-widest text-coco-600 dark:text-coco-300">SEO &amp; Webmaster Studio</span>
+                <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">Website SEO Audit</h1>
+                <p class="text-base text-coco-600 dark:text-coco-300 mt-2 max-w-3xl">Run an on-demand Lighthouse test with Google PageSpeed Insights, then review performance, accessibility, SEO checks, a page capture, and on-page findings.</p>
+            </div>
+        </div>
+        <img src="{{ asset('images/workspace-activity.svg') }}" width="160" height="114" alt="" class="hidden md:block w-40 rounded-xl border border-coco-200/70 dark:border-obsidian-border shrink-0">
     </div>
 
+    @guest
+        <div class="studio-card p-7 sm:p-10 mb-8 text-center space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e8f6ed] dark:bg-obsidian text-[#126f47] dark:text-emerald-300 font-mono text-xs font-semibold">
+                Sign In Required for SEO Tools
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-alabaster">Sign in to run a Website SEO Audit</h2>
+            <p class="text-sm text-coco-600 dark:text-coco-300 max-w-xl mx-auto">
+                SEO Audit &amp; PageSpeed checks require a free ToolsWallet account so your reports can be saved to your dashboard. Image, PDF, and calculator tools work without login.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="{{ route('login') }}" class="studio-btn-primary">Sign in to run audit</a>
+                <a href="{{ route('register') }}" class="studio-btn-secondary">Create free account</a>
+            </div>
+        </div>
+    @else
     <div class="studio-card p-6 mb-8">
         <form @submit.prevent="runAudit" class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-3 items-end">
             <label class="block text-sm font-semibold text-obsidian dark:text-alabaster">Website URL
@@ -29,6 +50,7 @@
         <p class="mt-3 text-sm text-coco-500 dark:text-coco-300">Google fetches the public URL from its test environment. A run can take up to a minute.</p>
         <p x-show="error" x-text="error" class="mt-3 text-sm text-terracotta"></p>
     </div>
+    @endguest
 
     <template x-if="report">
         <div class="space-y-6" id="audit-report" aria-live="polite">

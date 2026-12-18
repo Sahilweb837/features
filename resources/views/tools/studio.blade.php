@@ -43,24 +43,60 @@
 @endpush
 
 @section('content')
+@php
+    $catImageMap = [
+        'seo' => 'images/tools/icon-seo.jpg',
+        'image' => 'images/tools/icon-image.jpg',
+        'video' => 'images/tools/icon-video.svg',
+        'developer' => 'images/tools/icon-code.jpg',
+        'security' => 'images/tools/icon-security.svg',
+        'calculator' => 'images/tools/icon-calc.jpg',
+        'maths' => 'images/tools/icon-calc.jpg',
+        'india' => 'images/tools/icon-calc.jpg',
+        'usa' => 'images/tools/icon-calc.jpg',
+        'text' => 'images/tools/icon-text.svg',
+        'documents' => 'images/tools/icon-pdf.jpg',
+        'student' => 'images/tools/icon-text.svg',
+    ];
+    $toolHeaderImg = asset($catImageMap[$meta['category']] ?? 'images/inner-tools-hero.svg');
+    $requiresLoginForSeo = ($meta['category'] === 'seo') && auth()->guest();
+@endphp
 <div class="max-w-5xl mx-auto px-4 sm:px-8 py-10"
      x-data="toolStudioEngine('{{ $meta['slug'] }}', '{{ $meta['engine'] }}', '{{ $meta['engine_mode'] }}', '{{ route('tools.studio.log', ['slug' => $meta['slug']]) }}')">
 
-    <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-            <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase tracking-widest text-coco-500 flex items-center gap-2">
-                <a href="{{ route('home') }}" class="hover:underline">Home</a>
-                <span>/</span>
-                <a href="{{ route('tools.category', ['category' => $meta['category']]) }}" class="hover:underline">{{ $categoryLabel }}</a>
-            </nav>
-            <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">{{ $meta['name'] }}</h1>
-            <p class="text-sm text-coco-600 dark:text-coco-300 mt-2 max-w-2xl">{{ $meta['description'] }}</p>
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div class="flex items-start gap-4">
+            <img src="{{ $toolHeaderImg }}" width="64" height="64" alt="{{ $meta['name'] }}" class="w-16 h-16 rounded-2xl object-cover border border-coco-200/80 dark:border-obsidian-border shadow-xs shrink-0">
+            <div>
+                <nav aria-label="Breadcrumb" class="font-mono text-[11px] uppercase tracking-widest text-coco-500 flex items-center gap-2">
+                    <a href="{{ route('home') }}" class="hover:underline">Home</a>
+                    <span>/</span>
+                    <a href="{{ route('tools.category', ['category' => $meta['category']]) }}" class="hover:underline">{{ $categoryLabel }}</a>
+                </nav>
+                <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">{{ $meta['name'] }}</h1>
+                <p class="text-sm text-coco-600 dark:text-coco-300 mt-2 max-w-2xl">{{ $meta['description'] }}</p>
+            </div>
         </div>
         @if($tool)
             <span class="font-mono text-xs text-coco-400 tabular-nums shrink-0">{{ number_format($tool->usage_count) }} runs</span>
         @endif
     </div>
 
+    @if($requiresLoginForSeo)
+        <div class="studio-card p-7 sm:p-10 text-center space-y-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e8f6ed] dark:bg-obsidian text-[#126f47] dark:text-emerald-300 font-mono text-xs font-semibold">
+                Account Required for SEO Tools
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-alabaster">Sign in to use {{ $meta['name'] }}</h2>
+            <p class="text-sm text-coco-600 dark:text-coco-300 max-w-xl mx-auto">
+                SEO &amp; Webmaster tools require a free ToolsWallet account. All image, PDF, calculator, and utility tools remain available without login.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="{{ route('login') }}" class="studio-btn-primary">Sign in to continue</a>
+                <a href="{{ route('register') }}" class="studio-btn-secondary">Create free account</a>
+            </div>
+        </div>
+    @else
     <!-- Interactive Studio Canvas -->
     <div class="studio-card p-6 space-y-5">
         <!-- File Upload (for media/data tools when applicable) -->
@@ -154,6 +190,7 @@
 
         <p x-show="error" x-text="error" class="text-xs font-mono text-terracotta"></p>
     </div>
+    @endif
 
     <!-- Related Tools in Same Category -->
     @if($related->isNotEmpty())

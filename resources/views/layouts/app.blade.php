@@ -194,7 +194,7 @@
                 <div class="max-w-6xl mx-auto px-4 sm:px-8 pt-5">
                     <div class="rounded-xl border border-terracotta/30 bg-terracotta/10 px-4 py-3 text-sm text-terracotta dark:text-red-300 flex flex-wrap items-center justify-between gap-3">
                         <span>{{ $errors->first() }}</span>
-                        @if($errors->has('guest_limit'))
+                        @if($errors->has('guest_limit') || $errors->has('seo_login'))
                             <span class="flex items-center gap-2 shrink-0">
                                 <a href="{{ route('login') }}" class="studio-btn-primary text-xs">Sign in</a>
                                 <a href="{{ route('register') }}" class="studio-btn-secondary text-xs">Create free account</a>
@@ -205,11 +205,14 @@
             @endif
 
             @if($__routeTool && auth()->guest())
+                @php $isSeoRouteTool = ($__routeTool['category'] ?? '') === 'seo'; @endphp
                 <div class="max-w-6xl mx-auto px-4 sm:px-8 pt-4">
-                    <div class="rounded-xl border border-coco-200/80 dark:border-obsidian-border bg-[#f6fbf8] dark:bg-obsidian-soft px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                    <div class="rounded-xl border {{ $isSeoRouteTool ? 'border-[#126f47]/40 bg-[#eef9f2] dark:bg-obsidian-soft' : 'border-coco-200/80 dark:border-obsidian-border bg-[#f6fbf8] dark:bg-obsidian-soft' }} px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2 text-coco-700 dark:text-coco-200">
-                            <span class="w-2 h-2 rounded-full {{ $guestRemaining > 0 ? 'bg-[#126f47]' : 'bg-terracotta' }}"></span>
-                            @if($guestRemaining > 0)
+                            <span class="w-2 h-2 rounded-full {{ $isSeoRouteTool ? 'bg-amberwarm' : ($guestRemaining > 0 ? 'bg-[#126f47]' : 'bg-terracotta') }}"></span>
+                            @if($isSeoRouteTool)
+                                <span><strong>Login required for SEO tools:</strong> Sign in to run {{ $__routeTool['name'] }}. All non-SEO tools work without login.</span>
+                            @elseif($guestRemaining > 0)
                                 <span><strong>Guest access:</strong> {{ $guestRemaining }} of {{ $guestLimit }} free runs left today without login.</span>
                             @else
                                 <span><strong>Free guest limit reached ({{ $guestLimit }}/{{ $guestLimit }}).</strong> Sign in for unlimited tool runs.</span>

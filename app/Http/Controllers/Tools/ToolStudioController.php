@@ -47,6 +47,17 @@ class ToolStudioController extends Controller
         $meta = ToolCatalogService::findBySlug($slug);
         abort_if(!$meta, 404);
 
+        if ($meta['category'] === 'seo' && ! $request->user()) {
+            return response()->json([
+                'ok' => false,
+                'limit_reached' => true,
+                'login_required' => true,
+                'message' => 'Sign in is required to run SEO tools. Other tools remain available without login.',
+                'login_url' => route('login'),
+                'register_url' => route('register'),
+            ], 403);
+        }
+
         if (! $request->user() && $guestAccess->hasReachedLimit($request)) {
             $limit = $guestAccess->limit();
 
