@@ -6,7 +6,9 @@ use App\Models\HostedSite;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -24,7 +26,10 @@ class HostedSiteController extends Controller
 
     public function index(Request $request): View
     {
-        $sites = $request->user()->hostedSites()->latest()->get();
+        $this->ensureHostedSitesTable();
+        $sites = Schema::hasTable('hosted_sites')
+            ? $request->user()->hostedSites()->latest()->get()
+            : collect();
 
         return view('dashboard-host', [
             'user' => $request->user(),
@@ -32,8 +37,31 @@ class HostedSiteController extends Controller
         ]);
     }
 
+    private function ensureHostedSitesTable(): void
+    {
+        try {
+            if (! Schema::hasTable('hosted_sites')) {
+                Schema::create('hosted_sites', function (Blueprint $table) {
+                    $table->id();
+                    $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+                    $table->string('name', 100);
+                    $table->string('slug', 64)->unique();
+                    $table->string('entry_file', 100)->default('index.html');
+                    $table->unsignedInteger('file_count')->default(0);
+                    $table->unsignedBigInteger('total_bytes')->default(0);
+                    $table->unsignedBigInteger('views_count')->default(0);
+                    $table->boolean('is_active')->default(true);
+                    $table->timestamps();
+                });
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     public function store(Request $request): RedirectResponse
     {
+        $this->ensureHostedSitesTable();
         $request->merge([
             'slug' => Str::slug((string) $request->input('slug')),
         ]);

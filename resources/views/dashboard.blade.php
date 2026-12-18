@@ -21,6 +21,56 @@
         <img src="{{ asset('images/workspace-activity.svg') }}" width="420" height="300" alt="">
     </section>
 
+    {{-- Quick Overview Stats --}}
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Workspace summary">
+        <a href="{{ route('host.index') }}" class="studio-card p-5 hover:border-[#126f47] transition">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-coco-500">Hosted Sites</span>
+            <p class="mt-2 font-mono text-3xl font-bold text-obsidian dark:text-alabaster tabular-nums">{{ $hostedSites->count() }}</p>
+            <span class="mt-1 inline-block text-xs font-semibold text-[#126f47] dark:text-emerald-300">Manage sites &rarr;</span>
+        </a>
+        <a href="{{ route('tools.seo.audit') }}" class="studio-card p-5 hover:border-[#126f47] transition">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-coco-500">SEO Audits</span>
+            <p class="mt-2 font-mono text-3xl font-bold text-obsidian dark:text-alabaster tabular-nums">{{ $recentAudits->count() }}</p>
+            <span class="mt-1 inline-block text-xs font-semibold text-[#126f47] dark:text-emerald-300">Run audit &rarr;</span>
+        </a>
+        <div class="studio-card p-5">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-coco-500">Tool Runs</span>
+            <p class="mt-2 font-mono text-3xl font-bold text-obsidian dark:text-alabaster tabular-nums">{{ $recentLogs->count() }}</p>
+            <span class="mt-1 inline-block text-xs text-coco-500">Unlimited access</span>
+        </div>
+        <a href="{{ route('tools.typing.english') }}" class="studio-card p-5 hover:border-[#126f47] transition">
+            <span class="font-mono text-[10px] uppercase tracking-widest text-coco-500">Typing Tests</span>
+            <p class="mt-2 font-mono text-3xl font-bold text-obsidian dark:text-alabaster tabular-nums">{{ $recentTyping->count() }}</p>
+            <span class="mt-1 inline-block text-xs font-semibold text-[#126f47] dark:text-emerald-300">Practice &rarr;</span>
+        </a>
+    </section>
+
+    {{-- Hosted Websites Quick List --}}
+    <section class="studio-card p-6 space-y-4" aria-labelledby="dash-hosted-title">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <span class="font-mono text-[10px] uppercase tracking-widest text-[#126f47] dark:text-emerald-300">Static Hosting</span>
+                <h2 id="dash-hosted-title" class="font-serif text-2xl text-obsidian dark:text-alabaster">Your Hosted Websites</h2>
+            </div>
+            <a href="{{ route('host.index') }}" class="studio-btn-primary text-xs">+ Host New Site</a>
+        </div>
+        @if($hostedSites->isNotEmpty())
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                @foreach($hostedSites as $site)
+                    <div class="p-4 rounded-xl bg-[#f6fbf8] dark:bg-obsidian border border-coco-200/70 dark:border-obsidian-border flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-obsidian dark:text-alabaster truncate">{{ $site->name }}</div>
+                            <div class="text-xs font-mono text-[#126f47] dark:text-emerald-300 truncate">{{ $site->displayDomain() }}</div>
+                        </div>
+                        <a href="{{ $site->liveUrl() }}" target="_blank" rel="noopener" class="studio-btn-secondary text-xs shrink-0">Open &nearr;</a>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <p class="text-sm text-coco-600 dark:text-coco-300">No websites hosted yet. Publish your HTML, CSS, JS, or ZIP project in seconds.</p>
+        @endif
+    </section>
+
     <section id="dashboard-tools" class="scroll-mt-24 space-y-4" aria-labelledby="dashboard-tools-title">
         <h2 id="dashboard-tools-title" class="font-serif text-3xl">All tools</h2>
         <div class="grid gap-3 sm:grid-cols-2 items-start">

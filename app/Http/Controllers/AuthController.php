@@ -117,9 +117,31 @@ class AuthController extends Controller
         $recentLogs = $user->usageLogs()->with('tool')->latest('created_at')->limit(15)->get();
         $recentAudits = $user->seoAudits()->latest('created_at')->limit(10)->get();
         $recentTyping = $user->typingResults()->latest('created_at')->limit(10)->get();
+        $hostedSites = \Illuminate\Support\Facades\Schema::hasTable('hosted_sites')
+            ? $user->hostedSites()->latest()->limit(6)->get()
+            : collect();
 
-        $toolGroups = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get()->groupBy('category');
+        $catalogTools = collect(\App\Services\ToolCatalogService::all())
+            ->values()
+            ->map(fn (array $item, int $index) => new \App\Models\Tool([
+                'slug' => $item['slug'],
+                'name' => $item['name'],
+                'category' => $item['category'],
+                'description' => $item['description'],
+                'route_name' => $item['route_name'],
+                'is_active' => true,
+                'is_featured' => $item['is_featured'],
+                'usage_count' => 0,
+                'sort_order' => $index + 1,
+            ]));
 
-        return view('dashboard', compact('user', 'recentLogs', 'recentAudits', 'recentTyping', 'toolGroups'));
+        $dbTools = \App\Models\Tool::where('is_active', true)->orderBy('sort_order')->get();
+        $mergedTools = $dbTools->count() >= $catalogTools->count()
+            ? $dbTools
+            : $catalogTools->map(fn ($item) => $dbTools->firstWhere('slug', $item->slug) ?? $item);
+
+        $toolGroups = $mergedTools->groupBy('category');
+
+        return view('dashboard', compact('user', 'recentLogs', 'recentAudits', 'recentTyping', 'hostedSites', 'toolGroups'));
     }
 }
