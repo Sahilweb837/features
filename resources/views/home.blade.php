@@ -129,45 +129,8 @@
         ];
     @endphp
     <section class="orbit-hero" aria-labelledby="landing-title">
-        {{-- Lightweight WebGL ColorBends background (green, pale mint & white) --}}
-        <div class="color-bends-container color-bends-hero"
-             aria-hidden="true"
-             data-color-bends
-             data-colors="#126f47,#34c27f,#9be8c0"
-             data-rotation="90"
-             data-speed="0.22"
-             data-scale="1.0"
-             data-frequency="1.1"
-             data-warp-strength="1.1"
-             data-mouse-influence="1.0"
-             data-parallax="0.5"
-             data-noise="0.05"
-             data-iterations="2"
-             data-intensity="1.25"
-             data-band-width="3.2"
-             data-transparent="false"></div>
         <div class="orbit-stage">
-            {{-- Concentric orbital rings & glowing dots --}}
-            <div class="orbit-ring orbit-ring--outer" aria-hidden="true">
-                <span class="orbit-dot orbit-dot--1"></span>
-                <span class="orbit-dot orbit-dot--2"></span>
-            </div>
-            <div class="orbit-ring orbit-ring--inner" aria-hidden="true">
-                <span class="orbit-dot orbit-dot--3"></span>
-                <span class="orbit-dot orbit-dot--4"></span>
-            </div>
-
-            {{-- Floating rounded tool icon badges on desktop --}}
-            @foreach($heroOrbitTools as $item)
-                <a href="{{ $item['url'] }}"
-                   class="orbit-badge orbit-badge--{{ $item['pos'] }}"
-                   title="{{ $item['name'] }}"
-                   aria-label="Open {{ $item['name'] }}">
-                    <img src="{{ $item['img'] }}" width="64" height="64" alt="{{ $item['name'] }}" loading="eager" decoding="async">
-                </a>
-            @endforeach
-
-            {{-- Center Hero Copy --}}
+            {{-- Clean Centered Hero Copy --}}
             <div class="orbit-center">
                 <h1 id="landing-title" class="orbit-title">
                     <span class="orbit-accent">Smart online</span> tools to<br>stay organized
@@ -190,55 +153,6 @@
                         Use tools right away with <strong>5 free guest runs/day</strong> without login &middot; <a href="{{ route('register') }}" class="underline font-semibold text-[#126f47] dark:text-emerald-300">Create a free account</a> for unlimited access.
                     </p>
                 @endguest
-
-                {{-- Mobile compact icon row (shown below md breakpoint) --}}
-                <div class="orbit-mobile-icons" aria-label="Featured tools">
-                    @foreach(array_slice($heroOrbitTools, 0, 6) as $item)
-                        <a href="{{ $item['url'] }}" class="orbit-mobile-badge" title="{{ $item['name'] }}" aria-label="Open {{ $item['name'] }}">
-                            <img src="{{ $item['img'] }}" width="44" height="44" alt="{{ $item['name'] }}">
-                        </a>
-                    @endforeach
-                </div>
-
-                {{-- Stacked activity cards over pastel blob --}}
-                <div class="orbit-showcase">
-                    <div class="orbit-blob" aria-hidden="true"></div>
-                    <div class="orbit-dots-grid" aria-hidden="true"></div>
-
-                    <div class="orbit-cards">
-                        <a href="{{ route('tools.image.compress') }}" class="orbit-card orbit-card--top">
-                            <span class="orbit-card-icon">
-                                <img src="{{ asset('images/tools/icon-image.jpg') }}" width="40" height="40" alt="">
-                            </span>
-                            <span class="orbit-card-body">
-                                <span class="orbit-card-title"><strong>Image Compressor</strong> reduced 12 photos</span>
-                                <span class="orbit-card-meta">78% smaller &middot; Ready in seconds</span>
-                            </span>
-                            <span class="orbit-card-badge" aria-hidden="true">&#10003;</span>
-                        </a>
-
-                        <a href="{{ route('tools.seo.audit') }}" class="orbit-card orbit-card--mid">
-                            <span class="orbit-card-icon">
-                                <img src="{{ asset('images/tools/icon-seo.jpg') }}" width="40" height="40" alt="">
-                            </span>
-                            <span class="orbit-card-body">
-                                <span class="orbit-card-title"><strong>Website SEO Audit</strong></span>
-                                <span class="orbit-card-meta">Score 98/100 &middot; Metadata &amp; links valid</span>
-                            </span>
-                            <span class="orbit-card-more" aria-hidden="true">&#8942;</span>
-                        </a>
-
-                        <a href="{{ route('tools.pdf.images') }}" class="orbit-card orbit-card--bot">
-                            <span class="orbit-card-icon">
-                                <img src="{{ asset('images/tools/icon-pdf.jpg') }}" width="40" height="40" alt="">
-                            </span>
-                            <span class="orbit-card-body">
-                                <span class="orbit-card-title"><strong>Images to PDF</strong></span>
-                                <span class="orbit-card-meta">Combined 4 pages into portfolio.pdf</span>
-                            </span>
-                        </a>
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -590,7 +504,3 @@
     </section>
 </div>
 @endsection
-
-@push('scripts')
-<script src="{{ asset('js/color-bends-bg.js') }}" defer></script>
-@endpush
