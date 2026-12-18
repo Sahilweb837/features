@@ -8,10 +8,27 @@
     $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
     $displayHostSuffix = (!$appHost || in_array($appHost, ['localhost', '127.0.0.1', '[::1]'], true)) ? 'tools.wallet' : $appHost;
 @endphp
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-7 items-start">
+<div class="min-h-screen flex flex-col lg:flex-row bg-[#fbfcfb] dark:bg-obsidian">
     <x-dashboard-sidebar />
 
-    <div class="flex-1 min-w-0 space-y-8"
+    <div class="flex-1 min-w-0">
+        {{-- Slim Workspace Top Bar --}}
+        <div class="px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3 border-b border-coco-200/60 dark:border-obsidian-border bg-white/80 dark:bg-obsidian-soft/80 backdrop-blur-xs">
+            <div class="flex items-center gap-2 text-xs text-coco-500">
+                <a href="{{ route('dashboard') }}" class="font-semibold text-obsidian dark:text-alabaster hover:text-[#126f47] dark:hover:text-emerald-300 transition">Dashboard</a>
+                <span>/</span>
+                <span>Host Website</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+                <button type="button" @click="$store.theme.toggle()" aria-label="Toggle theme" class="w-8 h-8 rounded-lg border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian flex items-center justify-center text-obsidian dark:text-alabaster">
+                    <svg x-show="!$store.theme.dark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
+                    <svg x-show="$store.theme.dark" x-cloak width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                </button>
+                <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian text-xs font-semibold text-obsidian dark:text-alabaster hover:border-[#126f47] transition">Visit Tools &nearr;</a>
+            </div>
+        </div>
+
+    <div class="w-full max-w-4xl mx-auto px-5 sm:px-8 py-8 space-y-8"
          x-data="{
              mode: 'editor',
              projectName: '{{ old('name', '') }}',
@@ -36,28 +53,13 @@
                  setTimeout(() => { if (this.copiedId === id) this.copiedId = null; }, 1800);
              }
          }">
-        {{-- Slim Workspace Top Bar --}}
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-coco-200/70 dark:border-obsidian-border">
-            <div class="flex items-center gap-2 text-xs text-coco-500">
-                <a href="{{ route('dashboard') }}" class="font-semibold text-obsidian dark:text-alabaster hover:text-[#126f47] dark:hover:text-emerald-300 transition">Dashboard</a>
-                <span>/</span>
-                <span>Host Website</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-                <button type="button" @click="$store.theme.toggle()" aria-label="Toggle theme" class="w-9 h-9 rounded-lg border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft flex items-center justify-center text-obsidian dark:text-alabaster">
-                    <svg x-show="!$store.theme.dark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.5 14A8.8 8.8 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg>
-                    <svg x-show="$store.theme.dark" x-cloak width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-                </button>
-                <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-lg border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian-soft text-xs font-semibold text-obsidian dark:text-alabaster hover:border-[#126f47] transition">Public Site &nearr;</a>
-            </div>
-        </div>
 
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div>
                 <span class="font-mono text-xs uppercase tracking-widest text-[#126f47] dark:text-emerald-300">Static Site Hosting</span>
                 <h1 class="font-serif text-4xl sm:text-5xl text-obsidian dark:text-alabaster mt-1">Host Your Website</h1>
                 <p class="text-sm sm:text-base text-coco-600 dark:text-coco-300 mt-2 max-w-2xl">
-                    Type a project name to automatically generate your <code class="font-mono text-xs bg-[#e8f6ed] dark:bg-obsidian-soft px-1.5 py-0.5 rounded">name.{{ $displayHostSuffix }}</code> domain, then write HTML/CSS/JS or upload a ZIP.
+                    Type a project name to automatically generate a live URL at <code class="font-mono text-xs bg-[#e8f6ed] dark:bg-obsidian-soft px-1.5 py-0.5 rounded">{{ url('/sites') }}/your-name</code>, then write HTML/CSS/JS or upload a ZIP.
                 </p>
             </div>
         </div>
@@ -73,10 +75,13 @@
                     <input id="site-name" type="text" name="name" x-model="projectName" @input="autoSlug()" required placeholder="My Portfolio Website" class="studio-input">
                 </div>
                 <div>
-                    <label for="site-slug" class="block text-xs font-mono uppercase text-coco-600 dark:text-coco-300 mb-1.5">Auto-Generated Domain Name</label>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="site-slug" class="block text-xs font-mono uppercase text-coco-600 dark:text-coco-300">Auto-Generated Live Path</label>
+                        <button type="button" @click="slugEdited = true; slug = 'site-' + Math.random().toString(36).slice(2, 7)" class="text-[11px] font-mono text-[#126f47] dark:text-emerald-300 hover:underline">Randomize</button>
+                    </div>
                     <div class="flex items-center rounded-xl border border-coco-200 dark:border-obsidian-border bg-white dark:bg-obsidian overflow-hidden">
-                        <input id="site-slug" type="text" name="slug" x-model="slug" @input="slugEdited = true" placeholder="auto-generated-from-name" class="flex-1 px-3.5 py-2.5 text-sm font-mono bg-transparent focus:outline-none text-obsidian dark:text-alabaster">
-                        <span class="px-3 py-2.5 text-xs font-mono bg-[#f6fbf8] dark:bg-obsidian-soft text-[#126f47] dark:text-emerald-300 border-l border-coco-200/70 dark:border-obsidian-border">.{{ $displayHostSuffix }}</span>
+                        <span class="px-3 py-2.5 text-xs font-mono bg-[#f6fbf8] dark:bg-obsidian-soft text-coco-500 border-r border-coco-200/70 dark:border-obsidian-border">/sites/</span>
+                        <input id="site-slug" type="text" name="slug" x-model="slug" @input="slugEdited = true" placeholder="auto-generated-from-name" class="flex-1 px-3 py-2.5 text-sm font-mono bg-transparent focus:outline-none text-obsidian dark:text-alabaster">
                     </div>
                     <p class="mt-1.5 text-[11px] font-mono text-coco-500">
                         Live URL: <strong x-text="'{{ url('/sites') }}/' + cleanSlug()"></strong>
@@ -171,6 +176,7 @@
                 </div>
             @endforelse
         </section>
+    </div>
     </div>
 </div>
 @endsection

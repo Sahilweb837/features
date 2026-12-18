@@ -60,7 +60,14 @@ Route::middleware('auth')->group(function () {
     Route::delete('/dashboard/host/{site}', [HostedSiteController::class, 'destroy'])->name('host.destroy');
 });
 
-// Live Hosted Static Websites (HTML / CSS / JS / ZIP projects)
+// Wildcard subdomain support (works automatically if *.toolswallet.online DNS is enabled)
+Route::domain('{slug}.toolswallet.online')->group(function () {
+    Route::get('/{path?}', [HostedSiteController::class, 'serve'])
+        ->where('slug', '[a-z0-9\-]+')
+        ->where('path', '.*');
+});
+
+// Live Hosted Static Websites (works immediately on main domain without wildcard DNS)
 Route::get('/sites/{slug}/{path?}', [HostedSiteController::class, 'serve'])
     ->where('slug', '[a-z0-9\-]+')
     ->where('path', '.*')

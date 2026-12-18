@@ -37,12 +37,13 @@ class HostedSite extends Model
 
     public function displayDomain(): string
     {
-        $host = parse_url((string) config('app.url'), PHP_URL_HOST);
+        $root = rtrim((string) config('app.url'), '/');
+        $host = parse_url($root, PHP_URL_HOST);
         if (! $host || in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)) {
-            $host = 'tools.wallet';
+            $host = request()->getHost() ?: '127.0.0.1:8000';
         }
 
-        return $this->slug . '.' . $host;
+        return $host . '/sites/' . $this->slug;
     }
 
     public function liveUrl(): string
