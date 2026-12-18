@@ -101,7 +101,10 @@ void main() {
       if (spare != 0.0) warped -= shift * spare;
       float m1 = length(warped + sin(5.0 * warped.y * uFrequency - 3.0 * t + float(k)) / 4.0);
       float m = mix(m0, m1, kMix);
-      col[k] = 1.0 - exp(-uBandWidth / exp(uBandWidth * m));
+      float v = 1.0 - exp(-uBandWidth / exp(uBandWidth * m));
+      if (k == 0) col.r = v;
+      else if (k == 1) col.g = v;
+      else col.b = v;
     }
     a = uTransparent > 0 ? max(max(col.r, col.g), col.b) : 1.0;
   }
@@ -319,7 +322,18 @@ void main() {
         wake();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        document.querySelectorAll('[data-color-bends]').forEach(initColorBends);
-    });
+    function bootAll() {
+        document.querySelectorAll('[data-color-bends]').forEach((el) => {
+            if (!el.dataset.cbInit) {
+                el.dataset.cbInit = '1';
+                initColorBends(el);
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootAll);
+    } else {
+        bootAll();
+    }
 })();

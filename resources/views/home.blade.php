@@ -143,7 +143,7 @@
              data-parallax="0.4"
              data-noise="0.06"
              data-iterations="1"
-             data-intensity="0.72"
+             data-intensity="0.95"
              data-band-width="6"
              data-transparent="true"></div>
         <div class="orbit-stage">
